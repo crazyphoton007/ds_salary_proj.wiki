@@ -1,28 +1,10 @@
-Warning: unable to access index for repository https://cran.us.r-project.org/src/contrib:
-  cannot open URL 'https://cran.us.r-project.org/src/contrib/PACKAGES'
-Warning: 
-* May be unable to deploy package dependency 'DBI'; could not
-  determine a repository URL for the source 'CRAN'.
-
-* May be unable to deploy package dependency 'DT'; could not
-  determine a repository URL for the source 'CRAN'.
-
-* May be unable to deploy package dependency 'MASS'; could not
-  determine a repository URL for the source 'CRAN'.
-
-* May be unable to deploy package dependency 'Matrix'; could not
-  determine a repository URL for the source 'CRAN'.
-
-* May be unable to deploy package dependency 'R6'; could not
-  determine a repository URL for the source 'CRAN'.
-
-* May be unable to deploy package dependency 'RColorBrewer'; could
-  not determine a repository URL for the source 'CRAN'.
-
-* May be unable to deploy package dependency 'Rcpp'; could not
-  determine a repository URL for the source 'CRAN'.
-
-* May be unable to deploy package dependency 'askpass'; could not
-  determine a repository URL for the source 'CRAN'.
-
-* May be unable to deploy package dependency 'assertthat'; coul [... truncated]
+Please make following updates in the cooperator performance tool:
+1.	Update 2023 Wheat data
+2.	Remove ‘REP’ column in the UI and report and verify if a product has multiple reps in a field, the data value of each trait should be averaged.
+3.	Verify only report products under following brand for each crop:
+a.	Corn: Dekalb & Channel
+b.	Soybean: Asgrow, Channel, and Deklab
+c.	Cotton: Deltapine
+d.	Wheat: Wesbred
+e.	Canola: Dekalb
+4.	Will add Harvest Population trait (HVPOP) for corn
