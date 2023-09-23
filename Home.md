@@ -1,5 +1,15 @@
- list_objects <- get_bucket_df(bucket = "bay-breeding-np-nadit-635590664227", prefix = "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/")
-> print(list_objects$Key)
-[1] "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/"                                              
-[2] "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/TD_2023_Corn_H2H_Report_Sep_18_2023_week00.csv"
-[3] "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/TD_2023_Corn_H2H_Report_Spotfie.csv"
+package_data <- installed.packages()[,c("Package", "Version")]
+write.csv(package_data, file="package_versions.csv", row.names=FALSE)
+
+
+package_data <- read.csv("package_versions.csv", stringsAsFactors=FALSE)
+for(i in 1:nrow(package_data)) {
+    # Construct package version string
+    pkg_version_string <- paste(package_data$Package[i], package_data$Version[i], sep="==")
+
+    # Check if the package version is already installed
+    if(!package_data$Package[i] %in% installed.packages()[,"Package"] || 
+       package_data$Version[i] != as.character(installed.packages()[package_data$Package[i], "Version"])) {
+        devtools::install_version(pkg = package_data$Package[i], version = package_data$Version[i])
+    }
+}
