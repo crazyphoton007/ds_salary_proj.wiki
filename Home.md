@@ -1,31 +1,99 @@
-d via a namespace (and not attached):
- [1] Rcpp_1.0.9          lubridate_1.8.0    
- [3] digest_0.6.30       utf8_1.2.2         
- [5] aws.signature_0.6.0 R6_2.5.1           
- [7] cellranger_1.1.0    plyr_1.8.8         
- [9] backports_1.4.1     evaluate_0.18      
-[11] highr_0.9           httr_1.4.4         
-[13] pillar_1.9.0        rlang_1.0.6        
-[15] curl_4.3.3          lazyeval_0.2.2     
-[17] rstudioapi_0.14     car_3.1-2          
-[19] labeling_0.4.2      webshot_0.5.5      
-[21] munsell_0.5.0       broom_1.0.1        
-[23] compiler_4.2.2      modelr_0.1.10      
-[25] xfun_0.40           pkgconfig_2.0.3    
-[27] base64enc_0.1-3     htmltools_0.5.3    
-[29] tidyselect_1.2.0    viridisLite_0.4.1  
-[31] fansi_1.0.3         crayon_1.5.2       
-[33] withr_2.5.0         jsonlite_1.8.3     
-[35] gtable_0.3.1        lifecycle_1.0.3    
-[37] magrittr_2.0.3      scales_1.2.1       
-[39] cli_3.4.1           stringi_1.7.8      
-[41] carData_3.0-5       farver_2.1.1       
-[43] ggsignif_0.6.4      xml2_1.3.3         
-[45] ellipsis_0.3.2      generics_0.1.3     
-[47] vctrs_0.5.1         cowplot_1.1.1      
-[49] tools_4.2.2         glue_1.6.2         
-[51] hms_1.1.2           yaml_2.3.6         
-[53] abind_1.4-5         fastmap_1.1.0      
-[55] colorspace_2.0-3    rstatix_0.7.2      
-[57] rvest_1.0.3         knitr_1.40         
-[59] haven_2.5.1     
+# install.packages("aws.s3")
+# install.packages("aws.s3", repos = "https://cran.rstudio.com/", type = "source")
+# install.packages("ggpubr", repos = "https://cran.rstudio.com/", type = "source")
+
+library(rmarkdown)
+library(ggpubr)
+
+library(aws.s3)
+library(tidyverse)
+Sys.setenv(TZ = "America/Chicago")
+date_to_week_mapping <- s3read_using(
+  read.csv,
+  bucket = "bay-breeding-np-nadit-635590664227",
+  object = "projects/nabd/commercial_report/corn/inputfiles/commercial_2023/corn_date_to_week_mapping.csv",
+  stringsAsFactors = F
+)
+this_week <- date_to_week_mapping %>%
+  filter(
+    date == format(Sys.time(), "%Y-%m-%d")
+  )
+# this_week <- this_week[1, 2]
+
+# overwrite this week for testing : WARNING - make sure to comment this out
+this_week <- "week99"
+
+st=format(Sys.time(), "%b_%d_%Y")
+outfile = paste0("NA_2023_Corn_Commercial_Product_Performance_Report_RM2_2_",st, "_", this_week, ".pdf")
+rmarkdown::render("commercial-report.Rmd", output_format = "pdf_document",
+                  output_file = paste0("outputfiles_2023/commercial_2023/", outfile),
+                  envir = new.env())
+
+
+
+
+```{r data}
+date_to_week_mapping <- s3read_using(
+  read.csv, 
+  bucket = "bay-breeding-np-nadit-635590664227",
+  object = "projects/nabd/commercial_report/corn/inputfiles/commercial_2023/corn_date_to_week_mapping.csv",
+  stringsAsFactors = F
+)
+generate_current_week_filename <- function(bucket = "bay-breeding-np-nadit-635590664227", folder, date_to_week_mapping) {
+  
+  this_week <- date_to_week_mapping %>% 
+    filter(
+      date == format(Sys.time(), "%Y-%m-%d") 
+    )
+  this_week <- this_week[1, 2]
+  ####################################################################################
+  # overwrite this week for testing. To DO: this line will be comment out
+  #this_week <- "week99"
+  ####################################################################################
+  list_objects <- get_bucket_df(bucket = bucket,
+           prefix = folder)
+  keys <- list_objects$Key
+  keys_no_extension <- tools::file_path_sans_ext(keys)
+  key <- keys[str_sub(keys_no_extension, -6, -1) == this_week] #Attention: when this_week is 6 characters, ie.'week00', 'week01', 'week02', 'week03' etc. need to uncomment this line
+ # key <- keys[str_sub(keys_no_extension, -7, -1) == this_week] # when this_week is 7 characters: 'week0-1', 'week0-2'
+  if(length(key) == 1) {
+    return(key)
+  } else if (length(key) > 1) {
+    stop("mutiple week data available")
+  }
+  return(key)
+}
+# file_name_current <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/",
+#                                             date_to_week_mapping = date_to_week_mapping)
+ 
+file_name <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/",
+                                            date_to_week_mapping = date_to_week_mapping)
+ 
+file_name_previous <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2022_weeklydata/",
+                                                     date_to_week_mapping = date_to_week_mapping)
+ 
+file_name_previous_previous <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2021_weeklydata/",
+                                                     date_to_week_mapping = date_to_week_mapping)
+ 
+file_name_previous_4years <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2020_weeklydata/",
+                                                      date_to_week_mapping = date_to_week_mapping)
+ 
+file_name_previous_5years <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2019_weeklydata/",
+                                                      date_to_week_mapping = date_to_week_mapping)
+ 
+# current year data: 2023
+df<- data.table(s3read_using(FUN = read.csv,
+              bucket = "bay-breeding-np-nadit-635590664227",
+              object = file_name,
+              stringsAsFactors = F,
+              )
+              )
+ 
+#df <- df[0, ]
+df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_2_Flag == T | RM_Diff_2_Flag == 'TRUE')]
+df.d.p <- df[BRAND_GROUP_H == 'Dekalb' & BRAND_GROUP_C == 'Pioneer']
+df.rm.d.p <- generate_summary_tables_moisture(df.d.p, by = "Prod_RM_Group")
+ 
+```
+ 
+ 
