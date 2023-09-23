@@ -43,7 +43,8 @@ fontsize: 12pt
 toc: false
 indent: true 
 geometry: margin=0.7in
-params: include_comments:TRUE
+params:
+  include_comments:TRUE
 ---
 \definecolor{table1}{HTML}{D9DFE1}
 \definecolor{table2}{HTML}{C5DDEC}
@@ -173,4 +174,3 @@ text <- cat((strwrap(str_split(dftable[1, 14], "\n")[[1]], 90)),sep = "\n")
 ```{r comments-section14, eval=params$include_comments}
 text <- cat((strwrap(str_split(dftable[1, 15], "\n")[[1]], 90)),sep = "\n")
 ```
- 
