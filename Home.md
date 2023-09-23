@@ -1,88 +1,198 @@
-library(rmarkdown)
-library(ggpubr)
-library(aws.s3)
+---
+title:  __NA Corn Commercial Product Performance Review__
+subtitle: <h1>North America Corn</h1>
+date: "`r format(Sys.time(), '%B, %d %Y')`"
+header-includes: 
+- \usepackage{makecell}   
+
+- \usepackage{trimspaces}  
+- \usepackage{environ} 
+- \usepackage{threeparttablex}
+- \usepackage{threeparttable}
+- \usepackage{varwidth}
+- \usepackage{tabu}
+- \usepackage{pdflscape}
+- \usepackage{colortbl}
+- \usepackage{wrapfig}
+- \usepackage{multirow}
+# - \usepackage{float}
+- \usepackage{xcolor}
+- \usepackage{titling}
+- \usepackage{array}
+- \pretitle{\begin{center}\Large\includegraphics[width=4cm]{bayer_logo.png}\\[\bigskipamount]}
+- \posttitle{\end{center}}
+- \usepackage{fancyhdr}
+- \pagestyle{fancy}
+- \fancyhf{}
+- \rhead{\includegraphics[width = .05\textwidth]{bayer_logo.png}}
+- \fancyhead[CO,CE]{\textcolor{red}{Bayer Crop Science Confidential}}
+
+- "\\setlength{\\headheight}{30pt}"
+- "\\addtolength{\\topmargin}{-18pt}"
+output: pdf_document
+always_allow_html: yes
+mainfont: Arial
+fontsize: 12pt 
+toc: false
+indent: true 
+geometry: margin=0.7in
+---
+\definecolor{table1}{HTML}{D9DFE1}
+\definecolor{table2}{HTML}{C5DDEC}
+\definecolor{table3}{HTML}{81CFEB}
+\definecolor{table4}{HTML}{3E6AE1}
+\definecolor{table5}{HTML}{3100F5}
+\definecolor{myblue3}{HTML}{DAE5F9}
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+knitr::opts_chunk$set(message = FALSE)
+knitr::opts_chunk$set(warning = FALSE)
+knitr::opts_chunk$set(comment = '')
+#install.packages("fontspec")
+#install.packages("data.table")
+#install.packages("bit64")
+#install.packages("ggplot2")
+#install.packages("xtable")
+#install.packages("kableExtra")
+#install.packages("readxl")
+#install.packages("gridExtra")
+#install.packages("dplyr")
+#devtools::install_url("https://github.com/wilkelab/cowplot/archive/0.6.3.zip")
+#install.packages("ggpubr")
+#install.packages("aws.s3")
+library(tinytex)
+tinytex::install_tinytex(force = TRUE)
+tinytex::tlmgr_update()
+library(readxl)
 library(tidyverse)
-library(data.table)
-
-Sys.setenv(TZ = "America/Chicago")
-
-# Load date-to-week mapping
-date_to_week_mapping <- s3read_using(
-  read.csv,
-  bucket = "bay-breeding-np-nadit-635590664227",
-  object = "projects/nabd/commercial_report/corn/inputfiles/commercial_2023/corn_date_to_week_mapping.csv",
-  stringsAsFactors = F
+library(data.table) 
+library(bit64)
+library(ggplot2)
+library(xtable)
+library(gridExtra)
+library(kableExtra)
+library(ggpubr)
+library(grid)
+library(aws.s3)
+options(scipen=999) 
+```
+\tableofcontents
+ 
+\pagebreak
+ 
+\small 
+ 
+```{r comment = NA}
+# note: 2022 comments will be added in the 2020 file
+dftable <- s3read_using( FUN = read.csv,
+                         bucket = "bay-breeding-np-nadit-635590664227",
+                         object = "projects/nabd/commercial_report/comments_2020/corn_cm_report_comments.csv",
+                         stringsAsFactors = FALSE
 )
+ 
+dftable<-dftable[!apply(is.na(dftable[,2:14]) | dftable[,2:14] == "", 1, all),]
+dftable <- dftable %>% filter(dftable$date == max(dftable$date))
+dftable <- dftable %>% filter(dftable$timestamp == max(dftable$timestamp))
+# write.csv(dftable,"corn_comments.csv",row.names = FALSE)
+```
+ 
+```{r comment = NA, echo= FALSE}
 
-# Set this_week for testing
-this_week <- "week00"
-
-generate_current_week_filename <- function(bucket = "bay-breeding-np-nadit-635590664227", folder, date_to_week_mapping) {
-  list_objects <- get_bucket_df(bucket = bucket, prefix = folder)
-  keys <- list_objects$Key
-  keys_no_extension <- tools::file_path_sans_ext(keys)
-  key <- keys[str_sub(keys_no_extension, -6, -1) == this_week]
-  
-  if (is.null(key) || length(key) == 0) {
-    stop("No file found for the specified week.")
-  } else if (length(key) > 1) {
-    stop("multiple week data available")
-  }
-  
-  return(key)
+if (!is.na(dftable[1, 2]) && dftable[1, 2] != "") {
+  cat((strwrap(str_split(dftable[1, 2], "\n")[[1]], 90)),sep = "\n")
 }
 
-file_name <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/",
-                                            date_to_week_mapping = date_to_week_mapping)
-
-# Load data from S3 bucket
-df <- data.table(s3read_using(FUN = read.csv,
-                              bucket = "bay-breeding-np-nadit-635590664227",
-                              object = file_name,
-                              stringsAsFactors = F))
-
-# Prompt user for input
-choice <- readline(prompt = "Please enter the type of report (options:
-                   commercial-report_1_3_with_comments,
-                   commercial-report1_3_without_comments,
-                   commercial-report2_2_with_comments, commercial-report2_2_without_comments): ")
-
-# Based on user choice, process data and adjust output Rmd filename
-if (choice == "commercial-report_1_3_with_comments") {
-  df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE')]
-  outfile = "commercial-report_1_3_with_comments.Rmd"
-  
-} else if (choice == "commercial-report1_3_without_comments") {
-  df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE')]
-  outfile = "commercial-report1_3_without_comments.Rmd"
-  
-} else if (choice == "commercial-report2_2_with_comments") {
-  df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_2_Flag == T | RM_Diff_2_Flag == 'TRUE')]
-  outfile = "commercial-report_2_2_with_comments.Rmd"
-  
-} else if (choice == "commercial-report2_2_without_comments") {
-  df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_2_Flag == T | RM_Diff_2_Flag == 'TRUE')]
-  outfile = "commercial-report_2_2_without_comments.Rmd"
-  
-} else {
-  stop("Invalid choice. Please enter a valid report type.")
+```
+ 
+\section{Performance Comments:} 
+\small 
+ 
+#### 120+ -
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 3]) && dftable[1, 3] != "") {
+  cat((strwrap(str_split(dftable[1, 3], "\n")[[1]], 90)),sep = "\n")
 }
-
-df.d.p <- df[BRAND_GROUP_H == 'Dekalb' & BRAND_GROUP_C == 'Pioneer']
-
-# Assuming the function generate_summary_tables_moisture() is available in the environment
-# df.rm.d.p <- generate_summary_tables_moisture(df.d.p, by = "Prod_RM_Group")
-
-st = format(Sys.time(), "%b_%d_%Y")
-outfile_pdf = paste0("NA_2023_Corn_Commercial_Product_Performance_Report_", str_sub(outfile, start = 1, end = -5), "_", st, "_", this_week, ".pdf")
-
-# Prepare the environment for rendering the Rmd
-env <- new.env()
-env$df <- df
-env$df.d.p <- df.d.p
-
-# Render Rmd
-rmarkdown::render(outfile, output_format = "pdf_document",
-                  output_file = paste0("outputfiles_2023/commercial_2023/", outfile_pdf),
-                  envir = env)
-
+```
+#### 115 -
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 4]) && dftable[1, 4] != "") {
+  cat((strwrap(str_split(dftable[1, 4], "\n")[[1]], 90)),sep = "\n")
+}
+```
+#### 110 -
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 5]) && dftable[1, 5] != "") {
+  cat((strwrap(str_split(dftable[1, 5], "\n")[[1]], 90)),sep = "\n")
+}
+```
+#### 105 -
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 6]) && dftable[1, 6] != "") {
+  cat((strwrap(str_split(dftable[1, 6], "\n")[[1]], 90)),sep = "\n")
+}
+```
+#### 100 -
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 7]) && dftable[1, 7] != "") {
+  cat((strwrap(str_split(dftable[1, 7], "\n")[[1]], 90)),sep = "\n")
+}
+```
+#### 95 -
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 8]) && dftable[1, 8] != "") {
+  cat((strwrap(str_split(dftable[1, 8], "\n")[[1]], 90)),sep = "\n")
+}
+```
+#### 90 -
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 9]) && dftable[1, 9] != "") {
+  cat((strwrap(str_split(dftable[1, 9], "\n")[[1]], 90)),sep = "\n")
+}
+```
+#### 85 -
+```{r comment = NA}
+if (!is.na(dftable[1, 10]) && dftable[1, 10] != "") {
+  cat((strwrap(str_split(dftable[1, 10], "\n")[[1]], 90)),sep = "\n")
+}
+```
+#### 80 -
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 11]) && dftable[1, 11] != "") {
+  cat((strwrap(str_split(dftable[1, 11], "\n")[[1]], 90)),sep = "\n")
+}
+```
+ 
+#### Genetic Advantage:
+ 
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 12]) && dftable[1, 12] != "") {
+  cat((strwrap(str_split(dftable[1, 12], "\n")[[1]], 90)),sep = "\n")
+}
+```
+  
+#### Key Corn Competitor Comments:
+ 
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 13]) && dftable[1, 13] != "") {
+  cat((strwrap(str_split(dftable[1, 13], "\n")[[1]], 90)),sep = "\n")
+}
+```
+  
+#### Products/Technology:
+ 
+#### Disease Class
+ 
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 14]) && dftable[1, 14] != "") {
+  cat((strwrap(str_split(dftable[1, 14], "\n")[[1]], 90)),sep = "\n")
+}
+```
+ 
+#### Trecepta
+ 
+```{r comment = NA, echo= FALSE}
+if (!is.na(dftable[1, 15]) && dftable[1, 15] != "") {
+  cat((strwrap(str_split(dftable[1, 15], "\n")[[1]], 90)),sep = "\n")
+}
+```
+ 
