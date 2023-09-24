@@ -1,4 +1,5 @@
 ```{r comments-section3, eval=params$include_comments, results='asis'}
+# If include_comments is TRUE, print the header
 if (params$include_comments) {
   cat("#### 115 -\n\n")
 }
@@ -11,8 +12,3 @@ clean_text <- gsub("\\s+", " ", text_from_table)
 
 # Print the cleaned text
 cat(clean_text, "\n\n")
-
-#### 115 -
-```{r comment = NA}
-text <- cat((strwrap(str_split(dftable[1, 4], "\n")[[1]], 90)),sep = "\n")
-```
