@@ -2,7 +2,11 @@
 if (params$include_comments) {
   cat("#### 115 -\n")
 }
-text_from_table <- str_split(dftable[1, 4], "\n")[[1]]
-clean_text <- gsub("\\s+", " ", paste(text_from_table, collapse=" "))
+
+# Get the text and clean it
+clean_text <- dftable[1, 4]
+clean_text <- gsub("\n", " ", clean_text)         # Replace newline with space
+clean_text <- gsub("\\s+", " ", clean_text)       # Replace multiple spaces with a single space
+
+# Print the cleaned text
 cat(clean_text, "\n")
-```
