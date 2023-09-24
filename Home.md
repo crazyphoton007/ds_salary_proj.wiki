@@ -1,101 +1,79 @@
-> # Load date-to-week mapping
-> date_to_week_mapping <- s3read_using(
-+   read.csv,
-+   bucket = "bay-breeding-np-nadit-635590664227",
-+   object = "projects/nabd/commercial_report/corn/inputfiles/commercial_2023/corn_date_to_week_mapping.csv",
-+   stringsAsFactors = F
-+ )
-> 
-> # Set this_week for testing
-> this_week <- "week00"
-> 
-> generate_current_week_filename <- function(bucket = "bay-breeding-np-nadit-635590664227", folder, date_to_week_mapping) {
-+   list_objects <- get_bucket_df(bucket = bucket, prefix = folder)
-+   keys <- list_objects$Key
-+   keys_no_extension <- tools::file_path_sans_ext(keys)
-+   key <- keys[str_sub(keys_no_extension, -6, -1) == this_week]
-+   
-+   if (is.null(key) || length(key) == 0) {
-+     stop("No file found for the specified week.")
-+   } else if (length(key) > 1) {
-+     stop("multiple week data available")
-+   }
-+   
-+   return(key)
-+ }
-> 
-> file_name <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/",
-+                                             date_to_week_mapping = date_to_week_mapping)
-> 
-> file_name_previous <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2022_weeklydata/",
-+                                                      date_to_week_mapping = date_to_week_mapping)
-> 
-> file_name_previous_previous <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2021_weeklydata/",
-+                                                               date_to_week_mapping = date_to_week_mapping)
-> 
-> file_name_previous_4years <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2020_weeklydata/",
-+                                                             date_to_week_mapping = date_to_week_mapping)
-> 
-> file_name_previous_5years <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2019_weeklydata/",
-+                                                             date_to_week_mapping = date_to_week_mapping)
-> 
-> # Load data from S3 bucket
-> df <- data.table(s3read_using(FUN = read.csv,
-+                               bucket = "bay-breeding-np-nadit-635590664227",
-+                               object = file_name,
-+                               stringsAsFactors = F))
-> 
-> # Prompt user for input
-> choice <- readline(prompt = "Please enter the type of report (options:
-+                    commercial-report_1_3_with_comments,
-+                    commercial-report1_3_without_comments,
-+                    commercial-report2_2_with_comments, commercial-report2_2_without_comments): ")
-Please enter the type of report (options:
-                   commercial-report_1_3_with_comments,
-                   commercial-report1_3_without_comments,
-                   commercial-report2_2_with_comments, commercial-report2_2_without_comments): commercial-report1_3_without_comments
-> # Based on user choice, process data and adjust output Rmd filename
-> if (choice == "commercial-report_1_3_with_comments") {
-+   df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE')]
-+   outfile = "integrated_file.Rmd"
-+   
-+ } else if (choice == "commercial-report1_3_without_comments") {
-+   df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE')]
-+   outfile = "integrated_file.Rmd"
-+   
-+ } else if (choice == "commercial-report2_2_with_comments") {
-+   df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_2_Flag == T | RM_Diff_2_Flag == 'TRUE')]
-+   outfile = "integrated_file.Rmd"
-+   
-+ } else if (choice == "commercial-report2_2_without_comments") {
-+   df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_2_Flag == T | RM_Diff_2_Flag == 'TRUE')]
-+   outfile = "integrated_file.Rmd"
-+   
-+ } else {
-+   stop("Invalid choice. Please enter a valid report type.")
-+ }
-> df.d.p <- df[BRAND_GROUP_H == 'Dekalb' & BRAND_GROUP_C == 'Pioneer']
-> 
-> # Assuming the function generate_summary_tables_moisture() is available in the environment
-> # df.rm.d.p <- generate_summary_tables_moisture(df.d.p, by = "Prod_RM_Group")
-> 
-> st = format(Sys.time(), "%b_%d_%Y")
-> outfile_pdf = paste0("NA_2023_Corn_Commercial_Product_Performance_Report_", str_sub(outfile, start = 1, end = -5), "_", st, "_", this_week, ".pdf")
-> 
-> # Prepare the environment for rendering the Rmd
-> env <- new.env()
-> env$df <- df
-> env$df.d.p <- df.d.p
-> env$file_name_previous <- file_name_previous
-> env$file_name_previous_previous <- file_name_previous_previous
-> env$file_name_previous_previous <- file_name_previous_previous
-> env$file_name_previous_4years <- file_name_previous_4years
-> env$file_name_previous_5years <- file_name_previous_5years
-> include_comments <- grepl("with_comments", choice)
-> rmarkdown::render(outfile, output_format = "pdf_document",
-+                   output_file = paste0("outputfiles_2023/commercial_2023/", outfile_pdf),
-+                   envir = env, params = list(include_comments = include_comments))
-Error in abs_path(input) : The file 'integrated_file.Rmd' does not exist.
+date_to_week_mapping <- s3read_using(
+  read.csv, 
+  bucket = "bay-breeding-np-nadit-635590664227",
+  object = "projects/nabd/commercial_report/corn/inputfiles/commercial_2023/corn_date_to_week_mapping.csv",
+  stringsAsFactors = F
+)
+generate_current_week_filename <- function(bucket = "bay-breeding-np-nadit-635590664227", folder, date_to_week_mapping) {
+  
+  this_week <- date_to_week_mapping %>% 
+    filter(
+      date == format(Sys.time(), "%Y-%m-%d") 
+    )
+  this_week <- this_week[1, 2]
+  ####################################################################################
+  # overwrite this week for testing. To DO: this line will be comment out
+  #this_week <- "week99"
+  ####################################################################################
+  list_objects <- get_bucket_df(bucket = bucket,
+           prefix = folder)
+  keys <- list_objects$Key
+  keys_no_extension <- tools::file_path_sans_ext(keys)
+  key <- keys[str_sub(keys_no_extension, -6, -1) == this_week] #Attention: when this_week is 6 characters, ie.'week00', 'week01', 'week02', 'week03' etc. need to uncomment this line
+  #key <- keys[str_sub(keys_no_extension, -7, -1) == this_week] # when this_week is 7 characters: 'week0-1', 'week0-2'
+  if(length(key) == 1) {
+    return(key)
+  } else if (length(key) > 1) {
+    stop("mutiple week data available")
+  }
+  return(key)
+}
+# file_name_current <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/",
+#                                             date_to_week_mapping = date_to_week_mapping)
+ 
+file_name <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/",
+                                            date_to_week_mapping = date_to_week_mapping)
+ 
+file_name_previous <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2022_weeklydata/",
+                                                     date_to_week_mapping = date_to_week_mapping)
+ 
+file_name_previous_previous <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2021_weeklydata/",
+                                                     date_to_week_mapping = date_to_week_mapping)
+ 
+file_name_previous_4years <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2020_weeklydata/",
+                                                      date_to_week_mapping = date_to_week_mapping)
+ 
+file_name_previous_5years <- generate_current_week_filename(folder = "projects/nabd/commercial_report/corn/corn_H2H_2019_weeklydata/",
+                                                      date_to_week_mapping = date_to_week_mapping)
+ 
+# current year data: 2023
+df<- data.table(s3read_using(FUN = read.csv,
+              bucket = "bay-breeding-np-nadit-635590664227",
+              object = file_name,
+              stringsAsFactors = F,
+              )
+              )
+ 
+#df <- df[0, ]
+df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE')]
+df.d.p <- df[BRAND_GROUP_H == 'Dekalb' & BRAND_GROUP_C == 'Pioneer']
+df.rm.d.p <- generate_summary_tables_moisture(df.d.p, by = "Prod_RM_Group")
+
+
+
+
+
+
+
+Quitting from lines 744-824 (commercial-report_rm1_3_without_comment.Rmd) 
+Error in if (grepl("^s3://", x)) { : argument is of length zero
+Calls: <Anonymous> ... s3read_using -> get_objectkey -> get_objectkey.character
 In addition: Warning message:
-In normalizePath(x, winslash = winslash, mustWork = must_work) :
-  path[1]="integrated_file.Rmd": No such file or directory
+In do_once((if (is_R_CMD_check()) stop else warning)("The function xfun::isFALSE() will be deprecated in the future. Please ",  :
+  The function xfun::isFALSE() will be deprecated in the future. Please consider using base::isFALSE(x) or identical(x, FALSE) instead.
+Execution halted
+
+
+
+
+
