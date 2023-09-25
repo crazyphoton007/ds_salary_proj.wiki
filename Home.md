@@ -1,29 +1,52 @@
-```{r comments-section3, eval=params$include_comments, results='asis'}
-# If include_comments is TRUE, print the header
-if (params$include_comments) {
-  cat("#### 115 -\n\n")
-}
+---
+title:  __NA Corn Commercial Product Performance Review__
+subtitle: <h1>North America Corn</h1>
+date: "`r format(Sys.time(), '%B, %d %Y')`"
+header-includes: 
+- \usepackage{makecell}   
 
-# Extract the text
-text_from_table <- dftable[1, 4]
+- \usepackage{trimspaces}  
+- \usepackage{environ} 
+- \usepackage{threeparttablex}
+- \usepackage{threeparttable}
+- \usepackage{varwidth}
+- \usepackage{tabu}
+- \usepackage{pdflscape}
+- \usepackage{colortbl}
+- \usepackage{wrapfig}
+- \usepackage{multirow}
+- \usepackage{float}
+- \usepackage{xcolor}
+- \usepackage{titling}
+- \usepackage{array}
+- \pretitle{\begin{center}\Large\includegraphics[width=4cm]{bayer_logo.png}\\[\bigskipamount]}
+- \posttitle{\end{center}}
+- \usepackage{fancyhdr}
+- \pagestyle{fancy}
+- \fancyhf{}
+- \rhead{\includegraphics[width = .05\textwidth]{bayer_logo.png}}
+- \fancyhead[CO,CE]{\textcolor{red}{Bayer Crop Science Confidential}}
 
-# Remove any newlines within the comment, and also extra spaces
-clean_text <- gsub("\\s+", " ", text_from_table)
-
-# Print the cleaned text
-cat(clean_text, "\n\n")
-
-```{r comments-section3, eval=TRUE, results='asis'}
-# If include_comments is TRUE, print the header
-if (params$include_comments) {
-  cat("#### 115 -\n\n")
-}
-
-# Extract the text
-text_from_table <- dftable[1, 4]
-
-# Remove any newlines within the comment, and also extra spaces
-clean_text <- gsub("\\s+", " ", text_from_table)
-
-# Print the cleaned text
-cat(clean_text, "\n\n")
+- "\\setlength{\\headheight}{30pt}"
+- "\\addtolength{\\topmargin}{-18pt}"
+output: pdf_document
+always_allow_html: yes
+mainfont: Arial
+fontsize: 12pt 
+toc: false
+indent: true 
+geometry: margin=0.7in
+params:
+  include_comments: TRUE
+---
+\definecolor{table1}{HTML}{D9DFE1}
+\definecolor{table2}{HTML}{C5DDEC}
+\definecolor{table3}{HTML}{81CFEB}
+\definecolor{table4}{HTML}{3E6AE1}
+\definecolor{table5}{HTML}{3100F5}
+\definecolor{myblue3}{HTML}{DAE5F9}
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+knitr::opts_chunk$set(message = FALSE)
+knitr::opts_chunk$set(warning = FALSE)
+knitr::opts_chunk$set(comment = '')
