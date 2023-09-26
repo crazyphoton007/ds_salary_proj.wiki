@@ -18,12 +18,11 @@ generate_current_week_filename <- function(bucket = "bay-breeding-np-nadit-63559
   if (length(matched_files) > 1) {
     last_modified_dates <- list_objects$LastModified[match(matched_files, list_objects$Key)]
     latest_file <- matched_files[which.max(as.POSIXct(last_modified_dates, format="%Y-%m-%d %H:%M:%S"))]
-    return(latest_file)
+    return(paste0(folder, latest_file))
   }
   
-  return(matched_files[1])
+  return(paste0(folder, matched_files[1]))
 }
-
 
 # Get the current year or set it manually
 current_year <- as.numeric(format(Sys.time(), "%Y"))
@@ -39,15 +38,10 @@ for (i in 0:4) {
   file_name <- generate_current_week_filename(folder = folder_path, date_to_week_mapping = date_to_week_mapping)
   name <- paste0("file_name_", ifelse(i == 0, "", paste0("previous_", ifelse(i > 1, paste0(i, "years"), ""))))
   
-  print(paste("Assigning to:", name))  # New print statement
+  print(paste("Assigning to:", name))
   file_names[[name]] <- file_name
-  print(file_names)  # New print statement
+  print(file_names)
 }
-
-print(current_file)
-
-
-
 
 # Accessing the file names
 current_file <- file_names$file_name
@@ -55,6 +49,11 @@ previous_file <- file_names$file_name_previous
 previous_2years_file <- file_names$file_name_previous_2years
 previous_3years_file <- file_names$file_name_previous_3years
 previous_4years_file <- file_names$file_name_previous_4years
+
+# Validate current_file before using
+if(is.null(current_file)) {
+    stop("The current file is NULL. Ensure it exists in the S3 bucket.")
+}
 
 # Load data from S3 bucket
 df <- data.table(s3read_using(FUN = read.csv,
