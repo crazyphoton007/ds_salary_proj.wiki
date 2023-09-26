@@ -1,10 +1,23 @@
-projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/TD_2023_Corn_H2H_Report_Sep_18_2023_week00.csv
-
-projects/nabd/commercial_report/corn/corn_H2H_2022_weeklydata/TD_2021_Corn_H2H_Report_Sep_19_2022_week00.csv
-
-projects/nabd/commercial_report/corn/corn_H2H_2021_weeklydata/TD_2021_Corn_H2H_Report_Sep_20_2021_week00.csv
-
-
-projects/nabd/commercial_report/corn/corn_H2H_2020_weeklydata/TD_2020_Corn_H2H_Report_Sep_18_2020_week00.csv
-
-projects/nabd/commercial_report/corn/corn_H2H_2019_weeklydata/TD_2019_Corn_H2H_Report_Sep_18_2019_week00.csv
+generate_current_week_filename <- function(bucket = "bay-breeding-np-nadit-635590664227", folder, date_to_week_mapping) {
+   
+   this_week <- "week00" 
+   
+   # List all files in the specified S3 bucket path
+   list_objects <- get_bucket_df(bucket = bucket, prefix = folder)
+   
+   # Filter out file names containing this_week for the specified year
+   matched_files <- grep(this_week, list_objects$Key, value = TRUE)
+   
+   if (length(matched_files) == 0) {
+     stop(sprintf("No file found with the tag %s in the folder %s.", this_week, folder))
+   } 
+   
+   # If there are multiple files with the tag, fetch the latest based on LastModified
+   if (length(matched_files) > 1) {
+     last_modified_dates <- list_objects$LastModified[match(matched_files, list_objects$Key)]
+     latest_file <- matched_files[which.max(as.POSIXct(last_modified_dates, format="%Y-%m-%d %H:%M:%S"))]
+     return(file.path(folder, latest_file))
+   }
+   
+   return(file.path(folder, matched_files[1]))
+}
