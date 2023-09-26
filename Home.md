@@ -10,8 +10,13 @@ generate_current_week_filename <- function(bucket = "bay-breeding-np-nadit-63559
    
    if (length(matched_files) == 0) {
      stop(sprintf("No file found with the tag %s in the folder %s.", this_week, folder))
-   } else if (length(matched_files) > 1) {
-     stop("Multiple files with the specified week tag found.")
+   } 
+   
+   # If there are multiple files with the tag, fetch the latest based on LastModified
+   if (length(matched_files) > 1) {
+     last_modified_dates <- list_objects$LastModified[match(matched_files, list_objects$Key)]
+     latest_file <- matched_files[which.max(as.POSIXct(last_modified_dates, format="%Y-%m-%d %H:%M:%S"))]
+     return(latest_file)
    }
 
    return(matched_files[1])
