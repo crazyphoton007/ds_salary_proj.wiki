@@ -1,3 +1,1 @@
-current_file <- file_names$file_name_
-current_file <- file_names[["file_name_"]]
-print(current_file)
+projects/nabd/commercial_report/corn/corn_H2H_2023_weeklydata/TD_2023_Corn_H2H_Report_Sep_18_2023_week00.csv"
