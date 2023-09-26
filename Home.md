@@ -1,10 +1,1 @@
-Hi Vikas, 
-
-Zhi was granting people access who lost it or are new, wondering if you can help with that while he is out on vacation? 
-
-I have one gentleman who needs access, CWID=GKTDA 
-
-I may have more but for now that is all who have given me their CWID. 
-
-Thanks,
-Staci 
+https://rsconnect-prod.science-at-scale.io/connect/#/apps/0d76e35e-7467-4b74-8bb8-a7c7e9461e93/access
