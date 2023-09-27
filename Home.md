@@ -1,11 +1,19 @@
-```{r fig.height=8, fig.width=20}
-grid.arrange(RM_plot(df.rm.d.p) + labs(title = as.character(current_year)),
-             RM_plot(df.rm.previous.d.p) + labs(title = as.character(previous_year)), 
-             RM_plot(df.rm.five.years.d.p) + labs(title = five_years_range),
-             ncol=3)
-
-
-```{r}
-RM_table_year(df.rm.d.p, current_year, df.d.p)
-RM_table_year(df.rm.previous.d.p, previous_year, df.previous.d.p)
-RM_table_year(df.rm.five.years.d.p, five_years_range, df.five.years.d.p)
+\pagebreak
+ 
+<!-- \LARGE __Commercial Dekalb Performance vs Pioneer__ -->
+\section{2019-2023 Dekalb vs Pioneer By Product RM}
+ 
+\vspace{0.5em}
+ 
+<!-- \Large __2022 All Trait Comparisons - `r format(Sys.time(), '%m/%d/%y')`__ -->
+\subsection{All Trait Comparisons}
+ 
+\vspace{0.5em}
+ 
+\large __All Comm Trial Types using +2/-2 day RM difference__
+ 
+\vspace{0.5em}
+ 
+<!-- \large __Previous Year Comparison__ -->
+ 
+\vspace{0.5em}
