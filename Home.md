@@ -1,6 +1,5 @@
-Quitting from lines 1046-1050 (integrated_file.Rmd) 
-Error in `h()`:
-! Problem with `mutate()` input `check_yield`.
-x object 'Yield_H' not found
-i Input `check_yield` is `mean(Yield_H, na.rm = T) %>% round(1)`.
-Backtrace:
+cat(paste("No data available by product RM in", "2023,", "number of location <= 10"))
+
+if(nrow(generate_summary_tables(df.five.years, by = "Prod_RM_Group")) == 0 & y == "2019-2023") {
+  cat(paste("No data available by product RM in", "2019-2023,", "number of location <= 10"))
+} else{ 
