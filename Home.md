@@ -1,11 +1,11 @@
 \pagebreak
  
 <!-- \LARGE __Commercial Dekalb Performance vs Pioneer__ -->
-\section{2019-2023 Dekalb vs Brevant By Product RM}
+\section{`r params$current_year - 4`-`r params$current_year` Dekalb vs Brevant By Product RM}
  
 \vspace{0.5em}
  
-<!-- \Large __2020 All Trait Comparisons - `r format(Sys.time(), '%m/%d/%y')`__ -->
+<!-- \Large __`r params$current_year - 3` All Trait Comparisons - `r format(Sys.time(), '%m/%d/%y')`__ -->
 \subsection{All Trait Comparisons}
  
 \vspace{0.5em}
