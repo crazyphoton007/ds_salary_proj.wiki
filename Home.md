@@ -1,1 +1,1 @@
-paste0(current_year - 4, "-", current_year
+cat(paste("No data available by product RM in ", paste0(current_year - 4, "-", current_year), ", number of location <= 10"))
