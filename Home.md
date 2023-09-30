@@ -1,54 +1,72 @@
-RM_table_year <- function(dataframe, y, original_df) {
-  
-  dataframe <- subset(dataframe, select = -comp_grp)
-  
-  if(nrow(dataframe) == 0) {
-    cat(paste0("No data available by product RM in ", y, ", number of location <= 10"))
-    return(NULL)
-  }
-  
-  if(y %in% c(2023, 2024)) { # Adjust this list if you have other specific years with special behavior
-    column_names <- c("Product RM Group", "Yield Advantage", "Win Percentage", 
-                      "Num of Comparisons", "Moisture Delta", "Num of Locs", "Check Yield")
-  } else {
-    column_names <- c("Product RM Group", "Yield Advantage", "Win Percentage", 
-                      "Num of Comparisons", "Comparisons Won", "Num of Locs", "Check Yield")
-  }
-  
-  df <- rbind(dataframe, original_df %>%
-               transmute(
-                 Prod_RM_Group = "Grand Total",
-                 yld_adv_sls = mean(Yield_Diff, na.rm = TRUE) %>% round(1),
-                 win_rate_sls = ((sum(Win_Lose) / n()) * 100) %>% round(1),
-                 data_points = n(),
-                 comparisons_won = ifelse("Comparisons Won" %in% column_names, sum(Win_Lose), NA),
-                 moisture_adv_sls = ifelse("Moisture Delta" %in% column_names, mean(MST_Diff, na.rm = TRUE), NA) %>% round(1),
-                 num_of_locations = length(unique(BR_FIELD_NAME)),
-                 check_yield = mean(YIELD_H, na.rm = TRUE) %>% round(1)
-               ) %>% distinct())
-  
-  h1 <- ifelse(is.numeric(y), y, paste(as.numeric(substr(y, 1, 4)) - 4, y, sep="-"))
+RM_table_year = function(dataframe,y,original_df){
+dataframe <- subset(dataframe,select = -comp_grp)
+if ( y==2023) {
+ 
+if (nrow(dataframe)==0){
+cat(paste0("No data available by product RM in ", y, ", number of location <= 10")) } else if(nrow(generate_summary_tables(df.five.years, by = "Prod_RM_Group")) == 0 & y == "2019-2023") {
+  cat(paste("No data available by product RM in", "2019-2023,", "number of location <= 10"))
+} else{ 
+  df <- rbind(dataframe,original_df %>% 
+    transmute(
+      Prod_RM_Group = "Grand Total",
+      yld_adv_sls = mean(Yield_Diff, na.rm = T) %>% round(1),
+      win_rate_sls = ((sum(Win_Lose)/n())*100 )%>% round(1),
+      data_points= n(),
+      moisture_adv_sls = mean(MST_Diff, na.rm = T) %>% round(1),
+      num_of_locations = length(unique(BR_FIELD_NAME)),
+      check_yield = mean( YIELD_H, na.rm = T) %>% round(1)
+    ) %>% distinct())
+  h1 <- paste(y,"Product RM Group Data",sep=" ")
   myheader <- c(h1 = 7)
   names(myheader) <- c(h1)
+  setnames(df,c("Product RM Group","Yield Advantage","Win Percentage","Num of Comparisons","Moisture Delta","Num of Locs","Check Yield"))
+  setcolorder(df,c(1,6,4,5,7,2,3))
+  last_row = nrow(df)
+  df <- df[order(df$`Product RM Group`), ]
+  kable(df,row.names = FALSE)%>% kable_styling(bootstrap_options = c("striped", "hover", "condensed","hold_position",full_width = F,stripe_color = "gray")) %>%
+                        add_header_above(header = myheader,bold = T, background = "myblue3") %>% 
+                        row_spec(0,bold = T) %>% row_spec(last_row, color = 'blue') %>%
+                        column_spec(2,width = "4.5em") %>%
+                        column_spec(3:4,width = "6.5em") %>%
+                        column_spec(5:6,width = "5em") %>%
+                        column_spec(1,width = "6em",border_left = TRUE) %>%
+                        column_spec(7,width = "5em",border_right = TRUE) 
+}}
+else{
   
-  setnames(df, column_names)
-  setcolorder(df, c("Product RM Group", "Num of Locs", "Num of Comparisons", "Comparisons Won", "Check Yield", "Yield Advantage", "Win Percentage"))
-  last_row <- nrow(df)
-  df <- df[order(df$`Product RM Group`),]
   
-  table <- kable(df, row.names = FALSE) %>%
-    kable_styling(...) %>%
-    # ... (rest of your kable styling code)
+  if (nrow(dataframe)==0){
+cat(paste0("No data available by product RM in ", y, ", number of location <= 10")) } else if(nrow(generate_summary_tables(df.five.years, by = "Prod_RM_Group")) == 0 & y == "2019-2023") {
+  cat(paste("No data available by product RM in", "2019-2023,", "number of location <= 10"))
+} else{ 
+  df <- rbind(dataframe,original_df %>% 
+    transmute(
+      Prod_RM_Group = "Grand Total",
+      yld_adv_sls = mean(Yield_Diff, na.rm = T) %>% round(1),
+      win_rate_sls = ((sum(Win_Lose)/n())*100 )%>% round(1),
+      data_points= n(),
+      comparisons_won = sum(Win_Lose),
+      num_of_locations = length(unique(BR_FIELD_NAME)),
+      check_yield = mean( YIELD_H, na.rm = T) %>% round(1)
+    ) %>% distinct())
+  h1 <- paste(y,"Product RM Group Data",sep=" ")
+  myheader <- c(h1 = 7)
+  names(myheader) <- c(h1)
+  setnames(df,c("Product RM Group","Yield Advantage","Win Percentage","Num of Comparisons","Comparisons Won","Num of Locs","Check Yield"))
+  setcolorder(df,c(1,6,4,5,7,2,3))
+  last_row = nrow(df)
+  df <- df[order(df$`Product RM Group`), ]
+  kable(df,row.names = FALSE)%>% kable_styling(bootstrap_options = c("striped", "hover", "condensed","hold_position",full_width = F,stripe_color = "gray")) %>%
+                        add_header_above(header = myheader,bold = T, background = "myblue3") %>% 
+                        row_spec(0,bold = T) %>% row_spec(last_row, color = 'blue') %>%
+                        column_spec(2,width = "4.5em") %>%
+                        column_spec(3:4,width = "6.5em") %>%
+                        column_spec(5:6,width = "5em") %>%
+                        column_spec(1,width = "6em",border_left = TRUE) %>%
+                        column_spec(7,width = "5em",border_right = TRUE) 
   
-  return(table)
+  
+  
 }
-
-
-current_year <- 2024 # or 2023 or any year
-previous_year <- current_year - 1
-five_years <- paste(previous_year - 4, previous_year, sep="-")
-
-# Call the function with dynamic years
-RM_table_year(get(paste0("df.rm.", ifelse(current_year == current_year, "d.p", paste0(current_year, ".d.p")))), current_year, get(paste0("df.", ifelse(current_year == current_year, "d.p", paste0(current_year, ".d.p")))))
-RM_table_year(get(paste0("df.rm.", ifelse(previous_year == current_year, "previous.d.p", paste0(previous_year, ".d.p")))), previous_year, get(paste0("df.", ifelse(previous_year == current_year, "previous.d.p", paste0(previous_year, ".d.p")))))
-RM_table_year(get(paste0("df.rm.", ifelse(five_years == "2019-2023", "five.years.d.p", "five.years.d.p"))), five_years, get(paste0("df.", ifelse(five_years == "2019-2023", "five.years.d.p", "five.years.d.p"))))
+}
+}
