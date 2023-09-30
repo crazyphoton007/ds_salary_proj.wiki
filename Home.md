@@ -3,3 +3,5 @@ y.previous = ggtitle(paste(params$current_year - 1, "Yield Advantage \n by Produ
 y = ggtitle(paste(params$current_year, "Yield Advantage \n by Product RM Group"))
 
 add_header_above(c("2023 Sales Region Data"=7), bold = T, background = "myblue3") %>% 
+
+add_header_above(c(paste(params$current_year, "Sales Region Data")=7), bold = T, background = "myblue3") %>%
