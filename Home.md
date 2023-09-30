@@ -1,1 +1,2 @@
-add_header_above(setNames(list(7), paste(params$current_year, "Product Age Data")), bold = T, background = "myblue3") %>%
+cat(paste("No data available by product age in", "2023,", "number of location <= 10"))
+} else {
