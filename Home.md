@@ -1,32 +1,82 @@
-# Helper function to generate the table
-generate_table_yr01 <- function(df) {
-  kable(df, row.names = FALSE) %>%
-    kable_styling(bootstrap_options = c("striped", "hover", "condensed", "hold_position", full_width = F, stripe_color = "gray")) %>%
-    add_header_above(c("Year 0 and 1 Product Data" = 8), bold = T, background = "myblue3") %>%
-    row_spec(0, bold = T) %>%
-    column_spec(2, width = "2.1em") %>%
-    column_spec(3, width = "3.6em") %>%
-    column_spec(7, width = "4.9em") %>%
-    column_spec(6, width = "3.2em") %>%
-    column_spec(4:5, width = "6.5em") %>%
-    column_spec(1, width = "5.1em", border_left = TRUE) %>%
-    column_spec(8, width = "5.6em", border_right = TRUE)
-}
+---
+title:  __NA Corn Commercial Product Performance Review__
+subtitle: <h1>North America Corn</h1>
+date: "`r format(Sys.time(), '%B, %d %Y')`"
+header-includes: 
+- \usepackage{makecell}   
 
-# Main function for the table by product rm and age
-yr01_table <- function(dataframe) {
-  dataframe <- subset(dataframe, select = -comp_grp)
+- \usepackage{trimspaces}  
+- \usepackage{environ} 
+- \usepackage{threeparttablex}
+- \usepackage{threeparttable}
+- \usepackage{varwidth}
+- \usepackage{tabu}
+- \usepackage{pdflscape}
+- \usepackage{colortbl}
+- \usepackage{wrapfig}
+- \usepackage{multirow}
+- \usepackage{float}
+- \usepackage{xcolor}
+- \usepackage{titling}
+- \usepackage{array}
+- \pretitle{\begin{center}\Large\includegraphics[width=4cm]{bayer_logo.png}\\[\bigskipamount]}
+- \posttitle{\end{center}}
+- \usepackage{fancyhdr}
+- \pagestyle{fancy}
+- \fancyhf{}
+- \rhead{\includegraphics[width = .05\textwidth]{bayer_logo.png}}
+- \fancyhead[CO,CE]{\textcolor{red}{Bayer Crop Science Confidential}}
+# - "\\renewcommand{\\sfdefault}{phv}"  # phv is Helvetica, which is Arial-like
+# - "\\renewcommand{\\familydefault}{\\sfdefault}"
 
-  if (nrow(dataframe) == 0) {
-    cat("No data available by product RM and product age 0, 1 in 2023,\n number of location <= 10")
-    return(NULL)
-  }
-
-  dataframe$PROJECTED_AGE_H <- as.factor(dataframe$PROJECTED_AGE_H)
-  dataframe <- dataframe[order(dataframe$Prod_RM_Group, dataframe$PROJECTED_AGE_H), ]
-  
-  colnames(dataframe) <- c("Prod RM Group", "Age", "Yield Advantage", "Win Percentage", "Num of Comparisons", "Moisture Delta", "Num of Locs", "Check Yield")
-  dataframe <- dataframe[, c(1, 2, 7, 5, 6, 8, 3, 4)]
-
-  return(generate_table_yr01(dataframe))
-}
+- "\\setlength{\\headheight}{30pt}"
+- "\\addtolength{\\topmargin}{-18pt}"
+output: pdf_document
+always_allow_html: yes
+mainfont: Arial
+fontsize: 12pt 
+toc: false
+indent: true 
+geometry: margin=0.7in
+params:
+  include_comments: TRUE
+---
+\definecolor{table1}{HTML}{D9DFE1}
+\definecolor{table2}{HTML}{C5DDEC}
+\definecolor{table3}{HTML}{81CFEB}
+\definecolor{table4}{HTML}{3E6AE1}
+\definecolor{table5}{HTML}{3100F5}
+\definecolor{myblue3}{HTML}{DAE5F9}
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+knitr::opts_chunk$set(message = FALSE)
+knitr::opts_chunk$set(warning = FALSE)
+knitr::opts_chunk$set(comment = '')
+#install.packages("fontspec")
+#install.packages("data.table")
+#install.packages("bit64")
+#install.packages("ggplot2")
+#install.packages("xtable")
+#install.packages("kableExtra")
+#install.packages("readxl")
+#install.packages("gridExtra")
+#install.packages("dplyr")
+#devtools::install_url("https://github.com/wilkelab/cowplot/archive/0.6.3.zip")
+#install.packages("ggpubr")
+#install.packages("aws.s3")
+library(tinytex)
+tinytex::install_tinytex(force = TRUE)
+tinytex::tlmgr_update()
+library(readxl)
+library(tidyverse)
+library(data.table) 
+library(bit64)
+library(ggplot2)
+library(xtable)
+library(gridExtra)
+library(kableExtra)
+library(ggpubr)
+library(grid)
+library(aws.s3)
+options(scipen=999) 
+```
