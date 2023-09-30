@@ -1,36 +1,68 @@
-# Plot by product
-Prod_plot <- function(dataframe, ymin = y_axis_min, ymax = y_axis_max, shift = y_label_shift) {
+# table by sales region
+SReg_table = function(dataframe,p, original_df){
+dataframe <- merge(df_SR_name,dataframe, by = "REGION_NAME")
+dataframe <- subset(dataframe,select = -c(comp_grp,REGION_NAME))
+ 
+if (p==2023)
   
-  p1 <- ggplot(dataframe, aes(y = yld_adv_sls, x = PRODUCT_NAME_Alias_H, fill = comp_grp, label = round(yld_adv_sls, 1))) +
-    coord_cartesian(ylim = c(ymin, ymax)) +
-    geom_bar(stat = "identity", position = "dodge", width = 0.9, color = "black") +
-    geom_text(
-      aes(x = PRODUCT_NAME_Alias_H, y = if_else(yld_adv_sls > 0, yld_adv_sls + shift, yld_adv_sls - shift)),
-      position = position_dodge(width = 1), size = 7, color = "black"
-    ) +
-    scale_fill_manual(
-      name = "Comparision Group",
-      labels = c("1" = "11-25", "2" = "26-50", "3" = "51-100", "4" = "101 and up"),
-      values = c("1" = "#C5DDEC", "2" = "#81CFEB", "3" = "#3E6AE1", "4" = "#3100F5")
-    ) +
-    ylab("Yield Advantage(bu/acre)") +
-    geom_hline(yintercept = 0) +
-    ggtitle("Yield Advantage by Product") +
-    theme_bw() +
-    theme(
-      strip.text.x = element_text(size = 5, face = "bold", color = "blue3"),
-      legend.position = ("none"),
-      axis.title.x = element_blank(),
-      axis.text.x = element_text(angle = 60, size = 20, face = "bold", vjust = 0.5),
-      plot.title = element_text(size = 30, face = "bold", color = "royalblue3", hjust = 0.5),
-      plot.margin = unit(c(1, 1, 1, 1), "cm"),
-      panel.margin = unit(c(0.5, 0.5, 0.5, 0.5), "cm"),
-      plot.background = element_rect(colour = "black", size = 1),
-      axis.text.y = element_text(size = 20, face = "bold"),
-      axis.title.y = element_text(size = 25),
-      panel.grid.major.x = element_blank(),
-      panel.grid = element_line(colour = "gray", linetype = 2, size = 0.1)
-    )
+{
+  if (nrow(dataframe)==0){
+cat(paste("No data available by sales region in", "2023,", "number of location <= 10")) } else{ 
+  dataframe <- rbind(dataframe,original_df %>% 
+    transmute(
+      SR_Name = "Grand Total",
+      yld_adv_sls = mean(Yield_Diff, na.rm = T) %>% round(1),
+      win_rate_sls = ((sum(Win_Lose)/n())*100 )%>% round(1),
+      data_points= n(),
+      moisture_adv_sls = mean(MST_Diff, na.rm = T) %>% round(1),
+      # comparisons_won = sum(Win_Lose),
+      num_of_locations = length(unique(BR_FIELD_NAME)),
+      check_yield = mean( YIELD_H, na.rm = T) %>% round(1)
+    ) %>% distinct() )
+  dataframe <- dataframe[order(dataframe$SR_Name),]
   
-  return(p1)
+  setnames(dataframe,c("Sales Region","Yield Advantage","Win Percentage","Num of Comparisons","Moisture Delta","Num of Locs","Check Yield"))
+  setcolorder(dataframe,c(1,6,4,5,7,2,3))
+  last_row = nrow(dataframe)
+  kable(dataframe,row.names = FALSE)%>% kable_styling(bootstrap_options = c("striped", "hover", "condensed","hold_position",full_width = F,stripe_color = "gray")) %>%
+                        add_header_above(c("2023 Sales Region Data"=7), bold = T, background = "myblue3") %>% 
+                        row_spec(0,bold = T) %>% row_spec(last_row, color = 'blue') %>% column_spec(2,width = "4em") %>%
+                        column_spec(3:4,width = "6.5em") %>%
+                        column_spec(5,width = "3.5em") %>% column_spec(6,width = "5em") %>%
+                        column_spec(1,width = "8em",border_left = TRUE) %>%
+                        column_spec(7,width = "5em",border_right = TRUE)
+  
+}}
+  else{
+ 
+ 
+if (nrow(dataframe)==0){
+cat(paste("No data available by sales region in", "2023,", "number of location <= 10")) } else{ 
+  dataframe <- rbind(dataframe,original_df %>% 
+    transmute(
+      SR_Name = "Grand Total",
+      yld_adv_sls = mean(Yield_Diff, na.rm = T) %>% round(1),
+      win_rate_sls = ((sum(Win_Lose)/n())*100 )%>% round(1),
+      data_points= n(),
+      comparisons_won = sum(Win_Lose),
+      num_of_locations = length(unique(BR_FIELD_NAME)),
+      check_yield = mean( YIELD_H, na.rm = T) %>% round(1)
+    ) %>% distinct() )
+  dataframe <- dataframe[order(dataframe$SR_Name),]
+  
+  setnames(dataframe,c("2023 Sales Region","Yield Advantage","Win Percentage","Num of Comparisons","Comparisons Won","Num of Locs","Check Yield"))
+  setcolorder(dataframe,c(1,6,4,5,7,2,3))
+  last_row = nrow(dataframe)
+  kable(dataframe,row.names = FALSE)%>% kable_styling(bootstrap_options = c("striped", "hover", "condensed","hold_position",full_width = F,stripe_color = "gray")) %>%
+                        add_header_above(c("Sales Region Data"=7), bold = T, background = "myblue3") %>% 
+                        row_spec(0,bold = T) %>% row_spec(last_row, color = 'blue') %>% column_spec(2,width = "4em") %>%
+                        column_spec(3:4,width = "6.5em") %>%
+                        column_spec(5,width = "3.5em") %>% column_spec(6,width = "5em") %>%
+                        column_spec(1,width = "8em",border_left = TRUE) %>%
+                        column_spec(7,width = "5em",border_right = TRUE) 
+ 
+}
+ 
+}
+ 
 }
