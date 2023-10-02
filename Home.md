@@ -1,22 +1,67 @@
-df <- data.table(s3read_using(FUN = read.csv,
-                              bucket = "bay-breeding-np-nadit-635590664227",
-                              object = "projects/nabd/commercial_report/NA_Corn_P4_CM_ByField_H2H_Daily_2023.csv"))
+Create a docker instruction file for domino data lab. Basically below are the packages which I used to install and
+set my environement. For bash file  
+"
+#!/bin/bash
+echo "ubuntu    ALL=NOPASSWD: ALL" | sudo tee -a /etc/sudoers
+sudo apt-get update
+sudo apt-get install build-essential -y
+R --no-save -e "install.packages(c('ggpubr', 'kableExtra', 'tinytex'))"
+R --no-save -e "remotes::install_github('cvarrichio/rowr')
+"
+Step 1: 
+ChooseCranMirror
+70
+step 2: Run my bash file by using command > chmod +x setup.sh
+                                          > ./setup.sh
 
-# Dynamic Filtering Based on Report Setting
-if(params$report_setting == "+2/-2") {
-    df <- df[(RM_Diff_2_Flag == T | RM_Diff_2_Flag == 'TRUE')]
-} else if(params$report_setting == "+1/-3") {
-    df <- df[(RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE')]
-}
+!/bin/bash
+echo "ubuntu    ALL=NOPASSWD: ALL" | sudo tee -a /etc/sudoers
+sudo apt-get update
+sudo apt-get install build-essential -y
+R --no-save -e "install.packages(c('ggpubr', 'kableExtra', 'tinytex'))"
+R --no-save -e "remotes::install_github('cvarrichio/rowr')
 
-df[, HEAD_Trait := ifelse(CM_Trait_H %in% c('VT', "VT2", "TRE"), 'Above',
-                                       ifelse(CM_Trait_H %in% c('SS', "Qrome"), 'Above&Below',''))]
-df[, Win_Lose := ifelse(Yield_Diff > 0, 1, 0)]
-setnames(df, c("Loc_Field","HEAD_Trait"), c("loc","Trait_Package"))
-df1 <- df[, HEAD_Trait := factor(Trait_Package, ordered = T, levels = c("Above", "Above&Below"))]
-df1[, c('adv','win_rate', 'data_points') := 
-         list(mean(Yield_Diff, na.rm = TRUE), 
-              sum(Win_Lose)/length(Win_Lose)*100,
-              length(Yield_Diff)),
-       by = c('HEAD_Trait','Product_Stage_H')]
-df1 <- unique(df1[, list(Trait_Package, Product_Stage_H, adv,win_rate, data_points)])
+
+step 3:
+
+
+sudo apt install cmake
+
+Step 4:
+
+And then add these package 
+
+packages_to_install <- list(
+  kableExtra = "1.2.1",
+  gridExtra = "2.3",
+  xtable = "1.8-4",
+  bit64 = "0.9-7",
+  bit = "1.1-14",
+  data.table = "1.14.8",
+  readxl = "1.3.1",
+  tinytex = "0.26",
+  forcats = "0.4.0",
+  stringr = "1.4.0",
+  dplyr = "1.0.2",
+  purrr = "0.3.2",
+  readr = "1.3.1",
+  tidyr = "1.1.2",
+  tibble = "3.0.3",
+  tidyverse = "1.2.1",
+  aws.s3 = "0.3.12",
+  ggpubr = "0.4.0",
+  ggplot2 = "3.1.1",
+  rmarkdown = "1.12",
+  xfun = "0.40"
+)
+
+Requirement:
+I want you to create a docker file instruction, so at the time of creating environment I will set all those things.
+And I want  "sudo apt install cmake" in between 
+"
+sudo apt-get install build-essential -y
+
+sudo apt install cmake
+
+R --no-save -e "install.packages(c('ggpubr', 'kableExtra', 'tinytex'))"
+"
