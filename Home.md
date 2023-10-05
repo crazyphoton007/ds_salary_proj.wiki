@@ -16,21 +16,18 @@ date_to_week_mapping <- s3read_using(
 
 generate_current_week_filename <- function(bucket = "bay-breeding-np-nadit-635590664227", folder, date_to_week_mapping) {
   
-  this_week <- "week00" 
-  
+  this_week <- "week00"
   
   list_objects <- get_bucket_df(bucket = bucket, prefix = folder)
   
- 
   matched_files <- grep(this_week, list_objects$Key, value = TRUE)
   
   print(matched_files) # Adding this line to print and verify matched files
   
   if (length(matched_files) == 0) {
     stop(sprintf("No file found with the tag %s in the folder %s.", this_week, folder))
-  } 
+  }
   
-  ###### If there are multiple files with the tag, fetch the latest based on LastModified
   if (length(matched_files) > 1) {
     last_modified_dates <- list_objects$LastModified[match(matched_files, list_objects$Key)]
     latest_file <- matched_files[which.max(as.POSIXct(last_modified_dates, format="%Y-%m-%d %H:%M:%S"))]
@@ -40,7 +37,15 @@ generate_current_week_filename <- function(bucket = "bay-breeding-np-nadit-63559
   return(matched_files[1])
 }
 
-current_year_input <- readline(prompt = "Please enter the current year: ")
+# Capture command line arguments
+args <- commandArgs(trailingOnly = TRUE)
+
+if(length(args) < 2) {
+  stop("Please provide both the year and report type as arguments.")
+}
+
+current_year_input <- args[1]
+choice <- args[2]
 
 if (current_year_input == "" || 
     is.na(as.numeric(current_year_input)) || 
@@ -53,8 +58,6 @@ if (current_year_input == "" ||
 
 file_names <- list()
 for (i in 0:4) {
-  # print(paste("Entering loop for i:", i))
-  
   year <- current_year - i
   folder_path <- sprintf("projects/nabd/commercial_report/corn/corn_H2H_%d_weeklydata/", year)
   file_name <- generate_current_week_filename(folder = folder_path, date_to_week_mapping = date_to_week_mapping)
@@ -86,12 +89,7 @@ df <- data.table(s3read_using(FUN = read.csv,
                               object = current_file,
                               stringsAsFactors = F))
 
-choice <- readline(prompt = "Please enter the type of report (options:
-                   commercial-report_1_3_with_comments,
-                   commercial-report_1_3_without_comments,
-                   commercial-report_2_2_with_comments, commercial-report_2_2_without_comments): ")
-
-#### Determine rreport_setting based on user choice
+#### Determine report_setting based on user choice
 if (choice %in% c("commercial-report_1_3_with_comments", "commercial-report_1_3_without_comments")) {
   report_setting <- "+1/-3"
   df <- df[Yld_Diff_Less100_flag == T & (RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE')]
@@ -125,3 +123,4 @@ include_comments <- grepl("with_comments", choice)
 rmarkdown::render(outfile, output_format = "pdf_document",
                   output_file = paste0("outputfiles_2023/commercial_2023/", outfile_pdf),
                   envir = env, params = list(include_comments = include_comments, report_setting = report_setting))
+
