@@ -6,25 +6,35 @@ library(data.table)
 args <- commandArgs(trailingOnly = TRUE)
 
 # Check for user input
-if (length(args) == 0) {
-  stop("Please provide the type of report: +1/3 or +2/-2.")
+if (length(args) < 2) {
+  stop("Please provide the year and the type of report: +1/3 or +2/-2.")
 }
 
-# Data preprocessing
-df <- data.table(s3read_using(FUN = read.csv,
-                              bucket = "bay-breeding-np-nadit-635590664227",
-                              object = "projects/nabd/commercial_report/NA_Corn_P4_CM_ByField_H2H_Daily_2023.csv"))
+year <- args[1]
 
-# Conditional data filtering based on user input
-if (args[1] == "+1/3") {
+# Check if provided year is valid
+if(!year %in% 2023:2030){
+  stop("Invalid year provided. Please provide a year between 2023 and 2030.")
+}
+
+# Conditional data filtering based on user input for report type
+if (args[2] == "+1/3") {
   report_setting <- "+1/-3"
-  df <- df[(RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE')]
-} else if (args[1] == "+2/-2") {
+  filter_condition <- "RM_Diff_1_3_Flag"
+} else if (args[2] == "+2/-2") {
   report_setting <- "+2/-2"
-  df <- df[(RM_Diff_2_Flag == T | RM_Diff_2_Flag == 'TRUE')]
+  filter_condition <- "RM_Diff_2_Flag"
 } else {
   stop("Invalid report type. Please provide +1/3 or +2/-2.")
 }
+
+# Data preprocessing
+object_name <- paste0("projects/nabd/commercial_report/NA_Corn_P4_CM_ByField_H2H_Daily_", year, ".csv")
+df <- data.table(s3read_using(FUN = read.csv,
+                              bucket = "bay-breeding-np-nadit-635590664227",
+                              object = object_name))
+
+df <- df[(get(filter_condition) == T | get(filter_condition) == 'TRUE')]
 
 # Continue with the previous preprocessing steps
 df[, HEAD_Trait := ifelse(CM_Trait_H %in% c('VT', "VT2", "TRE"), 'Above',
@@ -45,10 +55,10 @@ env$df1 <- df1
 
 # Render the Rmd
 st = format(Sys.time(), "%b_%d_%Y")
-outfile = paste0("NA_2022_Corn_Breeding_Performance_Report_", st, ".pdf")
+outfile = paste0("NA_", year, "_Corn_Breeding_Performance_Report_", st, ".pdf")
 rmarkdown::render("integrated-breeding-daily-file.Rmd", output_format = "pdf_document",
-                  output_file = paste0('outputfiles_2023/breeding_2023/', outfile),
+                  output_file = paste0('outputfiles_', year, '/breeding_', year, '/', outfile),
                   envir = env, params = list(report_setting = report_setting))
-put_object(file = paste0('outputfiles_2023/breeding_2023/', outfile),
-           bucket = "bay-breeding-np-nadit-635590664227/projects/nabd/commercial_report/corn/outputfiles/breeding_2022",
+put_object(file = paste0('outputfiles_', year, '/breeding_', year, '/', outfile),
+           bucket = "bay-breeding-np-nadit-635590664227/projects/nabd/commercial_report/corn/outputfiles/breeding_", year,
            object = outfile)
