@@ -1,38 +1,27 @@
-barColorLegend <- function() {
-  # Legend data and fill colors
-  legendData <- data.frame(
-    Location_Range = c('11-25', '26-50', '51-100', '101 and up'),
-    Color = c("", "", "", "")
-  )
-  fillColors <- c("#C5DDEC", "#81CFEB", "#3E6AE1", "#3100F5")
+generate_summary_tables <- function(.df, by) {
   
-  # Create the legend table
-  pLegend <- ggtexttable(
-    legendData, 
-    rows = NULL, 
-    theme = ttheme(
-      colnames.style = colnames_style(linewidth = 4, size = 14, fill = NA, linecolor = "grey80"),
-      tbody.style = tbody_style(size = 18, fill = NA, linewidth = 3, linecolor = 'grey80'),
-      padding = unit(c(1, 1.4), "line")
-    )
-  )
+  # Compute required columns and filter out NA rows based on 'by' column
+  .df.rm <- .df[!is.na(.df[[by]]), ]
+    [, c('yld_adv_sls', 'win_rate_sls', 'data_points', 'comparisons_won', 'num_of_locations', 'check_yield') := 
+         list(
+           mean(Yield_Diff, na.rm = TRUE), 
+           sum(Win_Lose) / .N * 100,
+           .N,
+           sum(Win_Lose),
+           uniqueN(BR_FIELD_NAME),
+           mean(YIELD_H)
+         ), by = by]
+    # Filter to keep only unique rows based on selected columns
+    [unique(.SD, by = c(by, 'yld_adv_sls', 'win_rate_sls', 'data_points', 'comparisons_won', 'num_of_locations', 'check_yield'))]
+    # Convert 'by' column to factor and round some columns
+    [, (by) := as.factor(get(by))]
+    [, `:=`(
+      yld_adv_sls = round(yld_adv_sls, 1),
+      win_rate_sls = round(win_rate_sls, 1),
+      check_yield = round(check_yield, 1)
+    )]
+    # Add comp_grp column
+    [num_of_locations > 10, comp_grp := cut(num_of_locations, breaks = c(11, 26, 51, 100, Inf), labels = c(1, 2, 3, 4), include.lowest = TRUE)]
   
-  # Vectorized approach to apply fill colors
-  pLegend = table_cell_bg(pLegend, column = 2, row = 3:6, fill = fillColors, color = "grey80")  # Adjusted the row index here
-  
-  # Create the top title
-  topTitle <- tableGrob(
-    "Bar Color Legend", 
-    theme = ttheme_minimal(
-      base_size = 16,
-      padding = unit(c(1, 1, 1, 1), "lines"),
-      plot.margin = unit(c(1, 1, -1, 1), "lines"),
-      core = list(fg_params = list(font = 2))
-    )
-  )
-  
-  # Arrange the graphics
-  grid.arrange(top = topTitle, pLegend, nrow = 2)
+  return(.df.rm)
 }
-
-barColorLegend()
