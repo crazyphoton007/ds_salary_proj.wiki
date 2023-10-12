@@ -1,6 +1,6 @@
-RM_plot <- function(dataframe, ymin = y_axis_min, ymax = y_axis_max, shift = y_label_shift) {
+Age_plot <- function(dataframe, ymin = y_axis_min, ymax = y_axis_max, shift = y_label_shift) {
   
-  p1 <- ggplot(dataframe, aes(y = yld_adv_sls, x = Prod_RM_Group, fill = comp_grp, label = round(yld_adv_sls, 1))) +
+  p1 <- ggplot(dataframe, aes(y = yld_adv_sls, x = PROJECTED_AGE_H, fill = comp_grp, label = round(yld_adv_sls, 1))) +
       geom_bar(stat = "identity", position = "dodge", width = 0.9, color = "black") +
       coord_cartesian(ylim = c(ymin, ymax)) +
       geom_text(aes(y = if_else(yld_adv_sls > 0, yld_adv_sls + shift, yld_adv_sls - shift)),
@@ -10,9 +10,9 @@ RM_plot <- function(dataframe, ymin = y_axis_min, ymax = y_axis_max, shift = y_l
                         values = c("1" = "#C5DDEC", "2" = "#81CFEB", "3" = "#3E6AE1", "4" = "#3100F5")) +
       ylab("Yield Advantage(bu/acre)") +
       geom_hline(yintercept = 0) +
-      ggtitle("Yield Advantage by Product RM Group") +
+      ggtitle("Yield Advantage by Product Age") +
       theme_bw() +
-      theme(strip.text.x = element_text(size = 4, face = "bold", color = "blue3"),
+      theme(strip.text.x = element_text(size = 5, face = "bold", color = "blue3"),
             legend.position = "none",
             axis.title.x = element_blank(), 
             axis.text.x = element_text(angle = 0, size = 20, face = "bold", vjust = 0.5),
