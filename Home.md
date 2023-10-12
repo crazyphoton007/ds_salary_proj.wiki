@@ -1,31 +1,31 @@
-generate_summary_tables_moisture <- function(.df, by) {
+generate_year_summary_tables <- function(dataframe) {
   
-  # Calculate summary statistics and assign them to new columns in the data frame
-  .df[, c('yld_adv_sls', 'win_rate_sls', 'data_points', 'moisture_adv_sls', 'num_of_locations', 'check_yield') := 
+  # Filter the dataframe based on the PROJECTED_AGE_H column values
+  dataframe_yr01 <- dataframe[PROJECTED_AGE_H %in% c(0, 1)]
+  
+  # Calculate summary statistics and assign them to new columns
+  dataframe_yr01[, c('yld_delta', 'win_rate_sls', 'data_points', 'comparisons_won', 'num_of_locations', 'check_yield') := 
          list(mean(Yield_Diff, na.rm = TRUE), 
               sum(Win_Lose) / .N * 100, 
               .N,
-              mean(MST_Diff, na.rm = TRUE),
+              sum(Win_Lose),
               uniqueN(BR_FIELD_NAME),
               mean(YIELD_H)),
-       by = by]
+         by = c('Prod_RM_Group', 'PROJECTED_AGE_H')]
   
-  # Filter out rows where 'by' column has NA values
-  .df <- .df[!is.na(get(by)), ]
+  # Create a unique summary table based on selected columns
+  cols_to_select <- c('Prod_RM_Group', 'PROJECTED_AGE_H', 'yld_delta', 'win_rate_sls', 'data_points', 'comparisons_won', 'num_of_locations', 'check_yield')
+  dataframe_yr01 <- unique(dataframe_yr01[, ..cols_to_select])
   
-  # Define the columns to select for the summary table
-  sel_cols <- c(by, 'yld_adv_sls', 'win_rate_sls', 'data_points', 'moisture_adv_sls', 'num_of_locations', 'check_yield')
-  
-  # Create a unique summary table based on selected columns and perform some post-processing
-  .df.rm <- unique(.df[, ..sel_cols])
-  .df.rm[[by]] <- factor(.df.rm[[by]])
-  .df.rm[, c("yld_adv_sls", "win_rate_sls", "moisture_adv_sls", "check_yield") := 
-             lapply(.SD, round, 1), .SDcols = c("yld_adv_sls", "win_rate_sls", "moisture_adv_sls", "check_yield")]
+  # Post-process the dataframe
+  dataframe_yr01[, Prod_RM_Group := factor(Prod_RM_Group)]
+  dataframe_yr01[, c("yld_delta", "win_rate_sls", "check_yield") := 
+             lapply(.SD, round, 1), .SDcols = c("yld_delta", "win_rate_sls", "check_yield")]
   
   # Filter by number of locations and categorize them
-  .df.rm <- .df.rm[num_of_locations > 10]
-  .df.rm[, comp_grp := cut(num_of_locations,
-                           breaks = c(11, 26, 51, 100, Inf),
-                           include.lowest = TRUE, 
-                           labels = c(1, 2, 3, 4))]
+  dataframe_yr01 <- dataframe_yr01[num_of_locations > 10]
+  dataframe_yr01[, comp_grp := cut(num_of_locations,
+                                   breaks = c(11, 26, 51, 100, Inf),
+                                   include.lowest = TRUE, 
+                                   labels = c(1, 2, 3, 4))]
 }
