@@ -1,55 +1,38 @@
-library(data.table)
-
-# Helper function to calculate common summaries
-calculate_summary <- function(.df, by, additional_cols = NULL) {
-  sel_cols <- c(by, c('yld_adv_sls','win_rate_sls','data_points','num_of_locations','check_yield', additional_cols))
+barColorLegend <- function() {
+  # Legend data and fill colors
+  legendData <- data.frame(
+    Location_Range = c('11-25', '26-50', '51-100', '101 and up'),
+    Color = c("", "", "", "")
+  )
+  fillColors <- c("#C5DDEC", "#81CFEB", "#3E6AE1", "#3100F5")
   
-  # Filter and select relevant columns
-  .df <- .df[!is.na(.df[[by]]), ..sel_cols, with=FALSE]
+  # Create the legend table
+  pLegend <- ggtexttable(
+    legendData, 
+    rows = NULL, 
+    theme = ttheme(
+      colnames.style = colnames_style(linewidth = 4, size = 14, fill = NA, linecolor = "grey80"),
+      tbody.style = tbody_style(size = 18, fill = NA, linewidth = 3, linecolor = 'grey80'),
+      padding = unit(c(1, 1.4), "line")
+    )
+  )
   
-  # Convert specific column to factor
-  .df[[by]] <- as.factor(.df[[by]])
+  # Vectorized approach to apply fill colors
+  pLegend = table_cell_bg(pLegend, column = 2, row = 3:6, fill = fillColors, color = "grey80")  # Adjusted the row index here
   
-  # Compute comp_grp and filter rows
-  .df[num_of_locations > 10, comp_grp := cut(num_of_locations, breaks=c(11,26,51,100,999999999), include.lowest = TRUE, labels = c(1,2,3,4))]
+  # Create the top title
+  topTitle <- tableGrob(
+    "Bar Color Legend", 
+    theme = ttheme_minimal(
+      base_size = 16,
+      padding = unit(c(1, 1, 1, 1), "lines"),
+      plot.margin = unit(c(1, 1, -1, 1), "lines"),
+      core = list(fg_params = list(font = 2))
+    )
+  )
   
-  return(.df)
+  # Arrange the graphics
+  grid.arrange(top = topTitle, pLegend, nrow = 2)
 }
 
-generate_summary_tables <- function(.df, by) {
-  .df[, c('yld_adv_sls','win_rate_sls','data_points','comparisons_won','num_of_locations','check_yield') := 
-         list(mean(Yield_Diff, na.rm = TRUE), 
-              sum(Win_Lose)*100/.N,
-              .N, sum(Win_Lose), uniqueN(BR_FIELD_NAME), mean(YIELD_H, na.rm=TRUE)),
-         by = by]
-  return(calculate_summary(.df, by, "comparisons_won"))
-}
-
-generate_summary_tables_moisture <- function(.df, by) {
-  .df[, c('yld_adv_sls','win_rate_sls','data_points','moisture_adv_sls','num_of_locations','check_yield') := 
-         list(mean(Yield_Diff, na.rm = TRUE), 
-              sum(Win_Lose)*100/.N,
-              .N, mean(MST_Diff, na.rm = TRUE), uniqueN(BR_FIELD_NAME), mean(YIELD_H, na.rm=TRUE)),
-         by = by]
-  return(calculate_summary(.df, by, "moisture_adv_sls"))
-}
-
-generate_year_summary_tables <- function(dataframe) {
-  dataframe_yr01 <- dataframe[PROJECTED_AGE_H %in% c(0, 1)]
-  dataframe_yr01[, c('yld_delta','win_rate_sls','data_points','comparisons_won','num_of_locations','check_yield') := 
-         list(mean(Yield_Diff, na.rm = TRUE), 
-              sum(Win_Lose)*100/.N,
-              .N, sum(Win_Lose), uniqueN(BR_FIELD_NAME), mean(YIELD_H, na.rm=TRUE)),
-         by = c('Prod_RM_Group','PROJECTED_AGE_H')]
-  return(calculate_summary(dataframe_yr01, c('Prod_RM_Group', 'PROJECTED_AGE_H'), "comparisons_won"))
-}
-
-generate_year_summary_tables_moisture <- function(dataframe) {
-  dataframe_yr01 <- dataframe[PROJECTED_AGE_H %in% c(0, 1)]
-  dataframe_yr01[, c('yld_delta','win_rate_sls','data_points','moisture_adv_sls','num_of_locations','check_yield') := 
-         list(mean(Yield_Diff, na.rm = TRUE), 
-              sum(Win_Lose)*100/.N,
-              .N, mean(MST_Diff, na.rm = TRUE), uniqueN(BR_FIELD_NAME), mean(YIELD_H, na.rm=TRUE)),
-         by = c('Prod_RM_Group','PROJECTED_AGE_H')]
-  return(calculate_summary(dataframe_yr01, c('Prod_RM_Group', 'PROJECTED_AGE_H'), "moisture_adv_sls"))
-}
+barColorLegend()
