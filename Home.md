@@ -1,31 +1,32 @@
-generate_year_summary_tables_moisture <- function(dataframe) {
-  
-  # Filter the dataframe based on the PROJECTED_AGE_H column values
-  dataframe_yr01 <- dataframe[PROJECTED_AGE_H %in% c(0, 1)]
-  
-  # Calculate summary statistics and assign them to new columns
-  dataframe_yr01[, c('yld_delta', 'win_rate_sls', 'data_points', 'moisture_adv_sls', 'num_of_locations', 'check_yield') := 
-         list(mean(Yield_Diff, na.rm = TRUE), 
-              sum(Win_Lose) / .N * 100, 
-              .N,
-              mean(MST_Diff, na.rm = TRUE),
-              uniqueN(BR_FIELD_NAME),
-              mean(YIELD_H)),
-         by = c('Prod_RM_Group', 'PROJECTED_AGE_H')]
-  
-  # Create a unique summary table based on selected columns
-  cols_to_select <- c('Prod_RM_Group', 'PROJECTED_AGE_H', 'yld_delta', 'win_rate_sls', 'data_points', 'moisture_adv_sls', 'num_of_locations', 'check_yield')
-  dataframe_yr01 <- unique(dataframe_yr01[, ..cols_to_select])
-  
-  # Post-process the dataframe
-  dataframe_yr01[, Prod_RM_Group := factor(Prod_RM_Group)]
-  dataframe_yr01[, c("yld_delta", "win_rate_sls", "moisture_adv_sls", "check_yield") := 
-             lapply(.SD, round, 1), .SDcols = c("yld_delta", "win_rate_sls", "moisture_adv_sls", "check_yield")]
-  
-  # Filter by number of locations and categorize them
-  dataframe_yr01 <- dataframe_yr01[num_of_locations > 10]
-  dataframe_yr01[, comp_grp := cut(num_of_locations,
-                                   breaks = c(11, 26, 51, 100, Inf),
-                                   include.lowest = TRUE, 
-                                   labels = c(1, 2, 3, 4))]
+breeding_rm_ps_plot <- function(dataframe, ymin = y_axis_min, ymax = y_axis_max, shift = y_label_shift) {
+  gnad_ab_plot <- ggplot(dataframe, aes(y=adv, x=Prod_RM_Group, fill=Product_Stage_H))+ 
+      geom_bar(stat="identity",position = position_dodge(preserve = "single"),width = 0.5, color = "gray") + coord_cartesian(ylim = c(ymin, ymax))+ 
+      geom_text(aes(x = Prod_RM_Group, y =  if_else(adv>0,adv+y_label_shift,adv-y_label_shift),label=round(adv,1)),  
+      #if_else(adv>0,adv+((max(adv)-min(adv))/50),((max(adv)-min(adv))/50)),label = round(adv, 1)),
+     # position = position_dodge(width = 0.5), size =2, color = "black",hjust=0.3)+
+    position = position_dodge(width = 0.5), size =4, color = "black",hjust=0.3)+
+      scale_fill_manual(name="", 
+                    labels=c("PR"="Product","ND"="New Deploy"),
+                    values=c("PR" = "#009900","ND"= "#99FF66"))+
+      ylab("YLD Delta")+
+      geom_hline(yintercept=0,size=0.2)+
+      theme_bw()+
+    #  scale_y_continuous(minor_breaks = seq(0,3, 0.25), breaks = seq(0, 3, 0.5))+
+      theme(strip.text= element_text(size = 4, face="bold",color= "blue3",hjust =0),
+            legend.title = element_text(size = 10),
+            legend.text = element_text(size = 10),
+          #  legend.background = element_rect(linetype = "solid",color="black"),
+            legend.key.size = unit(1, 'lines'),
+            legend.position = ("bottom"),
+            axis.title.x=element_blank(), 
+            axis.text.x=element_text(angle = 0 , size = 10,face = "bold"),
+            plot.title = element_text(size=18, face="bold", color= "black" , hjust = 0.5),
+            plot.margin=unit(c(1,1,1,1), "cm"),
+            panel.margin=unit(c(.5,.5,.5,.5), "cm"),
+            plot.background = element_rect(colour = "black",size =0.5),
+            axis.text.y=element_text(size=10, face = "bold"),
+            axis.title.y=element_text(size=10,face = "bold"),
+            panel.grid.major.x = element_blank(),
+            axis.text = element_text(size=23, face = "bold"),
+            panel.grid = element_line(colour ="gray",linetype = 2,size = 0.05))
 }
