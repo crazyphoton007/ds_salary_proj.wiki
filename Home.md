@@ -1,11 +1,12 @@
 barColorLegend <- function() {
+  # Legend data and fill colors
   legendData <- data.frame(
     Location_Range = c('11-25', '26-50', '51-100', '101 and up'),
     Color = c("", "", "", "")
   )
-  
   fillColors <- c("#C5DDEC", "#81CFEB", "#3E6AE1", "#3100F5")
   
+  # Create the legend table
   pLegend <- ggtexttable(
     legendData, 
     rows = NULL, 
@@ -16,10 +17,10 @@ barColorLegend <- function() {
     )
   )
   
-  for (i in seq_along(fillColors)) {
-    pLegend = table_cell_bg(pLegend, column = 2, row = i + 1, fill = fillColors[i], color = "grey80")
-  }
+  # Vectorized approach to apply fill colors
+  pLegend = table_cell_bg(pLegend, column = 2, row = 2:5, fill = fillColors, color = "grey80")
   
+  # Create the top title
   topTitle <- tableGrob(
     "Bar Color Legend", 
     theme = ttheme_minimal(
@@ -30,6 +31,7 @@ barColorLegend <- function() {
     )
   )
   
+  # Arrange the graphics
   grid.arrange(top = topTitle, pLegend, nrow = 2)
 }
 
