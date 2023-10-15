@@ -1,23 +1,32 @@
-# Remove the 'adv' column from df3t
-df3t <- df3t[, -c("adv")]
-
-# Rename the columns
-setnames(df3t, c("Product RM Group", "Locations", "Unique Comparisons", "Individual Comparisons"))
-
-# Check if df3t has no rows
-if (nrow(df3t) == 0) {
-  cat("No data available by Product RM and Protection")
-} else {
-  # Display the table using kable and kable_styling
-  kable(df3t) %>%
-    kable_styling(
-      bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
-      position = "center",
-      stripe_color = "gray"
-    ) %>%
-    add_header_above(c("Above" = 4), bold = TRUE, background = "myblue3") %>%
-    column_spec(2:3, width = "7em") %>%
-    column_spec(1, width = "7em", border_left = TRUE) %>%
-    column_spec(4, width = "7em", border_right = TRUE) %>%
-    row_spec(0, bold = TRUE)
+breeding_rm_ps_plot <- function(dataframe, ymin = y_axis_min, ymax = y_axis_max, shift = y_label_shift) {
+  gnad_ab_plot <- ggplot(dataframe, aes(y=adv, x=Prod_RM_Group, fill=Product_Stage_H))+ 
+      geom_bar(stat="identity",position = position_dodge(preserve = "single"),width = 0.8, color = "gray") + coord_cartesian(ylim = c(ymin,ymax)) + 
+      geom_text(aes(x = Prod_RM_Group, y =  if_else(adv>0,adv+shift,adv-shift),label=round(adv,1)),  
+      #if_else(adv>0,adv+((max(adv)-min(adv))/50),((max(adv)-min(adv))/50)),label = round(adv, 1)),
+      #position = position_dodge(width = 0.5), size =2, color = "black",hjust=0.3)+
+    position = position_dodge(width = 0.8), size =3, color = "black",hjust=0.3)+
+      scale_fill_manual(name="", 
+                    labels=c("PR"="Product","ND"="New Deploy"),
+                    values=c("PR" = "#009900","ND"= "#99FF66"))+
+      ylab("YLD Delta")+
+      geom_hline(yintercept=0,size=0.2)+
+      theme_bw()+
+    #  scale_y_continuous(minor_breaks = seq(0,3, 0.25), breaks = seq(0, 3, 0.5))+
+      theme(strip.text= element_text(size = 4, face="bold",color= "blue3",hjust =0),
+            legend.title = element_text(size = 10),
+            legend.text = element_text(size = 10),
+          #  legend.background = element_rect(linetype = "solid",color="black"),
+            legend.key.size = unit(1, 'lines'),
+            legend.position = ("bottom"),
+            axis.title.x=element_blank(), 
+            axis.text.x=element_text(angle = 0 , size = 10,face = "bold"),
+            plot.title = element_text(size=18, face="bold", color= "black" , hjust = 0.5),
+            plot.margin=unit(c(1,1,1,1), "cm"),
+            panel.spacing=unit(c(.5,.5,.5,.5), "cm"),
+            plot.background = element_rect(colour = "black",size =0.5),
+            axis.text.y=element_text(size=10, face = "bold"),
+            axis.title.y=element_text(size=10,face = "bold"),
+            panel.grid.major.x = element_blank(),
+            axis.text = element_text(size=23, face = "bold"),
+            panel.grid = element_line(colour ="gray",linetype = 2,size = 0.05))
 }
