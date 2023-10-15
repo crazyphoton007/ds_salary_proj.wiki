@@ -1,30 +1,23 @@
-# Subset the DataFrame
-df2 <- df[df$Trait_Package == "Above&Below", ]
+# Remove the 'adv' column from df2t
+df2t <- df2t[, -c("adv")]
 
-# Factorize Prod_RM_Group
-df2$Prod_RM_Group <- factor(df2$Prod_RM_Group, ordered = TRUE, levels = c("70", "75", "80", "85", "90", "95", "100", "105", "110", "115", "120"))
+# Rename the columns
+setnames(df2t, c("Product RM Group", "Locations", "Unique Comparisons", "Individual Comparisons"))
 
-# Sort df2 by Prod_RM_Group
-df2 <- df2[order(df2$Prod_RM_Group), ]
-
-# Calculate adv, num_locations, unique_comparisons, and ind_comparisons by Prod_RM_Group and Product_Stage_H
-df2p <- df2[, c('adv', 'num_locations', 'unique_comparisons', 'ind_comparisons') := 
-              list(mean(Yield_Diff, na.rm = TRUE),
-                   length(unique(FIELD_NAME)),
-                   length(unique(paste(Product_H, Product_C))),
-                   length(Yield_Diff)),
-            by = c('Prod_RM_Group', 'Product_Stage_H')]
-
-# Create unique df2p
-df2p <- unique(df2p[, list(Prod_RM_Group, Product_Stage_H, adv, num_locations, unique_comparisons, ind_comparisons)])
-
-# Calculate adv, num_locations, unique_comparisons, and ind_comparisons by Prod_RM_Group
-df2t <- df2[, c('adv', 'num_locations', 'unique_comparisons', 'ind_comparisons') := 
-              list(mean(Yield_Diff, na.rm = TRUE),
-                   length(unique(FIELD_NAME)),
-                   length(unique(paste(Product_H, Product_C))),
-                   length(Yield_Diff)),
-            by = c('Prod_RM_Group')]
-
-# Create unique df2t
-df2t <- unique(df2t[, list(Prod_RM_Group, adv, num_locations, unique_comparisons, ind_comparisons)])
+# Check if df2t has no rows
+if (nrow(df2t) == 0) {
+  cat("No data available by Product RM and Protection")
+} else {
+  # Display the table using kable and kable_styling
+  kable(df2t) %>%
+    kable_styling(
+      bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
+      position = "center",
+      stripe_color = "gray"
+    ) %>%
+    add_header_above(c("Above&Below" = 4), bold = TRUE, background = "myblue3") %>%
+    column_spec(2:3, width = "7em") %>%
+    column_spec(1, width = "7em", border_left = TRUE) %>%
+    column_spec(4, width = "7em", border_right = TRUE) %>%
+    row_spec(0, bold = TRUE)
+}
