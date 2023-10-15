@@ -4,8 +4,8 @@ df <- data.table(s3read_using(FUN = read.csv,
 
 # Dynamic Filtering Based on Report Setting
 filter_condition <- params$report_setting == "+2/-2"
-df <- df[filter_condition, |(RM_Diff_2_Flag == T | RM_Diff_2_Flag == 'TRUE'), 
-         |(RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE')]
+df <- df[ifelse(filter_condition, (RM_Diff_2_Flag == T | RM_Diff_2_Flag == 'TRUE'), 
+                 (RM_Diff_1_3_Flag == T | RM_Diff_1_3_Flag == 'TRUE'))]
 
 # Create HEAD_Trait column
 df[, HEAD_Trait := ifelse(CM_Trait_H %in% c('VT', "VT2", "TRE"), 'Above',
