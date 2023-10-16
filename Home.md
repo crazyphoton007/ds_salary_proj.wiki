@@ -1,5 +1,4 @@
 # Install and load necessary packages
-install.packages("tidyverse")
 library(tidyverse)
 
 # Read the CSV data
@@ -14,7 +13,10 @@ p <- ggplot(data, aes(x = STAGE, y = win_rate, fill = CROP_TRAIT_TYPE_C, group =
   labs(title="Visualization of Win Rate", y="Win Rate", x="Stage") +
   scale_fill_manual(values = c("Tall"="blue", "Short"="red")) +
   theme(strip.background = element_rect(fill = "grey", colour = "black", size = 1), # Changing facet label background to grey
-        strip.text = element_text(color = "white", size = 12), # Changing facet label text color to white
-        panel.spacing = unit(2, "lines")) # Adding gap between facets
+        strip.text = element_text(color = "white", size = 10, hjust = 0.5, vjust = 0.5), # Adjusting facet label text color, size, and position
+        panel.spacing = unit(2, "lines"), # Adding gap between facets
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        panel.border = element_rect(colour = "black", fill=NA, size=1))
 
 print(p)
