@@ -51,9 +51,21 @@ params:
 \definecolor{myblue3}{HTML}{DAE5F9}
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, comment = '')
-options(warn = -1, scipen=999) 
+# Global chunk options
+knitr::opts_chunk$set(
+  echo = FALSE, 
+  message = FALSE, 
+  warning = FALSE, 
+  comment = ''
+)
 
+# Global R options
+options(
+  warn = -1,       # Suppress warnings globally
+  scipen=999       # Avoid scientific notation
+)
+
+# Suppress package startup messages
 suppressPackageStartupMessages({
   library(tinytex)
   tinytex::install_tinytex(force = TRUE)
