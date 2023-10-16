@@ -1,23 +1,23 @@
-df2t <- df2t[, .(Locations, Unique_Comparisons, Individual_Comparisons) := .(length(unique(FIELD_NAME)), 
-                                                                   length(unique(paste(Product_H, Product_C))),
-                                                                   length(Yield_Diff)), 
-             by = .(Product_RM_Group)]
+# Subset the DataFrame
+df3 <- df[df$Trait_Package == "Above", ]
 
-setnames(df2t, c("Product_RM_Group", "Locations", "Unique_Comparisons", "Individual_Comparisons"))
+# Reorder Prod_RM_Group
+df3$Prod_RM_Group <- factor(df3$Prod_RM_Group, ordered = TRUE, levels = c("70", "75", "80", "85", "90", "95", "100", "105", "110", "115", "120"))
 
-if (nrow(df2t) == 0) {
-  cat("No data available by Product RM and Protection")
-} else {
-  df2t %>%
-    kable() %>%
-    kable_styling(
-      bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
-      position = "center",
-      stripe_color = "gray"
-    ) %>%
-    add_header_above(c("Above&Below" = 4), bold = TRUE, background = "myblue3") %>%
-    column_spec(2:3, width = "7em") %>%
-    column_spec(1, width = "7em", border_left = TRUE) %>%
-    column_spec(4, width = "7em", border_right = TRUE) %>%
-    row_spec(0, bold = TRUE)
-}
+# Calculate df3p
+df3p <- df3[, .(adv = mean(Yield_Diff, na.rm = TRUE),
+                num_locations = length(unique(FIELD_NAME)),
+                unique_comparisons = length(unique(paste(Product_H, Product_C))),
+                ind_comparisons = length(Yield_Diff)),
+           by = .(Prod_RM_Group, Product_Stage_H)]
+
+# Calculate df3t
+df3t <- df3[, .(adv = mean(Yield_Diff, na.rm = TRUE),
+                num_locations = length(unique(FIELD_NAME)),
+                unique_comparisons = length(unique(paste(Product_H, Product_C))),
+                ind_comparisons = length(Yield_Diff)),
+           by = .(Prod_RM_Group)]
+
+# Remove duplicates from df3p and df3t
+df3p <- unique(df3p)
+df3t <- unique(df3t)
