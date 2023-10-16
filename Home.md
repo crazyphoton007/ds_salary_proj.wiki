@@ -1,19 +1,29 @@
-# Remove 'adv' column from df2t
-df2t <- subset(df2t, select = -adv)
+ggplot(data = data,
 
-# Rename columns in df2t
-setnames(df2t, c("Product RM Group", "Locations", "Unique Comparisons", "Individual Comparisons"))
+          aes(STAGE, win_rate, label = win_rate, fill = PROTECTION)) + 
 
-# Check for rows in df2t and display appropriate output
-if (nrow(df2t) == 0) {
-  cat("No data available by Product RM and Protection")
-} else {
-  kable(df2t) %>%
-    kable_styling(bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
-                  position = "center", stripe_color = "gray") %>%
-    add_header_above(c("Above&Below" = 4), bold = TRUE, background = "myblue3") %>%
-    column_spec(2:3, width = "7em") %>%
-    column_spec(1, width = "7em", border_left = TRUE) %>%
-    column_spec(4, width = "7em", border_right = TRUE) %>%
-    row_spec(0, bold = TRUE)
-}
+     geom_bar(stat = "identity", position = "dodge") +
+
+     geom_text(aes(x = STAGE, y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift), label=win_rate),
+
+               position = position_dodge(width = 1), size = 3, color = "black") +
+
+     coord_cartesian(ylim = ylim) + 
+
+     scale_fill_manual(name = "",
+
+                   #values=c("CONV" = "#FF8C00", "Above/Below" = "#6495ED", "Above" = "#A0522D")) + 
+
+        values=c("CONV" = "#FFBD33", "Above+Below" = "#33DBFF", "Above" = "#BD33FF")) +
+
+     facet_grid(~MARKET + CROP_TRAIT_TYPE_C, ncol = facet_ncol, drop = F) +
+
+     labs(y = "",
+
+          x = "") + 
+
+     theme(
+
+       legend.position = ("bottom")
+
+     )
