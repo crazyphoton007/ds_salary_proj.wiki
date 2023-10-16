@@ -1,23 +1,17 @@
-# Removing unnecessary column from the dataset
-df3t <- subset(df3t, select = -adv)
+df3 <- subset(df,(df$Trait_Package == "Above") )
+df3[, Prod_RM_Group:= factor(Prod_RM_Group, ordered = T, levels = c("70", "75", "80", "85", "90","95", "100", "105", "110", "115", "120"))]
+df3<- df3[order(df3$Prod_RM_Group),]
+df3p<- df3[, c('adv','num_locations','unique_comparisons','ind_comparisons') := 
+         list(mean(Yield_Diff, na.rm = TRUE), 
+              length(unique(FIELD_NAME)),length(unique(paste(Product_H,Product_C))),
+              length(Yield_Diff)),
+       by = c('Prod_RM_Group','Product_Stage_H')]
+df3p <- unique(df3p[, list(Prod_RM_Group, Product_Stage_H, adv,num_locations,unique_comparisons,ind_comparisons)])
 
-# Renaming columns in the dataset
-setnames(df3t, c("Product RM Group", "Locations", "Unique Comparisons", "Individual Comparisons"))
-
-# Checking if the dataset is empty, if yes display a message, else render a table
-if (nrow(df3t) == 0) {
-  cat("No data available by Product RM and Protection")
-} else {
-  df3t %>%
-    kable() %>%
-    kable_styling(
-      bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
-      position = "center",
-      stripe_color = "gray"
-    ) %>%
-    add_header_above(c("Above" = 4), bold = TRUE, background = "myblue3") %>%
-    column_spec(2:3, width = "7em") %>%
-    column_spec(1, width = "7em", border_left = TRUE) %>%
-    column_spec(4, width = "7em", border_right = TRUE) %>%
-    row_spec(0, bold = TRUE)
-}
+ 
+df3t <- df3[, c('adv','num_locations','unique_comparisons','ind_comparisons') :=
+         list(mean(Yield_Diff, na.rm = TRUE),
+              length(unique(FIELD_NAME)),length(unique(paste(Product_H,Product_C))),
+              length(Yield_Diff)),
+       by = c('Prod_RM_Group')]
+df3t <- unique(df3t[, list(Prod_RM_Group,adv,num_locations,unique_comparisons,ind_comparisons)])
