@@ -1,18 +1,23 @@
-df2 <- subset(df, Trait_Package == "Above&Below")
+df2t <- df2t[, .(Locations, Unique_Comparisons, Individual_Comparisons) := .(length(unique(FIELD_NAME)), 
+                                                                   length(unique(paste(Product_H, Product_C))),
+                                                                   length(Yield_Diff)), 
+             by = .(Product_RM_Group)]
 
-df2[, Prod_RM_Group := factor(Prod_RM_Group, ordered = TRUE, levels = c("70", "75", "80", "85", "90", "95", "100", "105", "110", "115", "120"))]
-df2 <- df2[order(df2$Prod_RM_Group),]
+setnames(df2t, c("Product_RM_Group", "Locations", "Unique_Comparisons", "Individual_Comparisons"))
 
-df2p <- df2[, .(adv = mean(Yield_Diff, na.rm = TRUE),
-                num_locations = length(unique(FIELD_NAME)),
-                unique_comparisons = length(unique(paste(Product_H, Product_C))),
-                ind_comparisons = length(Yield_Diff)),
-            by = .(Prod_RM_Group, Product_Stage_H)]
-df2p <- unique(df2p[, .(Prod_RM_Group, Product_Stage_H, adv, num_locations, unique_comparisons, ind_comparisons)])
-
-df2t <- df2[, .(adv = mean(Yield_Diff, na.rm = TRUE),
-                num_locations = length(unique(FIELD_NAME)),
-                unique_comparisons = length(unique(paste(Product_H, Product_C))),
-                ind_comparisons = length(Yield_Diff)),
-            by = .(Prod_RM_Group)]
-df2t <- unique(df2t[, .(Prod_RM_Group, adv, num_locations, unique_comparisons, ind_comparisons)])
+if (nrow(df2t) == 0) {
+  cat("No data available by Product RM and Protection")
+} else {
+  df2t %>%
+    kable() %>%
+    kable_styling(
+      bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
+      position = "center",
+      stripe_color = "gray"
+    ) %>%
+    add_header_above(c("Above&Below" = 4), bold = TRUE, background = "myblue3") %>%
+    column_spec(2:3, width = "7em") %>%
+    column_spec(1, width = "7em", border_left = TRUE) %>%
+    column_spec(4, width = "7em", border_right = TRUE) %>%
+    row_spec(0, bold = TRUE)
+}
