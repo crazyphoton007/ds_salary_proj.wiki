@@ -1,13 +1,9 @@
-library(ggplot2)
-data = read.csv("data.csv")
 
-# Heatmap
-ggplot(data, aes(STAGE, MARKET)) + 
-  geom_tile(aes(fill = win_rate), color = "white") +
-  facet_wrap(~ CROP_TRAIT_TYPE_C) +
-  scale_fill_gradient(low = "white", high = "red") +
-  labs(title = "Win Rate Heatmap",
+ggplot(data, aes(STAGE, win_rate, fill = CROP_TRAIT_TYPE_C)) +
+  geom_boxplot() +
+  facet_wrap(~ MARKET) +
+  labs(title = "Distribution of Win Rate across Stages",
        x = "Stage",
-       y = "Market",
-       fill = "Win Rate") +
+       y = "Win Rate") +
   theme_minimal()
+
