@@ -1,18 +1,15 @@
-import matplotlib.pyplot as plt
-import pandas as pd
+# Install and load necessary packages
+install.packages("tidyverse")
+library(tidyverse)
 
-# Load the CSV file into a dataframe
-df = pd.read_csv('data.csv')
+# Read the CSV data
+df <- read.csv("data.csv")
 
-# Create a new column 'Label' which combines all the factors for easy display
-df['Label'] = df['MARKET'] + '-' + df['STAGE'] + '-' + df['CROP_TRAIT_TYPE_C'] + '-' + df['PROTECTION']
+# Create a new label column to make visualization clearer
+df$Label <- paste(df$MARKET, df$STAGE, df$CROP_TRAIT_TYPE_C, df$PROTECTION, sep = '-')
 
-# Plotting
-plt.figure(figsize=(15,8))
-df.plot(kind='bar', x='Label', y='win_rate', figsize=(15,8))
-plt.title("Win Rate Visualization")
-plt.ylabel("Win Rate")
-plt.xlabel("Combinations")
-plt.xticks(rotation=45, ha='right')
-plt.tight_layout()
-plt.show()
+# Plotting using ggplot2
+ggplot(df, aes(x = Label, y = win_rate)) + 
+  geom_bar(stat = "identity") +
+  labs(title = "Win Rate Visualization", x = "Combinations", y = "Win Rate") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
