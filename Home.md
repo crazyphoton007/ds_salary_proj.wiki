@@ -10,16 +10,15 @@ setnames(df2t, c("Prod_RM_Group", "Locations", "Unique_Comparisons", "Individual
 if (nrow(df2t) == 0) {
   cat("No data available by Product RM and Protection")
 } else {
-  df2t %>%
-    kable() %>%
+  kable(df2t) %>%
     kable_styling(
       bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
       position = "center",
       stripe_color = "gray"
     ) %>%
     add_header_above(c("Above&Below" = 4), bold = TRUE, background = "myblue3") %>%
-    column_spec(2:3, width = "7em") %>%
-    column_spec(1, width = "7em", border_left = TRUE) %>%
-    column_spec(4, width = "7em", border_right = TRUE) %>%
+    column_spec(2:3, width = "10em") %>%  # Adjust column width as needed
+    column_spec(1, width = "10em", border_left = TRUE) %>%  # Adjust column width as needed
+    column_spec(4, width = "10em", border_right = TRUE) %>%  # Adjust column width as needed
     row_spec(0, bold = TRUE)
 }
