@@ -1,22 +1,30 @@
 library(ggplot2)
+library(reshape2)
+library(dplyr)
 
-# Sample data based on the provided image
-data <- data.frame(
-  MARKET = c("RM115", "RM115", "RM115", "RM110"),
-  STAGE = c("PS3", "PS4", "PS4", "PS4"),
-  win_rate = c(33.9, 30.7, 39.9, 100),
-  CROP_TRAIT_TYPE_C = c("Tall", "Tall", "Tall", "Short")
-)
+# Assuming 'data' is loaded from the CSV you've provided
 
-# Plot
-ggplot(data, aes(MARKET, STAGE)) + 
-  geom_tile(aes(fill = win_rate), color = "white") +
-  geom_text(aes(label = win_rate), size = 5, color = "black") +
+# Reshaping the data for the heatmap
+data_melted <- data %>%
+  dplyr::select(MARKET, STAGE, yield_delta_mean) %>%
+  spread(key = MARKET, value = yield_delta_mean)
+
+# Plotting the heatmap
+p <- ggplot(data_melted, aes(x = reorder(STAGE, -as.numeric(STAGE)))) +
+  geom_tile(aes(y = RM115, fill = RM115), width = 0.95, height = 0.5) +
+  geom_tile(aes(y = RM110, fill = RM110), width = 0.95, height = 0.5) +
+  geom_tile(aes(y = R100, fill = R100), width = 0.95, height = 0.5) +
+  geom_tile(aes(y = R105, fill = R105), width = 0.95, height = 0.5) +
   scale_fill_gradient(low = "yellow", high = "green") +
   theme_minimal() +
-  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
-        axis.title = element_blank()) +
-  labs(fill = "Win Rate") +
-  geom_text(data = unique(data[c("CROP_TRAIT_TYPE_C")]), 
-            aes(x = Inf, y = STAGE, label = CROP_TRAIT_TYPE_C),
-            hjust = 0, size = 5, inherit.aes = FALSE)
+  labs(x = NULL, y = NULL) +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.border = element_blank(),
+    panel.background = element_blank()
+  ) +
+  scale_y_continuous(breaks = NULL)
+
+print(p)
