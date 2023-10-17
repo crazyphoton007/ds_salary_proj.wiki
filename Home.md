@@ -1,4 +1,14 @@
-Quitting from lines 217-235 (integrated-breeding-daily-file.Rmd) 
-Error in `[.data.table`(df, , .(adv = mean(Yield_Diff, na.rm = TRUE),  : 
-  column or expression 1 of 'by' or 'keyby' is type symbol. Do not quote column names. Usage: DT[,sum(colC),by=list(colA,month(colB))]
-Calls: <Anonymous> ... eval -> eval -> calculate_stats -> [ -> [.data.table
+calculate_stats <- function(df, ...) {
+  df[, .(adv = mean(Yield_Diff, na.rm = TRUE),
+         num_locations = length(unique(FIELD_NAME)),
+         unique_comparisons = length(unique(paste(Product_H, Product_C))),
+         ind_comparisons = length(Yield_Diff)),
+      by = ..group_cols]
+}
+
+group_cols1 <- list(Prod_RM_Group, Product_Stage_H)
+group_cols2 <- list(Prod_RM_Group)
+
+df2p <- calculate_stats(df2, group_cols = group_cols1)
+df3p <- calculate_stats(df3, group_cols = group_cols1)
+df3t <- calculate_stats(df3, group_cols = group_cols2)
