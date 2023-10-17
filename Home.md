@@ -1,4 +1,8 @@
-Quitting from lines 218-236 (integrated-breeding-daily-file.Rmd) 
-Error in eval(bysub, parent.frame(), parent.frame()) : 
-  object '..group_cols' not found
-Calls: <Anonymous> ... calculate_stats -> [ -> [.data.table -> eval -> eval
+calculate_stats <- function(df, group_cols) {
+  
+  df[, .(adv = mean(Yield_Diff, na.rm = TRUE),
+         num_locations = length(unique(FIELD_NAME)),
+         unique_comparisons = length(unique(paste(Product_H, Product_C))),
+         ind_comparisons = length(Yield_Diff)),
+      by = eval(substitute(group_cols))]
+}
