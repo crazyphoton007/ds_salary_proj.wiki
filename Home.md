@@ -1,8 +1,4 @@
-calculate_stats <- function(df, group_cols) {
-  group_list <- as.list(group_cols)
-  df[, .(adv = mean(Yield_Diff, na.rm = TRUE),
-         num_locations = length(unique(FIELD_NAME)),
-         unique_comparisons = length(unique(paste(Product_H, Product_C))),
-         ind_comparisons = length(Yield_Diff)),
-      by = group_list]
-}
+Quitting from lines 218-236 (integrated-breeding-daily-file.Rmd) 
+Error in `[.data.table`(df, , .(adv = mean(Yield_Diff, na.rm = TRUE),  : 
+  The items in the 'by' or 'keyby' list are length(s) (1,1). Each must be length 16064; the same length as there are rows in x (after subsetting if i is provided).
+Calls: <Anonymous> ... eval -> eval -> calculate_stats -> [ -> [.data.table
