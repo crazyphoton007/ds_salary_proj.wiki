@@ -1,18 +1,40 @@
-library(data.table)
+df31 <- df3 %>%
+  select(Prod_RM_Group, Product_Stage_H, Product_H) %>%
+  distinct() %>%
+  group_by(Prod_RM_Group, Product_Stage_H) %>%
+  summarise(Product_H_combined = paste(Product_H, collapse = "\n"))
 
-# Define the summarizing function
-summarize_data <- function(data, by_group) {
-  data[, .(adv = mean(Yield_Diff, na.rm = TRUE),
-           num_locations = length(unique(get("FIELD_NAME"))),
-           unique_comparisons = length(unique(paste(get("Product_H"), get("Product_C")))),
-           ind_comparisons = length(get("Yield_Diff"))),
-       by = by_group]
+
+df32 <- df3 %>%
+  select(Prod_RM_Group, Product_Stage_H, Product_C) %>%
+  distinct() %>%
+  group_by(Prod_RM_Group, Product_Stage_H) %>%
+  summarise(Product_C_combined = paste(Product_C, collapse = "\n"))
+
+
+df33 <- merge(df31, df32, by = c("Prod_RM_Group", "Product_Stage_H"))
+
+
+df34 <- df33[order(df33$Prod_RM_Group, df33$Product_Stage_H), ]
+rownames(df34) <- NULL
+setnames(df34, c("Product RM Group", "Product Type", "Head", "Comparison"))
+
+
+if (nrow(df34) == 0) {
+  cat("No data available by Product RM")
+} else {
+  kable(df34, longtable = TRUE) %>%
+    column_spec(2, width = "4em") %>%
+    column_spec(1, width = "7em", border_left = TRUE) %>%
+    column_spec(3, width = "7.5em") %>%
+    column_spec(4, width = "7em", border_right = TRUE) %>%
+    row_spec(0, bold = TRUE, color = 'blue') %>%
+    kable_styling(
+      bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
+      position = "center",
+      stripe_color = "gray"
+    ) %>%
+    kable_styling(latex_options = "repeat_header")
 }
-
-# Apply the function to the different data.tables and by groups
-df2p <- summarize_data(df2, c("Prod_RM_Group", "Product_Stage_H"))
-df2t <- summarize_data(df2, "Prod_RM_Group")
-
-df3p <- summarize_data(df3, c("Prod_RM_Group", "Product_Stage_H"))
-df3t <- summarize_data(df3, "Prod_RM_Group")
-
+ 
+```
