@@ -1,42 +1,69 @@
-generate_breeding_locations_by_productRM_table <- function(dataframe, title = NULL, country = "USA") {
+generate_breeding_product_lists_by_productRM_table <- function(dataframe) {
+  dfS.gad1 <- dataframe
+  df21 <- unique(dfS.gad1[, list(Prod_RM_Group, Product_Stage_H, Product_H)])
+ 
+  df21 <- df21 %>%
+    group_by(Prod_RM_Group, Product_Stage_H) %>%
+    mutate(Product_H_combined = paste(Product_H, collapse = "\n")) %>%
+    select(-Product_H ) %>%
+    distinct() %>%
+    ungroup()
   
-  genadvPS <- dataframe
-  genadvPS <- genadvPS[order(genadvPS$Prod_RM_Group),]
-  genadvPS <- genadvPS[,c(-2)]
-  genadvPS[,2:4][is.na(genadvPS[,2:4])] <- " "
+  df22 <- unique(dfS.gad1[, list(Prod_RM_Group, Product_Stage_H, Product_C)])
   
-  # Adjust column names based on country
-  if (country == "USA") {
-    setnames(genadvPS,c("RM Group","Locations","Unique Comparisons","Individual Comparisons"))
-  } else if (country == "Canada") {
-    setnames(genadvPS,c("Product RM Group","Locations","Unique Comparisons","Individual Comparisons"))
-  }
+  df22 <- df22 %>%
+    group_by(Prod_RM_Group, Product_Stage_H) %>%
+    mutate(Product_C_combined = paste(Product_C, collapse = "\n")) %>%
+    select(-Product_C ) %>%
+    distinct() %>%
+    ungroup()
   
-  if (nrow(genadvPS) == 0) {
-    cat("No data available by Product RM")
+  df23 <- merge(df21,df22,by=c("Prod_RM_Group","Product_Stage_H"))
+  df24 <- df23[order(df23$Prod_RM_Group, df23$Product_Stage_H),]
+  rownames(df24) <- NULL
+  setnames(df24,c("RM Group","Product Type","Head","Comparison"))
+  if (nrow(df24) == 0) {
+    cat("No data available by product RM and product type")
   } else {
-    my_header = c(4)
-    names(my_header) = c(title)
-    
-    table_output <- kable(genadvPS,row.names = FALSE) %>% 
-      kable_styling(bootstrap_options=c("striped","hover","condensed","center",full_width = F, font_size = 0.5)) %>% 
-      add_header_above(my_header, bold = T, background = "myblue3")
-    
-    # Adjust table column specifications based on country
-    if (country == "USA") {
-      table_output <- table_output %>% 
-        column_spec(1,width = "5em",border_left = TRUE) %>% 
-        column_spec(2,width = "4em") %>%
-        column_spec(2:3,width = "8em") %>%
-        column_spec(4,width = "8em",border_right = TRUE) 
-    } else if (country == "Canada") {
-      table_output <- table_output %>% 
-        column_spec(1,width = "8em",border_left = TRUE) %>%
-        column_spec(2:3,width = "8em") %>%
-        column_spec(4,width = "8em",border_right = TRUE) 
-    }
-    
-    table_output <- table_output %>% row_spec(0, bold = T)
-    return(table_output)
+    kable(df24,longtable = TRUE)%>%
+        column_spec(2,width = "4em") %>%   column_spec(1,width = "4em",border_left = TRUE) %>%
+        column_spec(3,width = "8em") %>%
+        column_spec(4,width = "8em",border_right = TRUE) %>%  row_spec(0,bold = T,color = 'blue') %>%  kable_styling(bootstrap_options=c("striped","hover","condensed","hold_position","repeat_header"),position = "center",stripe_color = "gray")  %>% kable_styling(latex_options = "repeat_header")
+  }
+}
+
+
+
+generate_breeding_product_lists_by_productRM_table <- function(dataframe) {
+  dfS.gad1 <- dataframe
+  df21 <- unique(dfS.gad1[, list(Prod_RM_Group, Product_Stage_H, Product_H)])
+ 
+  df21 <- df21 %>%
+    group_by(Prod_RM_Group, Product_Stage_H) %>%
+    mutate(Product_H_combined = paste(Product_H, collapse = "\n")) %>%
+    select(-Product_H ) %>%
+    distinct() %>%
+    ungroup()
+  
+  df22 <- unique(dfS.gad1[, list(Prod_RM_Group, Product_Stage_H, Product_C)])
+  
+  df22 <- df22 %>%
+    group_by(Prod_RM_Group, Product_Stage_H) %>%
+    mutate(Product_C_combined = paste(Product_C, collapse = "\n")) %>%
+    select(-Product_C ) %>%
+    distinct() %>%
+    ungroup()
+  
+  df23 <- merge(df21,df22,by=c("Prod_RM_Group","Product_Stage_H"))
+  df24 <- df23[order(df23$Prod_RM_Group, df23$Product_Stage_H),]
+  rownames(df24) <- NULL
+  setnames(df24,c("Product RM Group","Product Type","Head","Comparison"))
+  if (nrow(df24) == 0) {
+    cat("No data available by product RM and product type")
+  } else {
+    kable(df24,longtable = TRUE)%>%
+        column_spec(2,width = "4em") %>%   column_spec(1,width = "7em",border_left = TRUE) %>%
+        column_spec(3,width = "7.5em") %>%
+        column_spec(4,width = "7em",border_right = TRUE) %>%  row_spec(0,bold = T,color = 'blue') %>%  kable_styling(bootstrap_options=c("striped","hover","condensed","hold_position","repeat_header"),position = "center",stripe_color = "gray")  %>% kable_styling(latex_options = "repeat_header")
   }
 }
