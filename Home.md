@@ -32,7 +32,9 @@ generate_breeding_product_lists_by_productRM_table <- function(dataframe) {
   }
 }
 
-
+options(knitr.kable.NA = '')
+dfS.gad2 <- dfS[BRAND_C == 'PIONEER' & CM_Trait_H == 'XF' & CM_Trait_C == "ENLIST E3"]
+generate_breeding_product_lists_by_productRM_table(dfS.gad2)
 
 generate_breeding_product_lists_by_productRM_table <- function(dataframe) {
   dfS.gad1 <- dataframe
@@ -67,3 +69,9 @@ generate_breeding_product_lists_by_productRM_table <- function(dataframe) {
         column_spec(4,width = "7em",border_right = TRUE) %>%  row_spec(0,bold = T,color = 'blue') %>%  kable_styling(bootstrap_options=c("striped","hover","condensed","hold_position","repeat_header"),position = "center",stripe_color = "gray")  %>% kable_styling(latex_options = "repeat_header")
   }
 }
+
+options(knitr.kable.NA = '')
+dfS.gad1 <- dfS.can
+dfS.gad1 <- dfS.gad1 %>% 
+  filter(CM_Trait_Matched_Flag == T)
+generate_breeding_product_lists_by_productRM_table(dfS.gad1)
