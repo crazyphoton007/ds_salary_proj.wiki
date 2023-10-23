@@ -1,3 +1,7 @@
+In this below code also we have same problem there is a slight change in the both function "generate_breeding_product_lists_by_productRM_table"
+
+Below canada rmd file chunck
+
 generate_breeding_product_lists_by_productRM_table <- function(dataframe) {
   dfS.gad1 <- dataframe
   df21 <- unique(dfS.gad1[, list(Prod_RM_Group, Product_Stage_H, Product_H)])
@@ -32,9 +36,13 @@ generate_breeding_product_lists_by_productRM_table <- function(dataframe) {
   }
 }
 
+```{r echo=False, results = 'axis'}
 options(knitr.kable.NA = '')
 dfS.gad2 <- dfS[BRAND_C == 'PIONEER' & CM_Trait_H == 'XF' & CM_Trait_C == "ENLIST E3"]
 generate_breeding_product_lists_by_productRM_table(dfS.gad2)
+```
+
+Below usa rmd file chunck
 
 generate_breeding_product_lists_by_productRM_table <- function(dataframe) {
   dfS.gad1 <- dataframe
@@ -70,8 +78,11 @@ generate_breeding_product_lists_by_productRM_table <- function(dataframe) {
   }
 }
 
+
+```{r echo=False, results = 'axis'}
 options(knitr.kable.NA = '')
 dfS.gad1 <- dfS.can
 dfS.gad1 <- dfS.gad1 %>% 
   filter(CM_Trait_Matched_Flag == T)
 generate_breeding_product_lists_by_productRM_table(dfS.gad1)
+```
