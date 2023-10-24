@@ -1,23 +1,87 @@
-```{r echo=FALSE, results='asis'}
-if (params$country == "usa") {
-  options(knitr.kable.NA = '')
-  dfS.gad1 <- dfS.usa
-  dfS.gad1 <- dfS.gad1 %>% 
-    filter(CM_Trait_Matched_Flag == T)
-  generate_breeding_product_lists_by_productRM_table(dfS.gad1)
+For Canada
+
+generate_breeding_locations_by_productRM_table <- function(dataframe, title = NULL) {
+  genadvPS <- dataframe
+  genadvPS<- genadvPS[order(genadvPS$Prod_RM_Group),]
+  genadvPS <- genadvPS[,c(-2)]
+  genadvPS [,2:4][is.na(genadvPS [,2:4])] <- " "
+  setnames(genadvPS,c("Product RM Group","Locations","Unique Comparisons","Individual Comparisons"))
+  if (nrow(genadvPS) == 0) {
+    cat("No data available by Product RM")
+  } else {
+    my_header = c(4)
+    names(my_header) = c(title)
+    kable(genadvPS,row.names = FALSE)%>% kable_styling(bootstrap_options=c("striped","hover","condensed","center",full_width = F, font_size = 0.5)) %>% 
+      add_header_above(my_header, bold = T, background = "myblue3") %>% 
+           column_spec(2:3,width = "8em") %>%   column_spec(1,width = "8em",border_left = TRUE) %>% 
+           column_spec(4,width = "8em",border_right = TRUE) %>%  row_spec(0,bold = T) 
+  }
 }
 
+For USA
 
-```{r echo=FALSE, results='asis'}
-options(knitr.kable.NA = '')
-dfS.gad2 <- dfS[BRAND_C == 'PIONEER' & CM_Trait_H == 'XF' & CM_Trait_C == "ENLIST E3"]
-generate_breeding_product_lists_by_productRM_table(dfS.gad2)
- 
-```
+generate_breeding_locations_by_productRM_table <- function(dataframe, title = NULL) {
+  genadvPS <- dataframe
+  genadvPS<- genadvPS[order(genadvPS$Prod_RM_Group),]
+  genadvPS <- genadvPS[,c(-2)]
+  genadvPS [,2:4][is.na(genadvPS [,2:4])] <- " "
+  setnames(genadvPS,c("RM Group","Locations","Unique Comparisons","Individual Comparisons"))
+  if (nrow(genadvPS) == 0) {
+    cat("No data available by Product RM")
+  } else {
+    my_header = c(4)
+    names(my_header) = c(title)
+    kable(genadvPS,row.names = FALSE)%>% kable_styling(bootstrap_options=c("striped","hover","condensed","center",full_width = F, font_size = 0.5)) %>% 
+      add_header_above(my_header, bold = T, background = "myblue3") %>% 
+      column_spec(1,width = "5em",border_left = TRUE) %>% 
+      column_spec(2,width = "4em") %>%
+      column_spec(2:3,width = "8em") %>%
+      column_spec(4,width = "8em",border_right = TRUE) %>%  row_spec(0,bold = T) 
+  }
+}
 
+and you have given me this code earlier which will dynamically
 
-```{r echo=FALSE, results='asis'}
-options(knitr.kable.NA = '')
-dfS.gad3 <- dfS.usa[BRAND_C == 'PIONEER' & CM_Trait_C == 'ENLIST E3' & BRAND_H == 'MSTECH' & CM_Trait_C == "ENLIST E3"]
-generate_breeding_product_lists_by_productRM_table(dfS.gad3)
-```
+generate_breeding_locations_by_productRM_table <- function(dataframe, title = NULL, country) {
+  
+  genadvPS <- dataframe
+  genadvPS <- genadvPS[order(genadvPS$Prod_RM_Group),]
+  genadvPS <- genadvPS[,c(-2)]
+  genadvPS[,2:4][is.na(genadvPS[,2:4])] <- " "
+  
+  # Adjust column names based on country
+  if (country == "USA") {
+    setnames(genadvPS,c("RM Group","Locations","Unique Comparisons","Individual Comparisons"))
+  } else if (country == "Canada") {
+    setnames(genadvPS,c("Product RM Group","Locations","Unique Comparisons","Individual Comparisons"))
+  }
+  
+  if (nrow(genadvPS) == 0) {
+    cat("No data available by Product RM")
+  } else {
+    my_header = c(4)
+    names(my_header) = c(title)
+    
+    table_output <- kable(genadvPS,row.names = FALSE) %>% 
+      kable_styling(bootstrap_options=c("striped","hover","condensed","center",full_width = F, font_size = 0.5)) %>% 
+      add_header_above(my_header, bold = T, background = "myblue3")
+    
+    # Adjust table column specifications based on country
+    if (country == "USA") {
+      table_output <- table_output %>% 
+        column_spec(1,width = "5em",border_left = TRUE) %>% 
+        column_spec(2,width = "4em") %>%
+        column_spec(2:3,width = "8em") %>%
+        column_spec(4,width = "8em",border_right = TRUE) 
+    } else if (country == "Canada") {
+      table_output <- table_output %>% 
+        column_spec(1,width = "8em",border_left = TRUE) %>%
+        column_spec(2:3,width = "8em") %>%
+        column_spec(4,width = "8em",border_right = TRUE) 
+    }
+    
+    table_output <- table_output %>% row_spec(0, bold = T)
+    return(table_output)
+  }
+}
+
