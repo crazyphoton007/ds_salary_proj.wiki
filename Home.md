@@ -1,31 +1,17 @@
-```{r}
-# Depending on the country, select the appropriate dataset
-if (params$country == "usa") {
-    dfS.gad1 <- copy(dfS.usa)
-} else if (params$country == "canada") {
-    dfS.gad1 <- copy(dfS.can)
-} else {
-    stop("Invalid country specified.")
-}
+for usa
 
-df.gad.rm <- dfS.gad1[, .(yld_delta = mean(Yield_Diff), 
-                          num_locations = length(unique(FIELD_ID)), 
-                          ind_comparisons = length(Yield_H), 
-                          unique_comparisons = length(unique(paste(Product_H,Product_C)))), 
-                     by=c('Prod_RM_Group','Product_Stage_H')]
+\pagebreak
+ 
+\LARGE __Yield Advantage for Bayer All traits(including MS Tech) vs All Competitors' Similar Traits__
+ 
+\vspace{1em}
 
-# Add overall average
-df.gad.all <- dfS.gad1[, .(yld_delta = mean(Yield_Diff), 
-                           num_locations = length(unique(FIELD_ID)), 
-                           ind_comparisons = length(Yield_H), 
-                           unique_comparisons = length(unique(paste(Product_H,Product_C)))), 
-                      by='Product_Stage_H']
-df.gad.all$Prod_RM_Group <- 'Overall'
 
-df.gad <- rbind(df.gad.rm, df.gad.all)
 
-df.gadtab <- dfS.gad1[, .(yld_delta = mean(Yield_Diff), 
-                          num_locations = length(unique(FIELD_ID)), 
-                          ind_comparisons = length(Yield_H), 
-                          unique_comparisons = length(unique(paste(Product_H,Product_C)))), 
-                     by='Prod_RM_Group']
+for canada
+
+\pagebreak
+ 
+\LARGE __Yield Advantage for Bayer All traits(including XtendFlex) vs All Competitors' Similar Traits__
+ 
+\vspace{1em}
