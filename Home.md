@@ -1,25 +1,13 @@
-```{r}
-# Check the country parameter
-if (params$country == "usa") {
+for USA
 
-  dfS.gad2 <- copy(dfS.usa)
+```{r fig.height=5,fig.width=6,fig.align="center" }
+gnad_plot2 <- generate_breeding_yield_advantage_by_productRM(df.gad2) + ggtitle("Soybean All Traits Product Performance vs All Competitors' Similar Traits")
+print(gnad_plot2)
+```
 
-} else if (params$country == "canada") {
+for canada
 
-  dfS.gad2 <- copy(dfS.can)
-
-}
-
-# Common code for both USA and Canada
-dfS.gad2 <- dfS.gad2 %>% 
-  filter(CM_Trait_Matched_Flag == T)
- 
-df.gad2.rm <- dfS.gad2[, .(yld_delta = mean(Yield_Diff), num_locations = length(unique(FIELD_ID)), ind_comparisons = length(Yield_H), unique_comparisons = length(unique(paste(Product_H,Product_C)))), by=c('Prod_RM_Group','Product_Stage_H')]
-
-# add overall average
-df.gad2.all <- dfS.gad2[, .(yld_delta = mean(Yield_Diff), num_locations = length(unique(FIELD_ID)), ind_comparisons = length(Yield_H), unique_comparisons = length(unique(paste(Product_H,Product_C)))), by='Product_Stage_H']
-df.gad2.all$Prod_RM_Group <- 'Overall'
-
-df.gad2 <- rbind(df.gad2.rm, df.gad2.all)
-
-df.gadtab1 <- dfS.gad2[, .(yld_delta = mean(Yield_Diff), num_locations = length(unique(FIELD_ID)), ind_comparisons = length(Yield_H), unique_comparisons = length(unique(paste(Product_H,Product_C)))), by='Prod_RM_Group']
+```{r fig.height=5,fig.width=6,fig.align="center" }
+gnad_plot2 <- generate_breeding_yield_advantage_by_productRM(df.gad2) + ggtitle("Soybean All Traits Product Performance vs All Competitors' Similar Traits")
+print(gnad_plot2)
+```
