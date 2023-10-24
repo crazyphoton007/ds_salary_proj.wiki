@@ -1,10 +1,12 @@
 ```{r echo=FALSE, results='asis'}
-options(knitr.kable.NA = '')
-dfS.gad1 <- dfS.usa
-dfS.gad1 <- dfS.gad1 %>% 
-  filter(CM_Trait_Matched_Flag == T)
-generate_breeding_product_lists_by_productRM_table(dfS.gad1)
-```
+if (params$country == "usa") {
+  options(knitr.kable.NA = '')
+  dfS.gad1 <- dfS.usa
+  dfS.gad1 <- dfS.gad1 %>% 
+    filter(CM_Trait_Matched_Flag == T)
+  generate_breeding_product_lists_by_productRM_table(dfS.gad1)
+}
+
 
 ```{r echo=FALSE, results='asis'}
 options(knitr.kable.NA = '')
