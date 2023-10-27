@@ -1,3 +1,8 @@
+Quitting from lines 486-574 (Integrated_Dynamic_Soybean_Commercial_Report.Rmd) 
+Error in parse(text = x, srcfile = src) : <text>:79:87: unexpected '='
+78:    kable(dataframe,row.names = FALSE)%>% kable_styling(bootstrap_options = c("striped", "hover", "condensed","hold_position",full_width = F,stripe_color = "gray")) %>%
+79:                           add_header_above(c(paste0(current_year, " Product Age Data")=
+
 sls_table = function(dataframe,y){
   if(nrow(dataframe) == 0) {
     message <- paste0("No data available by sales region in ", y, ", number of location < 5")
