@@ -1,7 +1,1 @@
-add_header_above(c(paste0(current_year, " Product Age Data")=7), bold = T, background = "myblue3") %>% 
-    row_spec(0,bold = T) %>% 
-    column_spec(2:4,width = "6em") %>%
-    column_spec(3,width = "7em") %>%
-    column_spec(5:6,width = "5.5em") %>%
-    column_spec(1,width = "3em",border_left = TRUE) %>%
-    column_spec(7,width = "5em",border_right = TRUE)
+region_rm_age_tables <- function(df_current_year, df_previous_year = NULL, df_three_years = NULL, current_year = 2023, previous_year = 2022, three_years = "2020-2023", years_display = 2)
