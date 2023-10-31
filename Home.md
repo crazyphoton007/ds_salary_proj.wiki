@@ -45,3 +45,7 @@ generate_summary_tables <- function(.df, age = FALSE) {
   }
   return(list("region" = .df.sls, "RM" = .df.mat))
 }
+
+
+summary_tables_asgrow_pioneer_rrxtendFlex_enlist <- generate_summary_tables(dfS.asgrow.pioneer.rrxtendFlex.enlist, age = T)
+summary_tables_asgrow_syngenta_rrxtendFlex_enlist_previous <- generate_summary_tables(dfS.asgrow.syngenta.rrxtendFlex.enlist.previous)
