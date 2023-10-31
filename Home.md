@@ -1,56 +1,66 @@
-compute_summary_stats <- function(data, group_by_field) {
-  data[, .(yld_adv = mean(Yield_Diff, na.rm = TRUE),
-           win_rate = sum(Win_Lose) / length(Win_Lose) * 100,
-           data_points = length(Yield_Diff),
-           comparisons_won = sum(Win_Lose),
-           num_of_locations = length(unique(BR_FIELD_NAME)),
-           check_yield = mean(YIELD_H)),
-       by = group_by_field]
-}
-
-generate_summary_tables <- function(.df, age = FALSE) {
-  .df$Prod_RM_Group <- gsub("'","", .df$Prod_RM_Group)
-  .df.yld <- data.table(.df %>% filter(Yld_Diff_Less15_flag == TRUE))
-  .df.total <- list("Total", mean(.df.yld$Yield_Diff),
-                    (sum(.df.yld$Win_Lose) / length(.df.yld$Win_Lose) * 100),
-                    length(.df.yld$Yield_Diff), sum(.df.yld$Win_Lose),
-                    length(unique(.df.yld$BR_FIELD_NAME)),
-                    mean(.df.yld$YIELD_H))
+generate_breeding_product_lists_by_productRM_table <- function(dataframe, country) {
   
-  # Compute summary stats for different groups
-  .df.yld.sls <- compute_summary_stats(.df.yld, "REGION_NAME")
-  .df.yld.mat <- compute_summary_stats(.df.yld, "Prod_RM_Group")
-  .df.yld.age <- if (age) compute_summary_stats(.df.yld, "PROJECTED_AGE") else NULL
-
-  # Function to process the computed summary stats
-  process_summary_stats <- function(df, total, suffix = "") {
-    df <- unique(df)
-    df <- rbind(df, total)
-    cols_to_round <- c(paste0("yld_adv", suffix), paste0("win_rate", suffix), paste0("check_yield", suffix))
-    df[, (cols_to_round) := lapply(.SD, round, 1), .SDcols = cols_to_round]
-    df <- df[get(paste0("num_of_locations", suffix)) >= 5]
-    df <- df %>% mutate(!!paste0("comp_grp", suffix) := cut(get(paste0("num_of_locations", suffix)),
-                                                           breaks = c(5, 11, 26, 51, 100, 999999999),
-                                                           include.lowest = TRUE,
-                                                           labels = c(1, 2, 3, 4, 5)))
-    df
-  }
-
-  # Process the summary stats
-  .df.sls <- process_summary_stats(.df.yld.sls, .df.total, "_sls")
-  .df.mat <- process_summary_stats(.df.yld.mat, .df.total, "_mat")
+  dfS.gad1 <- dataframe
+  df21 <- unique(dfS.gad1[, list(Prod_RM_Group, Product_Stage_H, Product_H)])
   
-  # If age flag is set, process age stats
-  if (age && !is.null(.df.yld.age)) {
-    .df.age <- process_summary_stats(.df.yld.age, .df.total, "_age")
-    .df.age <- .df.age[PROJECTED_AGE %in% c(0, 1, 2, 3, 4, 5)]
-    return(list("region" = .df.sls, "RM" = .df.mat, "age" = .df.age))
+  df21 <- df21 %>%
+    group_by(Prod_RM_Group, Product_Stage_H) %>%
+    mutate(Product_H_combined = paste(Product_H, collapse = "\n")) %>%
+    select(-Product_H) %>%
+    distinct() %>%
+    ungroup()
+  
+  df22 <- unique(dfS.gad1[, list(Prod_RM_Group, Product_Stage_H, Product_C)])
+  
+  df22 <- df22 %>%
+    group_by(Prod_RM_Group, Product_Stage_H) %>%
+    mutate(Product_C_combined = paste(Product_C, collapse = "\n")) %>%
+    select(-Product_C) %>%
+    distinct() %>%
+    ungroup()
+  
+  df23 <- merge(df21, df22, by=c("Prod_RM_Group", "Product_Stage_H"))
+  df24 <- df23[order(df23$Prod_RM_Group, df23$Product_Stage_H),]
+  rownames(df24) <- NULL
+  
+  country <- tolower(country)
+  
+  if (country == "usa") {
+    setnames(df24, c("RM Group", "Product Type", "Head", "Comparison"))
+    col1_width <- "7em"
+    col2_width <- "4em"
+    col3_width <- "7.5em"
+    col4_width <- "8em"
+  } else {
+    setnames(df24, c("Product RM Group", "Product Type", "Head", "Comparison"))
+    col1_width <- "7em"
+    col2_width <- "4em"
+    col3_width <- "8em"
+    col4_width <- "8em"
   }
   
-  return(list("region" = .df.sls, "RM" = .df.mat))
+  if (nrow(df24) == 0) {
+    cat("No data available by product RM and product type")
+  } else {
+    kable(df24, longtable = TRUE) %>%
+      column_spec(2, width = col2_width) %>% 
+      column_spec(1, width = col1_width, border_left = TRUE) %>%
+      column_spec(3, width = col3_width) %>%
+      column_spec(4, width = col4_width, border_right = TRUE) %>% 
+      row_spec(0, bold = T, color = 'blue') %>% 
+      kable_styling(
+        bootstrap_options=c("striped", "hover", "condensed", "hold_position", "repeat_header"),
+        position = "center",
+        stripe_color = "gray"
+      ) %>%
+      kable_styling(latex_options = "repeat_header")
+  }
 }
 
-# Use the function to generate summary tables
-summary_tables_asgrow_pioneer_rrxtendFlex_enlist <- generate_summary_tables(dfS.asgrow.pioneer.rrxtendFlex.enlist, age = TRUE)
 
-summary_tables_asgrow_pioneer_rrxtendFlex_enlist_previous <- generate_summary_tables(dfS.asgrow.pioneer.rrxtendFlex.enlist.previous)
+pivot_yield_advantage_table <- function(dataframe) {
+  new_dataframe <- dataframe %>% 
+    select(Product_Stage_H, Prod_RM_Group, yld_delta) %>% 
+    pivot_wider(names_from = Product_Stage_H, values_from = yld_delta) %>% 
+    pivot_longer(cols = PR:ND, names_to = "Product_Stage_H", values_to = "yld_delta")
+}
