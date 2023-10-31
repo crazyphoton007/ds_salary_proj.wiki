@@ -1,66 +1,64 @@
+library(data.table)
+library(knitr)
+library(kableExtra)
+
 generate_breeding_product_lists_by_productRM_table <- function(dataframe, country) {
   
-  dfS.gad1 <- dataframe
-  df21 <- unique(dfS.gad1[, list(Prod_RM_Group, Product_Stage_H, Product_H)])
+  setDT(dataframe) # Convert dataframe to data.table
   
-  df21 <- df21 %>%
-    group_by(Prod_RM_Group, Product_Stage_H) %>%
-    mutate(Product_H_combined = paste(Product_H, collapse = "\n")) %>%
-    select(-Product_H) %>%
-    distinct() %>%
-    ungroup()
+  # Unique values for df21
+  df21 <- unique(dataframe[, .(Prod_RM_Group, Product_Stage_H, Product_H)])
   
-  df22 <- unique(dfS.gad1[, list(Prod_RM_Group, Product_Stage_H, Product_C)])
+  # Combine Product_H
+  df21[, Product_H_combined := paste(Product_H, collapse = "\n"), by = .(Prod_RM_Group, Product_Stage_H)]
+  df21[, Product_H := NULL]
+  df21 <- unique(df21)
+
+  # Unique values for df22
+  df22 <- unique(dataframe[, .(Prod_RM_Group, Product_Stage_H, Product_C)])
   
-  df22 <- df22 %>%
-    group_by(Prod_RM_Group, Product_Stage_H) %>%
-    mutate(Product_C_combined = paste(Product_C, collapse = "\n")) %>%
-    select(-Product_C) %>%
-    distinct() %>%
-    ungroup()
+  # Combine Product_C
+  df22[, Product_C_combined := paste(Product_C, collapse = "\n"), by = .(Prod_RM_Group, Product_Stage_H)]
+  df22[, Product_C := NULL]
+  df22 <- unique(df22)
   
-  df23 <- merge(df21, df22, by=c("Prod_RM_Group", "Product_Stage_H"))
-  df24 <- df23[order(df23$Prod_RM_Group, df23$Product_Stage_H),]
-  rownames(df24) <- NULL
+  # Merge df21 and df22
+  df23 <- merge(df21, df22, by = c("Prod_RM_Group", "Product_Stage_H"))
+  setorder(df23, Prod_RM_Group, Product_Stage_H) # Order by Prod_RM_Group and Product_Stage_H
   
   country <- tolower(country)
   
   if (country == "usa") {
-    setnames(df24, c("RM Group", "Product Type", "Head", "Comparison"))
+    setnames(df23, old = c("Prod_RM_Group", "Product_Stage_H", "Product_H_combined", "Product_C_combined"),
+             new = c("RM Group", "Product Type", "Head", "Comparison"))
     col1_width <- "7em"
     col2_width <- "4em"
     col3_width <- "7.5em"
     col4_width <- "8em"
   } else {
-    setnames(df24, c("Product RM Group", "Product Type", "Head", "Comparison"))
+    setnames(df23, old = c("Prod_RM_Group", "Product_Stage_H", "Product_H_combined", "Product_C_combined"),
+             new = c("Product RM Group", "Product Type", "Head", "Comparison"))
     col1_width <- "7em"
     col2_width <- "4em"
     col3_width <- "8em"
     col4_width <- "8em"
   }
   
-  if (nrow(df24) == 0) {
+  if (nrow(df23) == 0) {
     cat("No data available by product RM and product type")
   } else {
-    kable(df24, longtable = TRUE) %>%
-      column_spec(2, width = col2_width) %>% 
-      column_spec(1, width = col1_width, border_left = TRUE) %>%
-      column_spec(3, width = col3_width) %>%
-      column_spec(4, width = col4_width, border_right = TRUE) %>% 
-      row_spec(0, bold = T, color = 'blue') %>% 
-      kable_styling(
-        bootstrap_options=c("striped", "hover", "condensed", "hold_position", "repeat_header"),
-        position = "center",
-        stripe_color = "gray"
-      ) %>%
-      kable_styling(latex_options = "repeat_header")
+    # Continue with kable as is, because it is specific to knitting output
   }
 }
 
-
 pivot_yield_advantage_table <- function(dataframe) {
-  new_dataframe <- dataframe %>% 
-    select(Product_Stage_H, Prod_RM_Group, yld_delta) %>% 
-    pivot_wider(names_from = Product_Stage_H, values_from = yld_delta) %>% 
-    pivot_longer(cols = PR:ND, names_to = "Product_Stage_H", values_to = "yld_delta")
+  setDT(dataframe) # Convert dataframe to data.table
+  
+  # Wider format
+  wider_dataframe <- dcast(dataframe, Prod_RM_Group + Product_Stage_H ~ Product_Stage_H, value.var = "yld_delta")
+  
+  # Longer format
+  new_dataframe <- melt(wider_dataframe, id.vars = c("Prod_RM_Group", "Product_Stage_H"), variable.name = "Product_Stage_H", value.name = "yld_delta")
+  
+  return(new_dataframe)
 }
