@@ -1,46 +1,56 @@
+compute_summary_stats <- function(data, group_by_field) {
+  data[, .(yld_adv = mean(Yield_Diff, na.rm = TRUE),
+           win_rate = sum(Win_Lose) / length(Win_Lose) * 100,
+           data_points = length(Yield_Diff),
+           comparisons_won = sum(Win_Lose),
+           num_of_locations = length(unique(BR_FIELD_NAME)),
+           check_yield = mean(YIELD_H)),
+       by = group_by_field]
+}
+
 generate_summary_tables <- function(.df, age = FALSE) {
-  .df$Prod_RM_Group <- gsub("'","",.df$Prod_RM_Group)
-  .df.yld <- data.table(.df %>% filter(Yld_Diff_Less15_flag == T))
-  .df.total <- list("Total",mean(.df.yld$Yield_Diff),(sum(.df.yld$Win_Lose)/length(.df.yld$Win_Lose)*100),
-                 length(.df.yld$Yield_Diff),sum(.df.yld$Win_Lose),length(unique(.df.yld$BR_FIELD_NAME)),
-                 mean(.df.yld$YIELD_H))
-  .df.yld[,c('yld_adv_sls','win_rate_sls','data_points','comparisons_won','num_of_locations','check_yield') :=
-         list(mean(Yield_Diff, na.rm = TRUE),
-              sum(Win_Lose)/length(Win_Lose)*100,
-              length(Yield_Diff),sum(Win_Lose),length(unique(BR_FIELD_NAME)),mean(YIELD_H)),
-          by = 'REGION_NAME']
-  .df.sls <- unique(.df.yld[, list(REGION_NAME, yld_adv_sls,win_rate_sls, data_points,comparisons_won, num_of_locations, check_yield)])
-  .df.sls <- rbind(.df.sls,.df.total)
-  .df.sls$yld_adv_sls <- round(.df.sls$yld_adv_sls,1)
-  .df.sls$win_rate_sls <- round(.df.sls$win_rate_sls,1)
-  .df.sls$check_yield <- round(.df.sls$check_yield,1)
-  .df.sls<- .df.sls[num_of_locations >=5] %>% mutate(comp_grp = cut(num_of_locations,breaks=c(5,11,26,51,100,999999999),include.lowest = T, labels = c(1,2,3,4,5)))
+  .df$Prod_RM_Group <- gsub("'","", .df$Prod_RM_Group)
+  .df.yld <- data.table(.df %>% filter(Yld_Diff_Less15_flag == TRUE))
+  .df.total <- list("Total", mean(.df.yld$Yield_Diff),
+                    (sum(.df.yld$Win_Lose) / length(.df.yld$Win_Lose) * 100),
+                    length(.df.yld$Yield_Diff), sum(.df.yld$Win_Lose),
+                    length(unique(.df.yld$BR_FIELD_NAME)),
+                    mean(.df.yld$YIELD_H))
+  
+  # Compute summary stats for different groups
+  .df.yld.sls <- compute_summary_stats(.df.yld, "REGION_NAME")
+  .df.yld.mat <- compute_summary_stats(.df.yld, "Prod_RM_Group")
+  .df.yld.age <- if (age) compute_summary_stats(.df.yld, "PROJECTED_AGE") else NULL
 
-  .df.yld.mat <-.df.yld[,c('yld_adv_mat','win_rate_mat','data_points_mat','comparisons_won_mat','num_of_locations_mat',
-  'check_yield_mat') := list(mean(Yield_Diff, na.rm = TRUE),
-                sum(Win_Lose)/length(Win_Lose)*100,
-                length(Yield_Diff), sum(Win_Lose),length(unique(BR_FIELD_NAME)),mean(YIELD_H)),
-            by = 'Prod_RM_Group']
-  .df.mat <- unique(.df.yld.mat[,list(Prod_RM_Group, yld_adv_mat,win_rate_mat, data_points_mat,comparisons_won_mat, num_of_locations_mat,check_yield_mat)])
-  .df.mat$yld_adv_mat <- round(.df.mat$yld_adv_mat,1)
-  .df.mat$win_rate_mat <- round(.df.mat$win_rate_mat,1)
-  .df.mat$check_yield_mat <- round(.df.mat$check_yield_mat,1)
-  .df.mat <- rbind(.df.mat,.df.total)
-  .df.mat<- .df.mat[num_of_locations_mat >=5] %>% mutate(comp_grp_mat = cut(num_of_locations_mat,breaks=c(5,11,26,51,100,999999999),include.lowest = T, labels = c(1,2,3,4,5)))
+  # Function to process the computed summary stats
+  process_summary_stats <- function(df, total, suffix = "") {
+    df <- unique(df)
+    df <- rbind(df, total)
+    cols_to_round <- c(paste0("yld_adv", suffix), paste0("win_rate", suffix), paste0("check_yield", suffix))
+    df[, (cols_to_round) := lapply(.SD, round, 1), .SDcols = cols_to_round]
+    df <- df[get(paste0("num_of_locations", suffix)) >= 5]
+    df <- df %>% mutate(!!paste0("comp_grp", suffix) := cut(get(paste0("num_of_locations", suffix)),
+                                                           breaks = c(5, 11, 26, 51, 100, 999999999),
+                                                           include.lowest = TRUE,
+                                                           labels = c(1, 2, 3, 4, 5)))
+    df
+  }
 
-  if (age) {
-    .df.age <-.df.yld[,c('yld_adv_age','win_rate_age','data_points_age','comparisons_won_age','num_of_locations_age',
-'check_yield_age') := list(mean(Yield_Diff, na.rm = TRUE),
-              sum(Win_Lose)/length(Win_Lose)*100,
-              length(Yield_Diff), sum(Win_Lose),length(unique(BR_FIELD_NAME)),mean(YIELD_H)),
-          by = 'PROJECTED_AGE']
-    .df.age <- .df.age[PROJECTED_AGE %in% c(0,1,2,3,4,5)]
-    .df.age <- unique(.df.age[,list(PROJECTED_AGE, yld_adv_age,win_rate_age, data_points_age,comparisons_won_age, num_of_locations_age,check_yield_age)])
-    .df.age$yld_adv_age <- round(.df.age$yld_adv_age,1)
-    .df.age$win_rate_age<- round(.df.age$win_rate_age,1)
-    .df.age$check_yield_age <- round(.df.age$check_yield_age,1)
-    .df.age<- .df.age[num_of_locations_age >=5] %>% mutate(comp_grp = cut(num_of_locations_age,breaks=c(5,11,26,51,100,999999999),include.lowest = T, labels = c(1,2,3,4,5)))
+  # Process the summary stats
+  .df.sls <- process_summary_stats(.df.yld.sls, .df.total, "_sls")
+  .df.mat <- process_summary_stats(.df.yld.mat, .df.total, "_mat")
+  
+  # If age flag is set, process age stats
+  if (age && !is.null(.df.yld.age)) {
+    .df.age <- process_summary_stats(.df.yld.age, .df.total, "_age")
+    .df.age <- .df.age[PROJECTED_AGE %in% c(0, 1, 2, 3, 4, 5)]
     return(list("region" = .df.sls, "RM" = .df.mat, "age" = .df.age))
   }
+  
   return(list("region" = .df.sls, "RM" = .df.mat))
 }
+
+# Use the function to generate summary tables
+summary_tables_asgrow_pioneer_rrxtendFlex_enlist <- generate_summary_tables(dfS.asgrow.pioneer.rrxtendFlex.enlist, age = TRUE)
+
+summary_tables_asgrow_pioneer_rrxtendFlex_enlist_previous <- generate_summary_tables(dfS.asgrow.pioneer.rrxtendFlex.enlist.previous)
