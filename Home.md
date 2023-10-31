@@ -24,32 +24,37 @@ generate_breeding_product_lists_by_productRM_table <- function(dataframe, countr
   
   # Merge df21 and df22
   df23 <- merge(df21, df22, by = c("Prod_RM_Group", "Product_Stage_H"))
-  setorder(df23, Prod_RM_Group, Product_Stage_H) # Order by Prod_RM_Group and Product_Stage_H
+  
+  # Order by Prod_RM_Group and Product_Stage_H and assign to df24
+  df24 <- df23[order(Prod_RM_Group, Product_Stage_H)]
+  setnames(df24, old = c("Product_H_combined", "Product_C_combined"), new = c("Head", "Comparison"))
   
   country <- tolower(country)
   
   if (country == "usa") {
-    setnames(df23, old = c("Prod_RM_Group", "Product_Stage_H", "Product_H_combined", "Product_C_combined"),
-             new = c("RM Group", "Product Type", "Head", "Comparison"))
+    setnames(df24, old = c("Prod_RM_Group", "Product_Stage_H"),
+             new = c("RM Group", "Product Type"))
     col1_width <- "7em"
     col2_width <- "4em"
     col3_width <- "7.5em"
     col4_width <- "8em"
   } else {
-    setnames(df23, old = c("Prod_RM_Group", "Product_Stage_H", "Product_H_combined", "Product_C_combined"),
-             new = c("Product RM Group", "Product Type", "Head", "Comparison"))
+    setnames(df24, old = c("Prod_RM_Group", "Product_Stage_H"),
+             new = c("Product RM Group", "Product Type"))
     col1_width <- "7em"
     col2_width <- "4em"
     col3_width <- "8em"
     col4_width <- "8em"
   }
   
-  if (nrow(df23) == 0) {
+  if (nrow(df24) == 0) {
     cat("No data available by product RM and product type")
   } else {
     # Continue with kable as is, because it is specific to knitting output
+    # The kable related code remains unchanged.
   }
 }
+
 
 pivot_yield_advantage_table <- function(dataframe) {
   setDT(dataframe) # Convert dataframe to data.table
