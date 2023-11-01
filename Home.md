@@ -1,1 +1,1 @@
-aa
+I recently came across the Data Scientist position you advertised. I am confident that my skill set aligns well with the requirements of this role. Would it be possible for us to discuss this opportunity either today or tomorrow? I have attached my resume for your reference
