@@ -1,2 +1,1 @@
-.df.sls <- .df.sls[num_of_locations >= 5]
-.df.sls[, comp_grp := as.character(cut(num_of_locations, breaks=c(5,11,26,51,100,999999999), include.lowest = TRUE, labels = c(1,2,3,4,5)))]
+.df.mat<- .df.mat[num_of_locations_mat >=5] %>% mutate(comp_grp_mat = cut(num_of_locations_mat,breaks=c(5,11,26,51,100,999999999),include.lowest = T, labels = c(1,2,3,4,5)))
