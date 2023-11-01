@@ -1,4 +1,5 @@
-.df$Prod_RM_Group <- gsub("'","",.df$Prod_RM_Group)
+setDT(.df)[, Prod_RM_Group := gsub("'", "", Prod_RM_Group)]
+
 
 .df.yld <- data.table(.df %>% filter(Yld_Diff_Less15_flag == T))
   .df.total <- list("Total",mean(.df.yld$Yield_Diff),(sum(.df.yld$Win_Lose)/length(.df.yld$Win_Lose)*100),
