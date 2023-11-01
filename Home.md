@@ -1,5 +1,1 @@
-.df.yld[,c('yld_adv_sls','win_rate_sls','data_points','comparisons_won','num_of_locations','check_yield') := 
-         list(mean(Yield_Diff, na.rm = TRUE), 
-              sum(Win_Lose)/length(Win_Lose)*100,
-              length(Yield_Diff),sum(Win_Lose),length(unique(BR_FIELD_NAME)),mean(YIELD_H)),
-          by = 'REGION_NAME']
+.df.sls<- .df.sls[num_of_locations >=5] %>% mutate(comp_grp = cut(num_of_locations,breaks=c(5,11,26,51,100,999999999),include.lowest = T, labels = c(1,2,3,4,5)))
