@@ -1,8 +1,8 @@
-# Calculate the 'Num of Comparisons' for the 'Total' row
-total_comparisons <- sum(.df.yld$Num_of_Comparisons)
-
-# Calculate the 'Win Percentage' for the 'Total' row
-total_win_percentage <- (sum(.df.yld$Won) / total_comparisons) * 100
-
-# Adjust the calculation for the 'Total' row in your data frame creation
-.df.total <- list("Total", sum(.df.yld$Num_of_Locs), total_comparisons, sum(.df.yld$Won), mean(.df.yld$Check_Yield), mean(.df.yld$Yield_Advantage), total_win_percentage)
+  # Correct the computation for Total row
+  .df.total <- list("Total",
+                    mean(.df.yld$Yield_Diff, na.rm = TRUE),
+                    (sum(.df.yld$Win_Lose, na.rm = TRUE)/nrow(.df.yld)*100),   # Use nrow(.df.yld) instead of .N
+                    nrow(.df.yld),   # Use nrow(.df.yld) for total count
+                    sum(.df.yld$Win_Lose, na.rm = TRUE),
+                    uniqueN(.df$BR_FIELD_NAME),   # Calculate unique locations for entire dataframe
+                    mean(.df.yld$YIELD_H, na.rm = TRUE))
