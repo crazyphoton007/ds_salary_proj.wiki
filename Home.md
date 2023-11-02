@@ -3,7 +3,7 @@
 \usepackage{enumitem}
 \usepackage{hyperref}
 \usepackage{titlesec}
-\usepackage{marvosym} % For special symbols
+\usepackage{fontawesome} % For the symbols like GitHub and LinkedIn
 
 % Define custom section style
 \titleformat{\section}{\large\bfseries}{\thesection}{1em}{}[\titlerule]
@@ -15,9 +15,9 @@
 
 % Header
 {\Huge PIRATE KING}
-\hfill \href{mailto:pirateking@gmail.com}{\Email} pirateking@gmail.com \\
-\href{https://www.linkedin.com/in/pirateking}{\LinkedIn} LinkedIn} \hfill \Telefon 123-456-7890 \\
-\href{https://github.com/pirateking}{\faGithub} GitHub} \hfill \href{http://piratekingdom.com}{\ComputerMouse} piratekingdom.com} \\
+\hfill \href{mailto:pirateking@gmail.com}{\faEnvelope} pirateking@gmail.com \\
+\href{https://www.linkedin.com/in/pirateking}{\faLinkedin} LinkedIn} \hfill \faPhone 123-456-7890 \\
+\href{https://github.com/pirateking}{\faGithub} GitHub} \hfill \href{http://piratekingdom.com}{\faGlobe} piratekingdom.com} \\
 \vspace{1em}
 
 \section*{Skills}
