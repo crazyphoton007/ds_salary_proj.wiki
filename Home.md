@@ -1,66 +1,152 @@
-library(rmarkdown)
-library(aws.s3)
-library(data.table)
+```{r}
+df2 <- subset(df, Trait_Package == "Above&Below")
 
-args <- commandArgs(trailingOnly = TRUE)
+df2[, Prod_RM_Group := factor(Prod_RM_Group, ordered = TRUE, levels = c("70", "75", "80", "85", "90", "95", "100", "105", "110", "115", "120"))]
+df2 <- df2[order(df2$Prod_RM_Group),]
 
-## User input 
-if (length(args) < 2) {
-  stop("Please provide the year and the type of report: +1/-3 or +2/-2.")
+
+
+df2p <- summarize_data(df2, c("Prod_RM_Group", "Product_Stage_H"))
+df2p <- unique(df2p[, .(Prod_RM_Group, Product_Stage_H, adv, num_locations, unique_comparisons, ind_comparisons)])
+
+df2t <- summarize_data(df2, "Prod_RM_Group")
+df2t <- unique(df2t[, .(Prod_RM_Group, adv, num_locations, unique_comparisons, ind_comparisons)])
+
+ 
+```
+ 
+```{r fig.height=5,fig.width=5,fig.align="center"}
+gnad_ab_plot <- breeding_rm_ps_plot(df2p) + ggtitle("Above&Below Ground YLD Advantage \n by Product RM Group")
+print(gnad_ab_plot)
+```
+ 
+ 
+```{r}
+
+df2t <- subset(df2t, select = -adv)
+
+colnames(df2t) <- c("Product RM Group", "Locations", "Unique Comparisons", "Individual Comparisons")
+
+generate_table(df2t, "Above&Below")
+
+```
+ 
+ 
+\pagebreak
+ 
+\Large __Corn Above Ground Product Performance vs Pioneer by Product RM Group__
+ 
+\vspace{1em}
+```{r}
+
+
+df3 <- subset(df, Trait_Package == "Above")
+
+
+df3[, Prod_RM_Group := factor(Prod_RM_Group, ordered = TRUE, levels = c("70", "75", "80", "85", "90", "95", "100", "105", "110", "115", "120"))]
+df3 <- df3[order(df3$Prod_RM_Group),]
+# df3 <- df3[order(Prod_RM_Group)]
+
+df3p <- summarize_data(df3, c("Prod_RM_Group", "Product_Stage_H"))
+
+# df3p <- unique(df3p)
+df3p <- unique(df3p[, .(Prod_RM_Group, Product_Stage_H, adv, num_locations, unique_comparisons, ind_comparisons)])
+
+
+df3t <- summarize_data(df3, "Prod_RM_Group")
+df3t <- unique(df3t)
+
+
+df3t <- summarize_data(df3, "Prod_RM_Group")
+df3t <- unique(df3t[, .(Prod_RM_Group, adv, num_locations, unique_comparisons, ind_comparisons)])
+```
+ 
+```{r fig.height=5,fig.width=5,fig.align="center"}
+gnad_a_plot <- breeding_rm_ps_plot(df3p) + ggtitle("Above Ground YLD Advantage \n by Product RM Group")
+print(gnad_a_plot)
+```
+ 
+ 
+```{r}
+
+df3t <- subset(df3t, select = -adv)
+
+setnames(df3t, c("Product RM Group", "Locations", "Unique Comparisons", "Individual Comparisons"))
+
+generate_table(df3t, "Above")
+
+```
+ 
+\pagebreak
+ 
+\Large __Products in Above&Below Ground__
+ 
+```{r}
+df2 <- subset(df,(df$Trait_Package == "Above&Below"))
+ 
+df2[, Prod_RM_Group:= factor(Prod_RM_Group, ordered = T, levels = c("70", "75", "80", "85", "90","95", "100", "105", "110", "115", "120"))]
+df2<- df2[order(df2$Prod_RM_Group),]
+```
+ 
+ 
+```{r echo=FALSE, results='asis'}
+    options(knitr.kable.NA = '')
+
+df21 <- df2 %>%
+  select(Prod_RM_Group, Product_Stage_H, Product_H) %>%
+  distinct() %>%
+  group_by(Prod_RM_Group, Product_Stage_H) %>%
+  summarise(Product_H_combined = paste(Product_H, collapse = "\n")) %>%
+  ungroup()
+
+
+df22 <- df2 %>%
+  select(Prod_RM_Group, Product_Stage_H, Product_C) %>%
+  distinct() %>%
+  group_by(Prod_RM_Group, Product_Stage_H) %>%
+  summarise(Product_C_combined = paste(Product_C, collapse = "\n")) %>%
+  ungroup()
+
+
+df23 <- merge(df21, df22, by = c("Prod_RM_Group", "Product_Stage_H"))
+
+
+df24 <- df23[order(df23$Prod_RM_Group, df23$Product_Stage_H),]
+rownames(df24) <- NULL
+setnames(df24, c("Product RM Group", "Product Type", "Head", "Comparison"))
+
+generate_table_repeat_header(df24)
+
+
+```
+ 
+ 
+\pagebreak
+ 
+\Large __Products in Above Ground Graphs__
+ 
+```{r echo=FALSE, results='asis'}
+    options(knitr.kable.NA = '')
+
+combine_product_column <- function(data, column_name) {
+  data %>%
+    select(Prod_RM_Group, Product_Stage_H, all_of(column_name)) %>%
+    distinct() %>%
+    group_by(Prod_RM_Group, Product_Stage_H) %>%
+    summarise(new_column = paste(!!sym(column_name), collapse = "\n"))
 }
 
-year <- args[1]
+df31 <- combine_product_column(df3, "Product_H") %>% 
+  rename(Product_H_combined = new_column)
 
-## Validate the year
-if(!year %in% 2023:2029){
-  stop("Invalid year provided. Please provide a year between 2023 and 2029.")
-}
+df32 <- combine_product_column(df3, "Product_C") %>% 
+  rename(Product_C_combined = new_column)
 
-## Data filtering
+df33 <- merge(df31, df32, by = c("Prod_RM_Group", "Product_Stage_H"))
+df34 <- df33[order(df33$Prod_RM_Group, df33$Product_Stage_H), ]
+rownames(df34) <- NULL
+setnames(df34, c("Product RM Group", "Product Type", "Head", "Comparison"))
 
-if (args[2] == "+1/-3") {
-  report_setting <- "+1/-3"
-  filter_condition <- "RM_Diff_1_3_Flag"
-  report_suffix <- "1_3"
-} else if (args[2] == "+2/-2") {
-  report_setting <- "+2/-2"
-  filter_condition <- "RM_Diff_2_Flag"
-  report_suffix <- "2_2"
-} else {
-  stop("Invalid report type. Please provide +1/-3 or +2/-2")
-}
+generate_table_repeat_header(df34)
 
-## Data preprocessing
-object_name <- paste0("projects/nabd/commercial_report/NA_Corn_P4_CM_ByField_H2H_Daily_", year, ".csv")
-df <- data.table(s3read_using(FUN = read.csv,
-                              bucket = "bay-breeding-np-nadit-635590664227",
-                              object = object_name))
-
-df <- df[(get(filter_condition) == T | get(filter_condition) == 'TRUE')]
-
-## preprocessing steps
-df[, HEAD_Trait := ifelse(CM_Trait_H %in% c('VT', "VT2", "TRE"), 'Above',
-                          ifelse(CM_Trait_H %in% c('SS', "Qrome"), 'Above&Below',''))]
-df[, Win_Lose := ifelse(Yield_Diff > 0, 1, 0)]
-setnames(df, c("Loc_Field","HEAD_Trait"), c("loc","Trait_Package"))
-df1 <- df[, HEAD_Trait := factor(Trait_Package, ordered = TRUE, levels = c("Above", "Above&Below"))]
-df1[, c('adv','win_rate', 'data_points') := 
-      list(mean(Yield_Diff, na.rm = TRUE), 
-           sum(Win_Lose) / length(Win_Lose) * 100,
-           length(Yield_Diff)),
-    by = c('HEAD_Trait', 'Product_Stage_H')]
-
-## Environment Galaxy
-env <- new.env()
-env$df <- df
-env$df1 <- df1
-
-## Render the Rmd
-st = format(Sys.time(), "%b_%d_%Y")
-outfile = paste0("NA_", year, "_Corn_Breeding_Performance_Report_", report_suffix,"_", st, ".pdf")
-rmarkdown::render("integrated-breeding-daily-file.Rmd", output_format = "pdf_document",
-                  output_file = paste0('outputfiles_2023/breeding_2023/', outfile),
-                  envir = env, params = list(report_setting = report_setting))
-put_object(file = paste0('outputfiles_', year, '/breeding_', year, '/', outfile),
-           bucket = "bay-breeding-np-nadit-635590664227/projects/nabd/commercial_report/corn/outputfiles/breeding_", year,
-           object = outfile)
+```
