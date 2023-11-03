@@ -1,92 +1,58 @@
-```{r}
-generate_table <- function(df, header_text) {
-  if (nrow(df) == 0) {
-    cat("No data available by Product RM and Protection")
-  } else {
-    df %>%
-      kable() %>%
-      kable_styling(
-        bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
-        position = "center",
-        stripe_color = "gray"
-      ) %>%
-      add_header_above(setNames(list(4), header_text), bold = TRUE, background = "myblue3") %>%
-      column_spec(2:3, width = "7em") %>%
-      column_spec(1, width = "7em", border_left = TRUE) %>%
-      column_spec(4, width = "7em", border_right = TRUE) %>%
-      row_spec(0, bold = TRUE)
-  }
-}
+df21 <- df2 %>%
+  select(Prod_RM_Group, Product_Stage_H, Product_H) %>%
+  distinct() %>%
+  group_by(Prod_RM_Group, Product_Stage_H) %>%
+  summarise(Product_H_combined = paste(Product_H, collapse = "\n")) %>%
+  ungroup()
+
+
+df22 <- df2 %>%
+  select(Prod_RM_Group, Product_Stage_H, Product_C) %>%
+  distinct() %>%
+  group_by(Prod_RM_Group, Product_Stage_H) %>%
+  summarise(Product_C_combined = paste(Product_C, collapse = "\n")) %>%
+  ungroup()
+
+
+df23 <- merge(df21, df22, by = c("Prod_RM_Group", "Product_Stage_H"))
+
+
+df24 <- df23[order(df23$Prod_RM_Group, df23$Product_Stage_H),]
+rownames(df24) <- NULL
+setnames(df24, c("Product RM Group", "Product Type", "Head", "Comparison"))
+
+generate_table_repeat_header(df24)
 
 
 ```
+ 
+ 
+\pagebreak
+ 
+\Large __Products in Above Ground Graphs__
+ 
+```{r echo=FALSE, results='asis'}
+    options(knitr.kable.NA = '')
 
-```{r}
-
-generate_table_repeat_header <- function(df) {
-  if (nrow(df) == 0) {
-  cat("No data available by Product RM")
-} else {
-  kable(df, longtable = TRUE) %>%
-    column_spec(2, width = "4em") %>%
-    column_spec(1, width = "7em", border_left = TRUE) %>%
-    column_spec(3, width = "7.5em") %>%
-    column_spec(4, width = "7em", border_right = TRUE) %>%
-    row_spec(0, bold = TRUE, color = 'blue') %>%
-    kable_styling(
-      bootstrap_options = c("striped", "hover", "condensed", "hold_position"),
-      position = "center",
-      stripe_color = "gray"
-    ) %>%
-    kable_styling(latex_options = "repeat_header")
-}
+combine_product_column <- function(data, column_name) {
+  data %>%
+    select(Prod_RM_Group, Product_Stage_H, all_of(column_name)) %>%
+    distinct() %>%
+    group_by(Prod_RM_Group, Product_Stage_H) %>%
+    summarise(new_column = paste(!!sym(column_name), collapse = "\n"))
 }
 
+df31 <- combine_product_column(df3, "Product_H") %>% 
+  rename(Product_H_combined = new_column)
 
-```
+df32 <- combine_product_column(df3, "Product_C") %>% 
+  rename(Product_C_combined = new_column)
 
-```{r}
-breeding_rm_ps_plot <- function(dataframe, ymin = y_axis_min, ymax = y_axis_max, shift = y_label_shift) {
-  ggplot(dataframe, aes(y = adv, x = Prod_RM_Group, fill = Product_Stage_H)) + 
-    geom_bar(stat = "identity", position = position_dodge(preserve = "single"), width = 0.8, color = "gray") + 
-    coord_cartesian(ylim = c(ymin, ymax)) + 
-    geom_text(
-      aes(
-        x = Prod_RM_Group,
-        y = if_else(adv > 0, adv + shift, adv - shift),
-        label = round(adv, 1)
-      ),
-      position = position_dodge(width = 0.8),
-      size = 3,
-      color = "black",
-      hjust = 0.3
-    ) +
-    scale_fill_manual(
-      name = "",
-      labels = c("PR" = "Product", "ND" = "New Deploy"),
-      values = c("PR" = "#009900", "ND" = "#99FF66")
-    ) +
-    ylab("YLD Delta") +
-    geom_hline(yintercept = 0, size = 0.2) +
-    theme_bw() +
-    theme(
-      strip.text = element_text(size = 4, face = "bold", color = "blue3", hjust = 0),
-      legend.title = element_text(size = 10),
-      legend.text = element_text(size = 10),
-      legend.key.size = unit(1, 'lines'),
-      legend.position = "bottom",
-      axis.title.x = element_blank(),
-      axis.text.x = element_text(angle = 0, size = 10, face = "bold"),
-      plot.title = element_text(size = 18, face = "bold", color = "black", hjust = 0.5),
-      plot.margin = unit(c(1, 1, 1, 1), "cm"),
-      panel.spacing = unit(c(0.5, 0.5, 0.5, 0.5), "cm"),
-      plot.background = element_rect(colour = "black", size = 0.5),
-      axis.text.y = element_text(size = 10, face = "bold"),
-      axis.title.y = element_text(size = 10, face = "bold"),
-      panel.grid.major.x = element_blank(),
-      axis.text = element_text(size = 23, face = "bold"),
-      panel.grid = element_line(colour = "gray", linetype = 2, size = 0.05)
-    )
-}
+df33 <- merge(df31, df32, by = c("Prod_RM_Group", "Product_Stage_H"))
+df34 <- df33[order(df33$Prod_RM_Group, df33$Product_Stage_H), ]
+rownames(df34) <- NULL
+setnames(df34, c("Product RM Group", "Product Type", "Head", "Comparison"))
+
+generate_table_repeat_header(df34)
 
 ```
