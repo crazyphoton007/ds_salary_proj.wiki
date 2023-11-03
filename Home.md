@@ -12,7 +12,6 @@ generate_summary_tables_moisture <- function(.df, by) {
   .df.rm[[by]] <- as.factor(.df.rm[[by]])
   .df.rm[, c('yld_adv_sls', 'win_rate_sls', 'moisture_adv_sls', 'check_yield') := lapply(.SD, round, 1), .SDcols = c('yld_adv_sls', 'win_rate_sls', 'moisture_adv_sls', 'check_yield')]
   
-  # Filtering and creating the 'comp_grp' column using data.table syntax
   .df.rm[num_of_locations > 10, comp_grp := cut(num_of_locations, breaks = c(11, 26, 51, 100, 999999999), include.lowest = TRUE, labels = c(1, 2, 3, 4))]
   
   .df.rm
