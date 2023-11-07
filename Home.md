@@ -1,5 +1,5 @@
-if("dddumi" %in% tolower(global_allowed_user_df_0$CWID)) {
-  print("dddumi found in global_allowed_user_df_0")
+if(any(tolower(global_allowed_user_df_0$CWID) == "dddumi")) {
+  print("Exact match for dddumi found in global_allowed_user_df_0")
 } else {
-  print("dddumi not found in global_allowed_user_df_0")
+  print("No exact match for dddumi in global_allowed_user_df_0")
 }
