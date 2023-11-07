@@ -1,247 +1,3 @@
-unify_column_name <- function(df,u_or_l='l',replacement_of_non_alnum='_') {
-    setnames(df,names(df),gsub("[^[:alnum:]]+",
-                               replacement_of_non_alnum,
-                               switch(u_or_l,'l'=tolower(names(df)),'u'=toupper(names(df))
-                               )
-    )
-    )
-}
-
-# get_bucket('bay-breeding-np-nadit-635590664227',
-# "AWS_ACCESS_KEY_ID" = Sys.getenv("AKIAZH7BH4ARUALNKQC5"),
-# "AWS_SECRET_ACCESS_KEY" = Sys.getenv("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"))
-
-get_latest <- function (fileName,app_dir) {
-    
-    targetBucket<-'bay-breeding-np-nadit-635590664227'
-    targetPath <- '/applications/R_SHINY/product_performance'
-    
-    
-    savedObject <- paste0(app_dir,'/',fileName)
-    targetObject <- paste0(targetPath,'/',fileName)
-    h<-head_object(targetObject, bucket = targetBucket)
-    
-    
-    last_modified <- unlist(list(attributes(h)[["last-modified"]]))
-    
-    timestampfile <-paste0(app_dir,'/',fileName,"_last_modified_",".txt")
-    
-    if(file.exists(timestampfile)) {
-        old_last_modified<-readLines(timestampfile)
-    } else {
-        old_last_modified<-''
-    }
-    
-    if (! identical(last_modified,old_last_modified) ) {
-       
-        downloadedFile<-save_object(targetObject, bucket = targetBucket, file = savedObject)
-        write(last_modified,file=timestampfile,ncolumns=1,append=FALSE,sep="")
-    }
-}
-
-
-put_latest <- function (fileName,app_dir) {
-  
-    targetBucket<-'bay-breeding-np-nadit-635590664227'
-    targetPath <- '/applications/R_SHINY/product_performance'
-    
-    savedObject <- paste0(app_dir,'/',fileName)
-    targetObject <- paste0(targetPath,'/',fileName)
-
-    last_modified <- as.character(file.info(savedObject)$ctime)
-    
-    timestampfile <-paste0(app_dir,'/',fileName,"_last_modified_",".txt")
-    
-    if(file.exists(timestampfile)) {
-        old_last_modified<-readLines(timestampfile)
-    } else {
-        old_last_modified<-''
-    }
-    
-    if (! identical(last_modified,old_last_modified) ) {
-        
-        # put file to s3
-        retryCount<-0
-        uploadStatus<-FALSE
-        
-        while ( retryCount < 5 & uploadStatus==FALSE) {
-            uploadStatus<-put_object(file = savedObject,
-                                     object = targetObject,
-                                     bucket = targetBucket,
-                                     headers = list(`x-amz-server-side-encryption` = 'AES256'))
-            
-            retryCount<-retryCount+1
-            write(last_modified,file=timestampfile,ncolumns=1,append=FALSE,sep="")
-        }
-    }
-    
-    if (uploadStatus == FALSE) {
-        print(paste0("Upload problem"))
-    }
-}
-
-
-curr_year_c <- format(Sys.time(),"%Y")
-curr_year <- as.integer(curr_year_c)
-
-top_dir <- here::here()
-
-repo_dir <- '/repos/v_product_performance_report'
-file_to_search_for_dir <- 'app.R'
-
-app_dir <- ifelse(file.exists(paste0(top_dir,'/',file_to_search_for_dir)),top_dir,
-                  ifelse(file.exists(paste0(top_dir,'/inst/app/',file_to_search_for_dir)),paste0(top_dir,'/inst/app'),
-                         ifelse(file.exists(paste0(repo_dir,'/inst/app/',file_to_search_for_dir)),paste0(repo_dir,'/inst/app'),
-                                'NOT_SURE_WHERE_IS_APP_DIR')
-                  )
-)
-
-
-log_file <- paste0('V_GPP_USER_LOG.csv')
-get_latest(log_file,app_dir)
-# put_latest(log_file,app_dir)
-
-
-global_allowed_user_file <- 'V_GLOBAL_GPP_ALLOWED_USER.csv'
-get_latest(global_allowed_user_file,app_dir)
-
-
-#gpp_file <- "velocity_product_performance_detail.txt"
-gpp_file <- "velocity_product_performance_detail.csv"
-get_latest(gpp_file,app_dir)
-
-# uom_file <- 'unit_conversion.txt'
-# get_latest(uom_file,app_dir)
-# 
-product_trait_file <- 'GPP_PRODUCT_TRAIT.csv'
-get_latest(product_trait_file,app_dir)
-
-global_allowed_user_df_0 <- read.csv(paste0(app_dir,'/',global_allowed_user_file),na.strings = c(''),stringsAsFactors = F) %>% 
-    dplyr::mutate(USER_ID=tolower(CWID),EMAIL=tolower(EMAIL), USER_ID_V=paste0(USER_ID,'_v')) %>% 
-    dplyr::select(REGION,USER_ID,EMAIL,USER_ID_V)  %>% 
-    dplyr::distinct() # %>%
-
-
-global_allowed_user_df <-
-    rbind(global_allowed_user_df_0,
-          global_allowed_user_df_0 %>%
-              dplyr::mutate(USER_ID='nobody',EMAIL='nobody@bayer.com',USER_ID_V='nobody_v')  %>%
-              dplyr::distinct() %>% 
-               dplyr::filter(REGION %in% c('NA','LA','EU','AP','AF')) # with all region it works
-              # dplyr::filter(REGION %in% c('NA','AF')) # not working due to final_choice_df, fixed now, working OK
-              #dplyr::filter(REGION %in% c('EU','NA')) # not working due to final_choice_df, fixed now, working OK
-          # dplyr::filter(REGION %in% c('EU','N_A')) # not working due to final_choice_df, fixed now, working OK
-    ) %>% 
-    dplyr::distinct()
-
-
-#unit_df <- fread(paste0(app_dir,'/',uom_file),na.strings = c(''))
-product_trait_df <- fread(paste0(app_dir,'/',product_trait_file),na.strings = c('','#N/A'))
-
-
-
-in_df_0 <- fread(paste0(app_dir,'/',gpp_file)
-                 , na.strings = c('')
-)[!(product %chin% c('NO-DATA')),
-  ][,`:=`(rm=ifelse(is.na(rm),NA,rm)
-          # ,stage=crop_material_stage
-          #,crop=crops
-          #,product=product_name
-          ,region=ifelse(is.na(region),'NA',region)
-         # ,trait=questioncode
-          ,num_value=v_trait
-  ),
-  ][,planting_year:=as.character(planting_year),
-    ]
-
-unify_column_name(in_df_0,'u')
-
-
-in_df <- merge(in_df_0,
-               product_trait_df,
-               by=c('REGION','CROP','PRODUCT'),all.x=T)[
-                   ]
-
-
-
-
-choice_column_v <- c('CROP','PLANTING_YEAR','SEASON','STAGE','REGION','TRAIT', 'V_TRAIT', 'COUNTRY','STATE','COUNTY','OWNERS','HOMESITE_NAME','FIELD_NAME','RM','BRAND_NAME','PRODUCT') # SET_RM
-
-# need to modify line with output$x if modified
-
-#choice_df <- in_df[,..choice_column_v]
-choice_df <- in_df_0[,..choice_column_v]
-
-setkey(choice_df)
-choice_df <- unique(choice_df)
-
-default_crop <- 'Corn'
-
-
-
-default_region <- 'NA'
-#default_country <- 'USA'
-default_country <- "United States of America"
-
-
-nodename <- gsub("-","_",Sys.info()[['nodename']])
-
-
-
-
-ui <- fluidPage(title="Prod_Perf",
-                
-                tags$style(type="text/css",
-                           ".shiny-output-error { visibility: hidden; }",
-                           ".shiny-output-error:before { visibility: hidden; }"
-                ),
-                
-                
-                tabsetPanel(id='inTabSet',
-                            tabPanel("Select_Data",
-                                     textOutput("user"),
-                                     DT::dataTableOutput("x"),
-                                     actionButton('submit_selectedData', 'Show selected data')
-                            ),
-                            tabPanel("Output_Data",
-                                     DT::dataTableOutput('y'),
-                                     # reactableOutput("y1"),
-                                     #verbatimTextOutput("selected"),
-                                     # reactableOutput("table1")
-                                     #tableOutput("y2"),
-                                     
-                                     # textInput("sort_columns","Columns to sort by","GROWER,LOCID,STATE,COUNTY,PRODUCT,RM,REP,MST_BE,TWT_BE,desc(YLD_BE)"),
-                                     # textInput("sort_columns","Columns to sort by","desc(YLD_BE),MST_BE,TWT_BE,PRODUCT,RM"),
-                                     selectizeInput("st_columns","Columns to sort by",c("desc(FIELD_NAME)","desc(PRODUCT)","desc(RM)",
-                                                                                        "desc(YLD)","desc(LYLD)",
-                                                                                        "desc(MST)","desc(TWT)",
-                                                                                        "FIELD_NAME","PRODUCT","RM",
-                                                                                        "LYLD",
-                                                                                        "MST","TWT","YLD"),multiple=TRUE),
-                                     #textInput("min_rep","Minimum rep","1"),
-                                     # textOutput("ss_column"),
-                                     # downloadButton("download_pdf", "Download PDF"),
-                                     uiOutput("downloadData") #,
-                                     # downloadButton("download_csv", "Download CSV")
-                            ),
-                            # tabPanel("Explore_Product",
-                            #          DT::dataTableOutput('z') #,
-                            #          # downloadButton("download_pdf", "Generate PDF")
-                            # )
-                            tabPanel("Usage_Log",
-                                     DT::dataTableOutput("usage_log")
-                            ),
-                            tabPanel("Help", 
-                                     # mainPanel((""),
-                                     includeHTML("helpFile.html")
-                                     # ) 
-                                     
-                            )
-                )
-)
-
-
-
 server <- function(input, output, session) {
     
     # Monsanto server
@@ -250,7 +6,6 @@ server <- function(input, output, session) {
         print(paste('HERE1',user1))
         user1
     })
-    
     
     # Amazon AWS environment
     userAmazon<-reactive({
@@ -274,11 +29,6 @@ server <- function(input, output, session) {
         print(paste('HERE:',uid))
         uid
     })
-    
-    
-    
-
-    
     
     # show the rows of the column REGION, could be expanded to include other columns for finer control if needed
     allowedToView_df <- reactive({
@@ -311,10 +61,6 @@ server <- function(input, output, session) {
     
     
     # may add a filtering step to filter data to keep only rows of with grower codes matching the users prog_code
-    
-    
-   
-    
     
     final_choice_df <- reactive({
         user_df <- allowedToView_df()
@@ -371,8 +117,6 @@ server <- function(input, output, session) {
     
     
     
-    
-    
     # only allow this reactive to be updated when the button is pressed
     y_data <- eventReactive(input$submit_selectedData, {
  
@@ -390,18 +134,11 @@ server <- function(input, output, session) {
 
     
     st_column <- reactive({
-        # # x<-unlist(strsplit("desc(YLD_BE),RM,PRODUCT",split=","))
-        ###unlist(strsplit(input$sort_columns,split=","))
-        # input$sort_columns
+
         input$st_columns %>% 
             str_replace_all(",", ";") %>% 
             rlang::parse_exprs()
     })
-    
-    # minimum_rep <- reactive({
-    #     as.numeric(input$min_rep)
-    # })
-    # 
 
     
     z_data_0 <- reactive ({
@@ -419,26 +156,13 @@ server <- function(input, output, session) {
                               c('HOMESITE_NAME','FIELD_NAME','STATE','COUNTY', 'TRAIT','PRODUCT','RM', 'V_TRAIT','BRAND_NAME')
                                ][,
                                  `:=`(ENTRY_MEAN1=round(mean(V_TRAIT,na.rm=TRUE),2), IDX=1:.N),
-                                 # by=c('GROWER','LOCID','EXPSTG','STATE','COUNTY','TRAIT','PRODUCT','RM')
-                                 # by=c('HOMESITE_NAME','FIELD_NAME','STATE','COUNTY','TRAIT','PRODUCT','RM','BRAND_NAME', 'POPULATION_PRESCRIBED')
-                                 # ][IDX==1,][order(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,BRAND_NAME,POPULATION_PRESCRIBED, -TRAIT)]
+
                                 by=c('HOMESITE_NAME','FIELD_NAME','STATE','COUNTY','TRAIT','PRODUCT','BRAND_NAME')
                                     ][IDX==1,][order(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY, RM,PRODUCT,BRAND_NAME,-TRAIT)]
-                                #     # -TRAIT, result in YLD,TSW,MST to ensure the first is for YLD, to get YLD REP
-                                    # ][,
-                                    #     YIELD_REP:=first(REP),.(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,BRAND_NAME)
-                                    #    ][,REP:=YIELD_REP,
-                                    #      ][,-c('NUM_VALUE','IDX','YIELD_REP')
-                                    #       ]
-                                    # 
-        
+
         
         df1<-data.table::dcast.data.table(df0,
-                                          # GROWER+LOCID+EXPSTG+STATE+COUNTY+PRODUCT+RM+REP ~ TRAIT,
-                                          ## GROWER+LOCID+STATE+COUNTY+PRODUCT+RM+REP ~ TRAIT,
-                                          # HOMESITE_NAME+FIELD_NAME+STATE+COUNTY+PRODUCT+RM+REP+BRAND_NAME ~ TRAIT,
-                                          # value.var=list('ENTRY_MEAN1') 
-                                          #HOMESITE_NAME+FIELD_NAME+STATE+COUNTY+PRODUCT+RM+BRAND_NAME+POPULATION_PRESCRIBED ~ TRAIT,
+
                                           HOMESITE_NAME+FIELD_NAME+STATE+COUNTY+PRODUCT+RM+BRAND_NAME ~ TRAIT,
                                           value.var=list('V_TRAIT') 
         )
@@ -517,25 +241,12 @@ server <- function(input, output, session) {
         
         zdf0 <- z_data_0() #%>% # as_tibble() %>%
         
-        # if (('MST_BE' %in% names(zdf0)) && ('TWT_BE' %in% names(zdf0))) {
-        #     zdf <- zdf0 %>% 
-        #         # dplyr::select(GROWER,LOCID,EXPSTG,STATE,COUNTY,PRODUCT,RM,REP,MST_BE,TWT_BE,YLD_BE) %>%
-        #         ## dplyr::select(GROWER,LOCID,STATE,COUNTY,PRODUCT,RM,REP,MST_BE,TWT_BE,YLD_BE) %>%
-        #       dplyr::mutate(TWT=TWT_BE,MST=MST_BE,YLD=GYLD_BE) %>% 
-        #       #  dplyr::select(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,REP,BRAND_NAME,MST_BE,TWT_BE,YLD_BE) %>%
-        #       dplyr::select(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,BRAND_NAME,POPULATION_PRESCRIBED,MST,TWT,YLD) %>%
-        #         #dplyr::filter(REP > v_rep | REP == v_rep ) %>%
-        #         dplyr::arrange(!!!v_column)
-        # }
-        # 
+
         
         # Cotton
         if (('LP' %in% names(zdf0)) && ('LYLD_BE' %in% names(zdf0)) && ('SDCYLD_BE' %in% names(zdf0))) {
             zdf <- zdf0 %>% 
-                # dplyr::select(GROWER,LOCID,EXPSTG,STATE,COUNTY,PRODUCT,RM,REP,MST_BE,TWT_BE,YLD_BE) %>%
-                ## dplyr::select(GROWER,LOCID,STATE,COUNTY,PRODUCT,RM,REP,LP,TSCYD_BE,YLD_BE) %>%
-                # dplyr::select(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,REP,BRAND_NAME,LP,LYLD_BE,SDCYLD_BE) %>%
-                # dplyr::filter(REP > v_rep | REP == v_rep ) %>%
+
               dplyr::mutate(LYLD=LYLD_BE, YLD=SDCYLD_BE) %>% 
               dplyr::select(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,BRAND_NAME,LP,LYLD,YLD) %>%
               
@@ -545,29 +256,14 @@ server <- function(input, output, session) {
         # Wheat, may need to rename trait in mutate
         if (('GYLD_BE' %in% names(zdf0)) && ('TWT_BE' %in% names(zdf0)) && ('MST_BE' %in% names(zdf0))) {
           zdf <- zdf0 %>% 
-            # dplyr::select(GROWER,LOCID,EXPSTG,STATE,COUNTY,PRODUCT,RM,REP,MST_BE,TWT_BE,YLD_BE) %>%
-            ## dplyr::select(GROWER,LOCID,STATE,COUNTY,PRODUCT,RM,REP,LP,TSCYD_BE,YLD_BE) %>%
+  
             dplyr::mutate(TWT=TWT_BE,MST=MST_BE,YLD=GYLD_BE) %>% 
-            # dplyr::select(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,REP,BRAND_NAME,TWT,MST,YLD) %>%
-            # dplyr::filter(REP > v_rep | REP == v_rep ) %>%
-            #dplyr::select(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,BRAND_NAME,POPULATION_PRESCRIBED,TWT,MST,YLD) %>%
+
             dplyr::select(HOMESITE_NAME, FIELD_NAME,STATE,COUNTY,PRODUCT,RM,BRAND_NAME,TWT,MST,YLD) %>%
             
             dplyr::arrange(!!!v_column)
         }
         
-        # OSR-Canola, may need to rename trait in mutate
-        # if (('GYLD_BE' %in% names(zdf0)) && ('TWT_BE' %in% names(zdf0)) && ('MST_BE' %in% names(zdf0))) {
-        #   zdf <- zdf0 %>% 
-        #     # dplyr::select(GROWER,LOCID,EXPSTG,STATE,COUNTY,PRODUCT,RM,REP,MST_BE,TWT_BE,YLD_BE) %>%
-        #     ## dplyr::select(GROWER,LOCID,STATE,COUNTY,PRODUCT,RM,REP,LP,TSCYD_BE,YLD_BE) %>%
-        #     dplyr::mutate(TWT=TWT_BE,MST=MST_BE,YLD=GYLD_BE) %>% 
-        #     #dplyr::select(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,REP,BRAND_NAME,TWT,MST,YLD) %>%
-        #     dplyr::select(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY,PRODUCT,RM,BRAND_NAME,POPULATION_PRESCRIBED,TWT,MST,YLD) %>%
-        #     
-        #     #dplyr::filter(REP > v_rep | REP == v_rep ) %>%
-        #     dplyr::arrange(!!!v_column)
-        # }
         
         zdf
         
@@ -662,15 +358,12 @@ server <- function(input, output, session) {
         sum_df 
         
     })
-    
-    
-    
+
     observeEvent(input$submit_selectedData, {updateTabsetPanel(session,'inTabSet',selected="Output_Data")})
     
     saved_file <- reactive({
         req(z_data())
 
-        
         tmp_f <- paste0('selected_data_',format(Sys.time(), "%Y%m%d%H%M%S"),'_',sample(1000:9000,1))
         tmp_data_file <- file.path(tempdir(), tmp_f)
         
@@ -684,8 +377,7 @@ server <- function(input, output, session) {
         
         tmp_data_file
     })
-    
-    
+
     output$download_pdf <- downloadHandler(
         
       
@@ -706,9 +398,7 @@ server <- function(input, output, session) {
             
             tempLogo <- file.path(tempdir(), "bayer_logo.png")
             file.copy("bayer_logo.png", tempLogo, overwrite = TRUE)
-            
-            
-            
+
             # Set up parameters to pass to Rmd document
             params <- list(n = 1 ,x=saved_file())
              rmarkdown::render(tempReport, output_file = file,
@@ -716,11 +406,6 @@ server <- function(input, output, session) {
                               envir = new.env(parent = globalenv())
             )
         }
-    )
-    
-    
-    
+    )       
 }
-
-
 shinyApp(ui, server)
