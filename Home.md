@@ -1,25 +1,57 @@
-RUN echo "ubuntu    ALL=NOPASSWD: ALL" >> /etc/sudoers
+library(rmarkdown)
+library(ggpubr)
+library(aws.s3)
+library(tidyverse)
+library(data.table)
+
+args <- commandArgs(trailingOnly = TRUE)
 
 
-RUN sudo apt-get update && \
-    sudo apt-get install -y build-essential cmake
+if (length(args) != 2) {
+  stop("Please provide both country and year.")
+}
 
 
-RUN R --no-save -e "options(repos = structure(c(CRAN = 'https://cloud.r-project.org/')));"
+country <- tolower(args[1])
+year <- args[2]
 
 
-RUN R --no-save -e "remotes::install_github('cvarrichio/rowr')"
+dfS <- data.table(s3read_using(FUN = read.csv,
+                               bucket = "bay-breeding-np-nadit-635590664227",
+                               object = paste0("projects/nabd/commercial_report/NA_Soybean_P3_P4_ByField_H2H_Daily_", year, ".csv")))
 
+# Preprocess data for USA
+dfS.usa <- dfS[Product_Country_Flag == 'USA']
+dfS.usa[, Prod_RM_Group := gsub("'", "", Prod_RM_Group)]
+dfS.usa[, Prod_RM_Group := factor(Prod_RM_Group, levels = c("00","0","1","2","3","4","5","6","7+"))]
+dfS.usa[, CM_Trait_H := factor(CM_Trait_H, levels = c("ENLIST E3","XF","RR2X","RR2Y2"))]
 
-RUN R --no-save -e "install.packages('devtools', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('webshot', version = '0.5.5', upgrade = 'never', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('kableExtra', version = '1.2.1', upgrade = 'never', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('gridExtra', version = '2.3', upgrade = 'never', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('aws.signature', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('aws.s3', version = '0.3.21', upgrade = 'never', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('dplyr', version = '1.0.2', upgrade = 'never', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('tinytex', version = '0.26', upgrade = 'never', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('tidyverse', version = '1.2.1', upgrade = 'never', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('ggpubr', version = '0.4.0', upgrade = 'never', dependencies = TRUE)"
-RUN R --no-save -e "devtools::install_version('rmarkdown', version = '2.25', upgrade = 'never', dependencies = FALSE)"
-RUN R --no-save -e "devtools::install_version('xfun', version = '0.40', upgrade = 'never', dependencies = FALSE)"
+# Preprocess data for Canada
+dfS.can <- dfS[Product_Country_Flag == 'CAN']
+dfS.can[, Prod_RM_Group := gsub("'", "", Prod_RM_Group)]
+dfS.can[, Prod_RM_Group := factor(Prod_RM_Group, levels = c("000", "00","0","1","2","3","4","5","6","7+"))]
+dfS.can[, CM_Trait_H := factor(CM_Trait_H, levels = c("ENLIST E3","XF","RR2X","RR2Y"))]
+
+# Create a new environment
+env <- new.env()
+
+# Assign data based on country to the environment
+if (country == "usa") {
+  country_name = "US"
+  env$df <- dfS.usa
+  env$dfS.usa <- dfS.usa
+} else if (country == "can") {
+  country_name = "Canada"
+  env$df <- dfS.can
+  env$dfS.can <- dfS.can
+} else {
+  stop("Invalid country specified.")
+}
+
+# Render the Rmd file using the specified environment
+st <- format(Sys.time(), "%b_%d_%Y")
+outfile = paste0("NA_", year, "_Soy_Breeding_Performance_Report_", toupper(country), "_", st, ".pdf")
+rmarkdown::render(paste0("dynamic_soy_breeding.Rmd"),
+                  output_format = "pdf_document",
+                  output_file = paste0('outputfiles_', year, '/breeding_', year, '/', outfile),
+                  envir = env, params = list(country = country, country_name = country_name))
