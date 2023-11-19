@@ -4,6 +4,9 @@ library(aws.s3)
 library(tidyverse)
 library(data.table)
 
+
+
+
 args <- commandArgs(trailingOnly = TRUE)
 
 
@@ -12,46 +15,51 @@ if (length(args) != 2) {
 }
 
 
-country <- tolower(args[1])
+
+
+data <- tolower(args[1])
 year <- args[2]
 
+data = "blue"
+year = 2023
 
-dfS <- data.table(s3read_using(FUN = read.csv,
-                               bucket = "bay-breeding-np-nadit-635590664227",
-                               object = paste0("projects/nabd/commercial_report/NA_Soybean_P3_P4_ByField_H2H_Daily_", year, ".csv")))
+df <- data.table(s3read_using(FUN = read.csv,
+                              stringsAsFactors = FALSE,
+                              bucket = "bay-breeding-np-nadit-635590664227",
+                              object = "projects/nabd/commercial_report/NA_reports_2023/NA_Corn_P1_P4_Performance_Summary/Corn_H2H_2023_data/test_short.csv"))
 
-# Preprocess data for USA
-dfS.usa <- dfS[Product_Country_Flag == 'USA']
-dfS.usa[, Prod_RM_Group := gsub("'", "", Prod_RM_Group)]
-dfS.usa[, Prod_RM_Group := factor(Prod_RM_Group, levels = c("00","0","1","2","3","4","5","6","7+"))]
-dfS.usa[, CM_Trait_H := factor(CM_Trait_H, levels = c("ENLIST E3","XF","RR2X","RR2Y2"))]
 
-# Preprocess data for Canada
-dfS.can <- dfS[Product_Country_Flag == 'CAN']
-dfS.can[, Prod_RM_Group := gsub("'", "", Prod_RM_Group)]
-dfS.can[, Prod_RM_Group := factor(Prod_RM_Group, levels = c("000", "00","0","1","2","3","4","5","6","7+"))]
-dfS.can[, CM_Trait_H := factor(CM_Trait_H, levels = c("ENLIST E3","XF","RR2X","RR2Y"))]
+df_yield <- df[TRIAL_TYPE == 'Short' & TRAIT_CODE == 'GYLD_BE' & RM_DIFF_LESS_2_FLAG == 'TRUE' & CM_Trait_Matched_Flag == 'TRUE' & CHECK_TYPE == "True_Check"]
+df_yield[, MARKET := factor(MARKET, levels = c("RM115", "RM110", "RM105", "RM100"))]
+df_yield[, product_segment := ifelse(COUNTRY == "Canada", "Canada", product_segment)]
+df_yield[, ADV_STATUS := gsub("-*", "", ADV_STATUS)]
+df_yield[, RM_DIFF_LESS_2_FLAG := as.character(RM_DIFF_LESS_2_FLAG)]
+df_yield[, CM_Trait_Matched_Flag := as.character(CM_Trait_Matched_Flag)]
+
+
+
+
+df <- fread("/mnt/NA_Short_Corn_P1_P4_Performance_Summary_BLUP_YLD_Only_2023.csv")
+
+df_yield <- df[TRIAL_TYPE == 'Short' & TRAIT_CODE == 'GYLD_BE' & RM_DIFF_LESS_2_FLAG == 'TRUE' & CM_Trait_Matched_Flag == 'TRUE' & CHECK_TYPE == "True_Check"]
+df_yield[, MARKET := factor(MARKET, levels = c("RM115", "RM110", "RM105", "RM100"))]
+df_yield[, product_segment := ifelse(COUNTRY == "Canada", "Canada", product_segment)]
+df_yield[, ADV_STATUS := gsub("-*", "", ADV_STATUS)]
+df_yield[, RM_DIFF_LESS_2_FLAG := as.character(RM_DIFF_LESS_2_FLAG)]
+df_yield[, CM_Trait_Matched_Flag := as.character(CM_Trait_Matched_Flag)]
+
+
 
 # Create a new environment
 env <- new.env()
-
-# Assign data based on country to the environment
-if (country == "usa") {
-  country_name = "US"
-  env$df <- dfS.usa
-  env$dfS.usa <- dfS.usa
-} else if (country == "can") {
-  country_name = "Canada"
-  env$df <- dfS.can
-  env$dfS.can <- dfS.can
-} else {
-  stop("Invalid country specified.")
-}
-
-# Render the Rmd file using the specified environment
-st <- format(Sys.time(), "%b_%d_%Y")
-outfile = paste0("NA_", year, "_Soy_Breeding_Performance_Report_", toupper(country), "_", st, ".pdf")
-rmarkdown::render(paste0("dynamic_soy_breeding.Rmd"),
+env$df <- df
+env$df_yield <- df_yield
+  
+   
+   
+outfile = paste0("Corn_", year, "p1_p4_performance_summary_pipeline", data, "_", ".pdf")
+rmarkdown::render(paste0("dynamic_short.Rmd"),
                   output_format = "pdf_document",
-                  output_file = paste0('outputfiles_', year, '/breeding_', year, '/', outfile),
-                  envir = env, params = list(country = country, country_name = country_name))
+                  output_file = paste0('outputfiles_', year, '/blup_', year, '/', outfile),
+                  envir =env) 
+
