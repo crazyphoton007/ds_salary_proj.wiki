@@ -18,11 +18,12 @@ if (data_input == "blue") {
   # Code to read and process "blue" data
   df <- data.table(s3read_using(FUN = read.csv,
                                 stringsAsFactors = FALSE,
-                                bucket = "your-bucket-for-blue",
-                                object = paste0("path/to/blue/data/", year, ".csv")))
+                                bucket = "bay-breeding-np-nadit-635590664227",
+                                object = "projects/nabd/commercial_report/NA_reports_2023/NA_Corn_P1_P4_Performance_Summary/Corn_H2H_2023_data/test_short.csv"))
+  
 } else if (data_input == "blup") {
   # Code to read and process "blup" data
-  df <- fread(paste0("/mnt/path/to/blup/data/", year, ".csv"))
+  df <- fread("/mnt/NA_Short_Corn_P1_P4_Performance_Summary_BLUP_YLD_Only_2023.csv")
 } else {
   stop("Invalid data type. Please specify 'blue' or 'blup'.")
 }
