@@ -11,7 +11,7 @@ df <- data.frame(
 )
 
 # Define the colors for the categories
-category_colors <- c("PS4" = "blue", "PS3" = "darkgrey", "PS2.5" = "lightblue")
+category_colors <- c("blue", "darkgrey", "lightblue")
 
 # Create the bar plot
 p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
@@ -28,9 +28,9 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
         plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"))
 
 # Annotate each RM group with "2026 to 2028"
-rm_labels <- data.frame(label = rep("2026 to 2028", 6), RM = levels(df$RM))
+rm_labels <- data.frame(RM = levels(df$RM), label = "2026 to 2028")
 
-p + geom_text(data = rm_labels, aes(x = RM, y = -Inf, label = label), 
+p <- p + geom_text(data = rm_labels, aes(x = RM, y = -Inf, label = label), 
               vjust = -2, angle = 0, color = "black", size = 3.5)
 
 # Execute the plot
