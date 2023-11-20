@@ -25,13 +25,13 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
   theme_minimal() +
   theme(legend.position = "bottom",
         axis.text.x = element_text(angle = 0, hjust = 0.5, vjust = 0.5),
-        plot.margin = unit(c(1, 1, 1, 1), "lines"))
+        plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"))
 
 # Annotate each RM group with "2026 to 2028"
 rm_labels <- data.frame(label = rep("2026 to 2028", 6), RM = levels(df$RM))
 
 p + geom_text(data = rm_labels, aes(x = RM, y = -Inf, label = label), 
-              vjust = -1.5, angle = 0, color = "black", size = 3.5)
+              vjust = -2, angle = 0, color = "black", size = 3.5)
 
 # Execute the plot
 print(p)
