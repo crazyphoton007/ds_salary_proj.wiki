@@ -17,7 +17,7 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
   theme(
     legend.position = "bottom",
     axis.ticks.x = element_blank(), # Optionally hide the x-axis ticks
-    axis.text.x = element_text(angle = 45, hjust = 1), # Keep the x-axis labels and set their angle
+    axis.text.x = element_text(margin = margin(t = 10)), # Keep the x-axis labels horizontal
     plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"),
     panel.grid.major.x = element_blank(), # Remove vertical grid lines
     panel.grid.minor.x = element_blank()  # Remove minor vertical grid lines if present
@@ -27,14 +27,14 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
 dodge_width <- 0.95
 label_positions <- data.frame(
   RM = rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), 2),
-  ypos = rep(-1, 12)
+  ypos = rep(-Inf, 12)
 )
 
 p <- p + geom_text(
   data = label_positions, 
   aes(x = RM, y = ypos, label = "2026 to 2028"), 
   inherit.aes = FALSE, 
-  vjust = 1, 
+  vjust = -1.5, 
   size = 3.5, 
   angle = 0, 
   color = "black",
