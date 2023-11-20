@@ -1,9 +1,6 @@
-
-rm_winrate_barplot(data = df_winrate_checks_before, rm_group = c("RM115", "RM110", "RM105", "RM100"), 
-           label_shift = win_y_label_shift,
-           ylim = win_y_range,
-           facet_ncol = 2)
-
+library(ggplot2)
+library(dplyr)
+library(data.table)
 
 rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   data <- data %>% 
@@ -18,27 +15,32 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
       STAGE = factor(STAGE, levels = c("PS3", "PS4"))
     )
   
-  
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
     ggplot(data = data,
            aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) + 
-      geom_bar(stat = "identity", position = "dodge") +
-      geom_text(aes(x = STAGE, y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift), label=win_rate),
-                position = position_dodge(width = 1), size = 3, color = "black") +
+      geom_bar(stat = "identity", position = "dodge", width = 0.7) +
+      geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
+                position = position_dodge(width = 0.7), size = 3.5, color = "black", vjust = -0.3) +
       coord_cartesian(ylim = ylim) + 
-      scale_fill_manual(name = "",
-                        labels=c("Short"="Short Checks", "Tall"="Tall Checks"),
-                        values=c("Short" = "#149A40", "Tall"= "#81CFEB")) + 
-      facet_wrap(~ MARKET, ncol = facet_ncol, drop = F) +
-      labs(y = "",
-           x = "") + 
+      scale_fill_manual(values=c("lightblue", "darkblue")) +
+      facet_wrap(~ MARKET, ncol = facet_ncol) +
+      labs(y = "", x = "") +
+      theme_minimal(base_size = 14) +
       theme(
-        legend.position = ("bottom")
+        strip.background = element_rect(fill = "white"),
+        strip.text = element_text(size = 16, face = "bold"),
+        panel.background = element_rect(fill = "white"),
+        panel.grid.major.y = element_line(color = "grey90", size = 0.2),
+        panel.grid.minor.y = element_blank(),
+        panel.grid.major.x = element_blank(),
+        axis.text.x = element_blank(),
+        axis.text.y = element_text(color = "black"),
+        axis.ticks.x = element_blank(),
+        axis.title = element_blank(),
+        plot.margin = margin(5, 5, 5, 5),
+        legend.position = "none"
       )
   }
-  
 }
-
-
