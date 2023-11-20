@@ -1,7 +1,14 @@
 # Load the ggplot2 library
 library(ggplot2)
 
-# Continue with the dataframe 'df' as created in the previous step
+# Manually create a data frame with the correct values and order from the provided information
+df <- data.frame(
+  RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3), 
+              levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
+  Year = rep(c('2026', '2028'), each = 9),
+  Yield = c(7.4, 9.7, 8.6, 9.2, 4.0, 9.4, 6.2, 11.8, 4.9, 10.4, 2.4, 3.8, 0.2, 6.4, 6.4, 4.2, 7.4, 7.7), 
+  Category = rep(c('PS4', 'PS3', 'PS2.5'), times = 6)
+)
 
 # Define the colors for the categories
 category_colors <- c("PS4" = "blue", "PS3" = "darkgrey", "PS2.5" = "lightblue")
@@ -16,11 +23,15 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
        y = "Yield (YLD_BE [bu/ac])",
        fill = "Category") +
   theme_minimal() +
-  theme(legend.position = "bottom") +
-  theme(axis.text.x = element_text(angle = 0, hjust = 0.5, vjust = 0.5))
+  theme(legend.position = "bottom",
+        axis.text.x = element_text(angle = 0, hjust = 0.5, vjust = 0.5),
+        plot.margin = unit(c(1, 1, 1, 1), "lines"))
 
 # Annotate each RM group with "2026 to 2028"
 rm_labels <- data.frame(label = rep("2026 to 2028", 6), RM = levels(df$RM))
 
 p + geom_text(data = rm_labels, aes(x = RM, y = -Inf, label = label), 
               vjust = -1.5, angle = 0, color = "black", size = 3.5)
+
+# Execute the plot
+print(p)
