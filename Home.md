@@ -1,7 +1,7 @@
 # Load the ggplot2 library
 library(ggplot2)
 
-# Your previous data frame creation code here...
+# Your data frame creation code...
 
 # Define the colors for the categories
 category_colors <- c("PS4" = "blue", "PS3" = "darkgrey", "PS2.5" = "lightblue")
@@ -16,11 +16,12 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
   theme_minimal() +
   theme(
     legend.position = "bottom",
-    axis.ticks.x = element_blank(),
-    axis.text.x = element_text(margin = margin(b = 5)), # Increase bottom margin to push axis text down
+    axis.text.x = element_text(size = 12),
     plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"),
     panel.grid.major.x = element_blank(),
-    panel.grid.minor.x = element_blank()
+    panel.grid.minor.x = element_blank(),
+    panel.background = element_rect(fill = "#00000080", colour = NA), # Semi-transparent panel background
+    plot.background = element_rect(fill = "#00000080", colour = NA)   # Semi-transparent plot background
   )
 
 # Add labels for each RM group
@@ -34,7 +35,7 @@ p <- p + geom_text(
   data = label_positions, 
   aes(x = RM, y = ypos, label = "2026 to 2028"), 
   inherit.aes = FALSE, 
-  vjust = -2.5,  # Adjust this value to move the label further down
+  vjust = -1.5, 
   size = 3.5, 
   angle = 0, 
   color = "black",
