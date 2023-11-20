@@ -1,52 +1,33 @@
-# Load the ggplot2 library
 library(ggplot2)
 
-# Create a dataframe for the year 2026
-df_2026 <- data.frame(
-  RM = rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
-  Year = '2026',
-  Yield = c(7.4, 9.7, 8.6, 9.2, 4.0, 9.4, 6.2, 11.8, 4.9, 10.4, 2.4, 3.8, 0.2, 6.4, 6.4, 4.2, 7.4, 7.7),
-  Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
-)
+# Define the RM categories
+rm_categories <- c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')
 
-# Create a dataframe for the year 2028
-# If the yields are the same for 2028, we can use the same vector for Yields
-df_2028 <- data.frame(
-  RM = rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
-  Year = '2028',
-  Yield = c(7.4, 9.7, 8.6, 9.2, 4.0, 9.4, 6.2, 11.8, 4.9, 10.4, 2.4, 3.8, 0.2, 6.4, 6.4, 4.2, 7.4, 7.7),
-  Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
-)
+# Define the yields for each RM for the categories, in the correct sequence
+yields <- c(7.4, 9.7, 8.6, # yields for 95 RM
+            4.0, 9.2, 9.4, # yields for 100 RM
+            6.2, 11.8, 4.9, # yields for 105 RM
+            2.4, 10.4, 3.8, # yields for 110 RM
+            0.2, 6.4, 6.4, # yields for 115 RM
+            4.2, 7.4, 7.7) # yields for 120 RM
 
-# Combine the dataframes
-df <- rbind(df_2026, df_2028)
+# Create a data frame with the correct values and order
+df <- data.frame(
+  RM = factor(rep(rm_categories, each = 3), levels = rm_categories),
+  Yield = yields,
+  Category = factor(rep(c('PS4', 'PS3', 'PS2.5'), times = 6), levels = c('PS4', 'PS3', 'PS2.5'))
+)
 
 # Define the colors for the categories
 category_colors <- c("PS4" = "blue", "PS3" = "darkgrey", "PS2.5" = "lightblue")
 
 # Create the bar plot
-p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
-  geom_bar(stat = "identity", position = position_dodge(width = 0.75)) +
+ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.95)) +
   scale_fill_manual(values = category_colors) +
-  facet_wrap(~Year, scales = 'free_x') +
   labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
+       x = "Relative Maturity (RM)",
        y = "Yield (YLD_BE [bu/ac])",
        fill = "Category") +
   theme_minimal() +
-  theme(legend.position = "bottom",
-        axis.text.x = element_blank(),
-        axis.ticks.x = element_blank(),
-        plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"))
-
-# Add labels for each RM group
-df_labels <- data.frame(
-  RM = df$RM,
-  Year = df$Year,
-  Label = "2026 to 2028"
-)
-
-p <- p + geom_text(data = df_labels, aes(x = RM, y = -Inf, label = Label), 
-              vjust = -1, check_overlap = TRUE, size = 3.5)
-
-# Execute the plot
-print(p)
+  theme(legend.position = "bottom")
