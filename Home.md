@@ -1,34 +1,26 @@
 # Load the ggplot2 library
 library(ggplot2)
 
-# Define the RM categories
-rm_categories <- c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')
-
-# Define the yields for each RM for the categories, in the correct sequence
-yields <- c(7.4, 9.7, 8.6, # yields for 95 RM
-            4.0, 9.2, 9.4, # yields for 100 RM
-            6.2, 11.8, 4.9, # yields for 105 RM
-            2.4, 10.4, 3.8, # yields for 110 RM
-            0.2, 6.4, 6.4, # yields for 115 RM
-            4.2, 7.4, 7.7) # yields for 120 RM
-
-# Create a data frame with the correct values and order
-df <- data.frame(
-  RM = factor(rep(rm_categories, each = 3), levels = rm_categories),
-  Yield = yields,
-  Category = factor(rep(c('PS4', 'PS3', 'PS2.5'), times = 6), levels = c('PS4', 'PS3', 'PS2.5'))
-)
+# Continue with the dataframe 'df' as created in the previous step
 
 # Define the colors for the categories
 category_colors <- c("PS4" = "blue", "PS3" = "darkgrey", "PS2.5" = "lightblue")
 
 # Create the bar plot
-ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
+p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
   geom_bar(stat = "identity", position = position_dodge(width = 0.75)) +
   scale_fill_manual(values = category_colors) +
+  facet_wrap(~Year, scales = 'free_x') +
   labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
-       x = "Relative Maturity (RM)",
+       x = "",
        y = "Yield (YLD_BE [bu/ac])",
        fill = "Category") +
   theme_minimal() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom") +
+  theme(axis.text.x = element_text(angle = 0, hjust = 0.5, vjust = 0.5))
+
+# Annotate each RM group with "2026 to 2028"
+rm_labels <- data.frame(label = rep("2026 to 2028", 6), RM = levels(df$RM))
+
+p + geom_text(data = rm_labels, aes(x = RM, y = -Inf, label = label), 
+              vjust = -1.5, angle = 0, color = "black", size = 3.5)
