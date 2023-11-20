@@ -7,7 +7,7 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
     filter(MARKET %in% rm_group) %>% 
     mutate(MARKET = factor(MARKET, levels = rm_group)) %>% 
     mutate(win_rate = round(win_rate*100,1))
-
+  
   data <- data.table(data)[!is.na(win_rate)]
   data[, STAGE := as.character(STAGE)]
   data <- data %>%
@@ -19,13 +19,13 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
-    ggplot(data = data,
+    plot <- ggplot(data = data,
            aes(STAGE, win_rate, label = win_rate, fill = Bar_Color)) + 
-      geom_bar(stat = "identity", width = 0.95, color = "black") + # Add black border to bars
+      geom_bar(stat = "identity", width = 0.7, color = "black") +
       geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
-                vjust = -0.3, size = 3.5, color = "black") +
+                position = position_dodge(width = 0.7), size = 3.5, color = "black", check_overlap = TRUE) + # Adjust text position; check_overlap to avoid overlap
       coord_cartesian(ylim = ylim) + 
-      scale_fill_manual(values = c("lightblue", "royalblue3")) + # Define manual colors for bars
+      scale_fill_manual(values = c("lightblue", "royalblue3")) +
       facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free") + # Set scales to "free" if each facet should have independent axes
       theme_minimal(base_size = 14) +
       theme(
@@ -43,5 +43,7 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
         legend.position = "none"
       ) +
       labs(y = "", x = "")
+
+    return(plot)
   }
 }
