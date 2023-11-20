@@ -4,7 +4,7 @@ library(ggplot2)
 # Define the RM categories
 rm_categories <- c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')
 
-# Define the yields for each RM for the categories, according to the provided sequence
+# Define the yields for each RM for the categories, in the correct sequence
 yields <- c(7.4, 9.7, 8.6, # yields for 95 RM
             4.0, 9.2, 9.4, # yields for 100 RM
             6.2, 11.8, 4.9, # yields for 105 RM
@@ -16,7 +16,7 @@ yields <- c(7.4, 9.7, 8.6, # yields for 95 RM
 df <- data.frame(
   RM = factor(rep(rm_categories, each = 3), levels = rm_categories),
   Yield = yields,
-  Category = rep(c('PS4', 'PS3', 'PS2.5'), times = 6)
+  Category = factor(rep(c('PS4', 'PS3', 'PS2.5'), times = 6), levels = c('PS4', 'PS3', 'PS2.5'))
 )
 
 # Define the colors for the categories
