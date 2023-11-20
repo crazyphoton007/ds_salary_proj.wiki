@@ -30,4 +30,13 @@ category_colors <- c("PS4" = "blue", "PS3" = "darkgrey", "PS2.5" = "lightblue")
 ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
   geom_bar(stat = "identity", position = position_dodge(width = 0.75)) +
   scale_fill_manual(values = category_colors) +
-  facet_wra
+  facet_wrap(~Year, scales = 'free_x') +
+  labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
+       x = "Relative Maturity (RM)",
+       y = "Yield (YLD_BE [bu/ac])",
+       fill = "Category") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+# Execute the plot
+print(ggplot)
