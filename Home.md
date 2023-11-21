@@ -25,9 +25,9 @@ df <- rbind(df_2026, df_2028)
 category_colors <- c("PS4" = "olivedrab2", "PS3" = "deepskyblue", "PS2.5" = "gray21")
 category_colors_transparent <- adjustcolor(category_colors, alpha.f = 0.7)
 
-# Create the bar plot
+# Create the bar plot with white borders
 p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
-  geom_bar(stat = "identity", position = position_dodge(width = 0.95), alpha = 0.7) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.95), colour = "white", alpha = 0.7) +
   scale_fill_manual(values = category_colors_transparent) +
   geom_text(aes(label = sprintf("%.1f", Yield)), 
             position = position_dodge(width = 0.95),
