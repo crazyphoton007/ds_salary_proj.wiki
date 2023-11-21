@@ -59,11 +59,27 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
     axis.title.y = element_text(colour = "white", size = 12)
   )
 
+label_positions <- data.frame(
+  RM = rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), 2),
+  ypos = rep(-Inf, 12)
+)
+
 # Define arrow positions
 arrow_positions <- data.frame(
   RM = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'),
   ystart = rep(0, 6),  # Start of arrow (adjust if needed)
   yend = rep(0.7, 6)  # End of arrow (adjust as needed)
+)
+
+p <- p + geom_text(
+  data = label_positions,
+  aes(x = RM, y = ypos, label = "2026            2028"),
+  inherit.aes = FALSE,
+  vjust = -0.5,
+  size = 3.5,
+  angle = 0,
+  color = "White",
+  position = position_dodge(width = dodge_width)
 )
 
 arrow_length <- unit(0.2, "lines")  # Adjust the size of the arrowhead
