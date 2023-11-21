@@ -1,21 +1,46 @@
+# Load the ggplot2 library
+library(ggplot2)
+
+# Create dataframes for years 2026 and 2028
+df_2026 <- data.frame(
+  RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
+              levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
+  Year = '2026',
+  Yield = c(7.4, 9.7, 8.6, 9.2, 4.0, 9.4, 6.2, 11.8, 4.9, 10.4, 2.4, 3.8, 0.2, 6.4, 6.4, 4.2, 7.4, 7.7),
+  Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
+)
+
+df_2028 <- data.frame(
+  RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
+              levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
+  Year = '2028',
+  Yield = c(7.4, 9.7, 8.6, 9.2, 4.0, 9.4, 6.2, 11.8, 4.9, 10.4, 2.4, 3.8, 0.2, 6.4, 6.4, 4.2, 7.4, 7.7),
+  Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
+)
+
+# Combine the dataframes
+df <- rbind(df_2026, df_2028)
+
+# Define the colors for the categories
+category_colors <- c("PS4" = "blue", "PS3" = "darkgrey", "PS2.5" = "lightblue")
+
 # Create the bar plot
-> p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
-+   geom_bar(stat = "identity", position = position_dodge(width = 0.95)) +
-+   scale_fill_manual(values = category_colors) +
-+   labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
-+        y = "Yield (YLD_BE [bu/ac])",
-+        fill = "Category") +
-+   theme_minimal() +
-+   theme(
-+     legend.position = "bottom",
-+     axis.text.x = element_text(size = 12),
-+     plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"),
-+     panel.grid.major.x = element_blank(),
-+     panel.grid.minor.x = element_blank(),
-+     panel.background = element_rect(fill = "#00000080", colour = NA), # Semi-transparent panel background
-+     plot.background = element_rect(fill = "#00000080", colour = NA)   # Semi-transparent plot background
-+   )
-Error in `ggplot()`:
-!   You're passing a function as global data.
-  Have you misspelled the `data` argument in `ggplot()`
-Run `rlang::last_error()` to see where the error occurred.
+p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.95)) +
+  scale_fill_manual(values = category_colors) +
+  labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
+       y = "Yield (YLD_BE [bu/ac])",
+       fill = "Category") +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    axis.text.x = element_text(size = 12),
+    plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.x = element_blank(),
+    panel.background = element_rect(fill = "#00000080", colour = NA), # Semi-transparent panel background
+    plot.background = element_rect(fill = "#00000080", colour = NA)   # Semi-transparent plot background
+  )
+
+# Execute the plot
+print(p)
