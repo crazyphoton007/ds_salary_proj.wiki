@@ -1,36 +1,8 @@
-df_2026 <- data.frame(
-  RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
-              levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
-  Year = '2026',
-  Yield = c(7.4, 9.7, 8.6, 9.2, 4.0, 9.4, 6.2, 11.8, 4.9, 10.4, 2.4, 3.8, 0.2, 6.4, 6.4, 4.2, 7.4, 7.7),
-  Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
-)
+# ... [The beginning of your code remains the same as before.]
 
-df_2028 <- data.frame(
-  RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
-              levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
-  Year = '2028',
-  Yield = c(7.4, 9.7, 8.6, 9.2, 4.0, 9.4, 6.2, 11.8, 4.9, 10.4, 2.4, 3.8, 0.2, 6.4, 6.4, 4.2, 7.4, 7.7),
-  Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
-)
-
-# Combine the dataframes
-df <- rbind(df_2026, df_2028)
-
-# Load the ggplot2 library
-library(ggplot2)
-
-# Define the colors with transparency for the categories
-category_colors <- c("PS4" = "olivedrab2", "PS3" = "deepskyblue", "PS2.5" = "red")
-category_colors_transparent <- adjustcolor(category_colors, alpha.f = 0.7)
-
-# Adjust the dodge width and bar width
-dodge_width <- 0.7
-bar_width <- 0.7
-
-# Adjust the y-axis limits to make the bars appear shorter and to include negative values for arrows
+# Define the y-axis limits to include space below zero
 y_axis_limit <- max(df$Yield) * 1.5
-y_axis_lower_limit <- -1  # Include space for the arrows below the x-axis
+y_axis_lower_limit <- -1  # Adjust this as needed to ensure space for arrows
 
 # Create the bar plot with adjusted bar width and separation
 p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
@@ -54,27 +26,11 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
     panel.background = element_rect(fill = "#00000080", colour = NA),
     plot.background = element_rect(fill = "#00000080", colour = NA),
     plot.title = element_text(colour = "white", size = 15, hjust = 0.5),
-    axis.title.y = element_text(colour = "white", size = 12),
-    plot.clip = "off"  # Turn off clipping
-  )
+    axis.title.y = element_text(colour = "white", size = 12)
+  ) +
+  coord_cartesian(clip = 'off')  # Turn off clipping for the plot
 
-# Define arrow positions with new y-axis limits considered
-arrow_positions <- data.frame(
-  RM = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'),
-  y = rep(y_axis_lower_limit + 0.5, 6)  # Position arrows 0.5 units above the lower limit
-)
-
-# Add arrows using the arrow_positions dataframe
-p <- p + geom_segment(
-  data = arrow_positions,  
-  aes(x = as.numeric(as.factor(RM)), 
-      xend = as.numeric(as.factor(RM)), 
-      y = y, 
-      yend = y + 0.5),  # Length of arrow
-  arrow = arrow(type = "closed", length = unit(0.1, "inches")),  
-  inherit.aes = FALSE,
-  color = "white"
-)
+# ... [Rest of your code for adding text labels and arrows]
 
 # Execute the plot
 print(p)
