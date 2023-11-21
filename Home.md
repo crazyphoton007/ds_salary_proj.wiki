@@ -1,97 +1,16 @@
-df_2026 <- data.frame(
-  RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
-              levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
-  Year = '2026',
-  Yield = c(7.4, 9.7, 8.6, 9.2, 4.0, 9.4, 6.2, 11.8, 4.9, 10.4, 2.4, 3.8, 0.2, 6.4, 6.4, 4.2, 7.4, 7.7),
-  Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
-)
+# Assuming p is your ggplot object from earlier
 
-df_2028 <- data.frame(
-  RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
-              levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
-  Year = '2028',
-  Yield = c(7.4, 9.7, 8.6, 9.2, 4.0, 9.4, 6.2, 11.8, 4.9, 10.4, 2.4, 3.8, 0.2, 6.4, 6.4, 4.2, 7.4, 7.7),
-  Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
-)
+# Calculate the y position for the arrow to be just above the "2026 2028" text
+arrow_y_start <- -0.2  # Start the arrow slightly below the bars
+arrow_y_end <- -0.1    # End the arrow just above the "2026 2028" text
 
-# Combine the dataframes
-df <- rbind(df_2026, df_2028)
-
-# Load the ggplot2 library
-library(ggplot2)
-
-# Assuming 'df' is your data frame with the variables 'RM', 'Yield', and 'Category'
-# df <- data.frame(...)  # Your data frame creation code here
-
-# Define the colors with transparency for the categories
-category_colors <- c("PS4" = "olivedrab2", "PS3" = "deepskyblue", "PS2.5" = "red")
-category_colors_transparent <- adjustcolor(category_colors, alpha.f = 0.7)
-
-# Adjust the dodge width and bar width
-dodge_width <- 0.7  # Adjust for separation between groups
-bar_width <- 0.7    # Adjust for the width of the bars
-
-# Adjust the y-axis limits to make the bars appear shorter
-y_axis_limit <- max(df$Yield) * 1.5  # Adjust the multiplier as needed
-
-# Create the bar plot with adjusted bar width and separation
-p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
-  geom_bar(stat = "identity", position = position_dodge(width = dodge_width), colour = "white", alpha = 0.7, width = bar_width) +
-  scale_fill_manual(values = category_colors_transparent) +
-  geom_text(aes(label = sprintf("%.1f", Yield)), 
-            position = position_dodge(width = dodge_width),
-            vjust = 1.5, 
-            color = "white", size = 4) +
-  labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
-       y = "Yield (YLD_BE [bu/ac])",
-       fill = "Category") +
-  scale_y_continuous(breaks = seq(0, y_axis_limit, by = 4), limits = c(0, y_axis_limit)) +
-  theme_minimal() +
-  theme(
-    legend.position = "bottom",
-    axis.text.x = element_text(size = 12),
-    plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"),
-    panel.grid.major.x = element_blank(),
-    panel.grid.minor.x = element_blank(),
-    panel.background = element_rect(fill = "#00000080", colour = NA),
-    plot.background = element_rect(fill = "#00000080", colour = NA),
-    plot.title = element_text(colour = "white", size = 15, hjust = 0.5),
-    axis.title.y = element_text(colour = "white", size = 12)
-  )
-
-label_positions <- data.frame(
-  RM = rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), 2),
-  ypos = rep(-Inf, 12)
-)
-
-# Define arrow positions
-arrow_positions <- data.frame(
-  RM = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'),
-  ystart = rep(0, 6),  # Start of arrow (adjust if needed)
-  yend = rep(0.7, 6)  # End of arrow (adjust as needed)
-)
-
-p <- p + geom_text(
-  data = label_positions,
-  aes(x = RM, y = ypos, label = "2026            2028"),
-  inherit.aes = FALSE,
-  vjust = -0.5,
-  size = 3.5,
-  angle = 0,
-  color = "White",
-  position = position_dodge(width = dodge_width)
-)
-
-arrow_length <- unit(0.2, "lines")  # Adjust the size of the arrowhead
-
-# Add arrows using the arrow_positions dataframe
+# Modify the geom_segment call to draw the arrow
 p <- p + geom_segment(
-  data = arrow_positions,  
-  aes(x = RM, xend = RM, y = ystart, yend = yend), 
-  arrow = arrow(type = "closed", length = arrow_length),  
+  aes(x = as.numeric(RM), xend = as.numeric(RM), y = arrow_y_start, yend = arrow_y_end),
+  arrow = arrow(type = "closed", length = arrow_length),
+  data = label_positions,  # Ensure label_positions has the correct 'RM' factor levels
   inherit.aes = FALSE,
-  color = "white",
-  position = position_dodge(width = dodge_width)
+  color = "white"
 )
 
 # Execute the plot
