@@ -1,16 +1,19 @@
-# Assuming p is your ggplot object from earlier
+# Assuming 'p' is your ggplot object from earlier
 
-# Calculate the y position for the arrow to be just above the "2026 2028" text
-arrow_y_start <- -0.2  # Start the arrow slightly below the bars
-arrow_y_end <- -0.1    # End the arrow just above the "2026 2028" text
+# Define the position of the arrow
+# Note: Adjust the y-coordinates as needed based on the actual positions in your plot
+arrow_ypos <- -0.3  # This should be just below the y position of the "2026 2028" text
 
-# Modify the geom_segment call to draw the arrow
+# Add the arrow using geom_segment
+# Assuming 'label_positions' is a dataframe with appropriate 'RM' values
 p <- p + geom_segment(
-  aes(x = as.numeric(RM), xend = as.numeric(RM), y = arrow_y_start, yend = arrow_y_end),
-  arrow = arrow(type = "closed", length = arrow_length),
-  data = label_positions,  # Ensure label_positions has the correct 'RM' factor levels
+  data = label_positions,
+  aes(x = as.numeric(RM), xend = as.numeric(RM), y = arrow_ypos, yend = arrow_ypos + 0.2),
+  arrow = arrow(type = "closed", length = unit(0.2, "inches")),  # Adjust the size of the arrowhead
   inherit.aes = FALSE,
-  color = "white"
+  color = "white",
+  size = 1,  # Adjust line size as needed
+  position = position_dodge(width = dodge_width)
 )
 
 # Execute the plot
