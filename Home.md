@@ -22,7 +22,7 @@ df_2028 <- data.frame(
 df <- rbind(df_2026, df_2028)
 
 # Define the colors with transparency for the categories
-category_colors <- c("PS4" = "olivedrab2", "PS3" = "deepskyblue", "PS2.5" = "gray21")
+category_colors <- c("PS4" = "olivedrab2", "PS3" = "deepskyblue", "PS2.5" = "red")
 category_colors_transparent <- adjustcolor(category_colors, alpha.f = 0.7)
 
 # Create the bar plot with white borders
@@ -39,7 +39,7 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
   theme_minimal() +
   theme(
     legend.position = "bottom",
-    axis.text.x = element_text(size = 12),
+    axis.text.x = element_text(size = 8),
     plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"),
     panel.grid.major.x = element_blank(),
     panel.grid.minor.x = element_blank(),
@@ -49,5 +49,26 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
     axis.title.y = element_text(colour = "white", size = 12)
   )
 
+# Add labels for each RM group
+dodge_width <- 0.95
+label_positions <- data.frame(
+  RM = rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), 2),
+  ypos = rep(-Inf, 12)
+)
+
+p <- p + geom_text(
+  data = label_positions,
+  aes(x = RM, y = ypos, label = "2026 ------------- 2028"),
+  inherit.aes = FALSE,
+  vjust = -0.5,
+  size = 3.5,
+  angle = 0,
+  color = "White",
+  position = position_dodge(width = dodge_width)
+)
+
 # Execute the plot
 print(p)
+
+
+
