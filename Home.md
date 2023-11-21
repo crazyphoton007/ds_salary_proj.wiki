@@ -1,15 +1,21 @@
-# Adjust your plot code as normal up to before where you'd add the arrow...
+# Assuming 'p' is your ggplot object from earlier
+
+# Calculate the x position for the arrow to be placed in the center of the "95 RM" group
+# This assumes that your RM factor levels are ordered and spaced regularly
+x_pos <- which(levels(df$RM) == "95 RM")
+
+# Define the y position for the arrow to be just above the "2026 2028" text
+arrow_y_start <- -0.2  # Start the arrow slightly below the y-axis
+arrow_y_end <- -0.1    # End the arrow just above the "2026 2028" text
+
+# Add the arrow using annotate
+p <- p + annotate(
+  geom = "segment", 
+  x = x_pos, xend = x_pos, 
+  y = arrow_y_start, yend = arrow_y_end,
+  arrow = arrow(type = "closed", length = unit(0.2, "inches")),
+  color = "white"
+)
 
 # Execute the plot
-print(p)
-
-# Annotate with an arrow
-p <- p + annotate("segment", x = as.numeric(factor("95 RM", levels = all_levels)), 
-                  xend = as.numeric(factor("95 RM", levels = all_levels)), 
-                  y = -0.1, yend = -0.01, 
-                  colour = "white", 
-                  size = 0.5, 
-                  arrow = arrow(type = "closed", length = unit(0.2, "inches")))
-
-# Now re-print the plot
 print(p)
