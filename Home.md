@@ -1,7 +1,7 @@
 # Load the ggplot2 library
 library(ggplot2)
 
-# Create dataframes for years 2026 and 2028
+# Create a dataframe for the year 2026
 df_2026 <- data.frame(
   RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
               levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
@@ -10,6 +10,7 @@ df_2026 <- data.frame(
   Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
 )
 
+# Create a dataframe for the year 2028
 df_2028 <- data.frame(
   RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
               levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
@@ -28,6 +29,10 @@ category_colors <- c("PS4" = "blue", "PS3" = "darkgrey", "PS2.5" = "lightblue")
 p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
   geom_bar(stat = "identity", position = position_dodge(width = 0.95)) +
   scale_fill_manual(values = category_colors) +
+  geom_text(aes(label = sprintf("%.1f", Yield)), 
+            position = position_dodge(width = 0.95),
+            vjust = 1.5, 
+            color = "white", size = 3) +
   labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
        y = "Yield (YLD_BE [bu/ac])",
        fill = "Category") +
@@ -38,8 +43,8 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
     plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"),
     panel.grid.major.x = element_blank(),
     panel.grid.minor.x = element_blank(),
-    panel.background = element_rect(fill = "#00000080", colour = NA), # Semi-transparent panel background
-    plot.background = element_rect(fill = "#00000080", colour = NA)   # Semi-transparent plot background
+    panel.background = element_rect(fill = "#00000080", colour = NA),
+    plot.background = element_rect(fill = "#00000080", colour = NA)
   )
 
 # Execute the plot
