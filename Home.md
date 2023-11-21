@@ -1,18 +1,17 @@
-# ... [previous code] ...
+# Assuming df is your original data frame and it has a column 'Category' for the x-axis
 
-# Adjust arrow size and length
-arrow_length <- unit(0.2, "lines")  # Smaller arrowhead
-line_length <- 1  # Longer line segment; adjust this value as needed
+# Add the y positions for the start and end of the arrows directly in the data frame
+df$ystart <- -0.5  # Set this value to the appropriate start position for your arrows
+df$yend <- 0.5  # Set this value to the appropriate end position for your arrows
 
-# Add arrows to the plot
+# Now, use df for the geom_segment call
 p <- p + geom_segment(
-  data = df,  # Ensure df is your data frame containing the categories and correct positions
-  aes(x = as.numeric(Category), xend = as.numeric(Category), y = ystart, yend = yend),  # x based on Category
-  arrow = arrow(type = "closed", length = arrow_length),  # Smaller arrowhead
+  data = df,  # The data frame including ystart and yend
+  aes(x = Category, xend = Category, y = ystart, yend = yend),  # Mapping the x and y positions
+  arrow = arrow(type = "closed", length = unit(0.2, "lines")),  # Adjust arrow size as needed
   inherit.aes = FALSE,
-  color = "white",
-  position = position_dodge(width = dodge_width)
-) + coord_flip()  # Flip coordinates if your categories are on the y-axis
+  color = "white"
+) + coord_flip()  # Flip coordinates if your categories are on the y-axis and you want horizontal arrows
 
 # ... [rest of your code] ...
 
