@@ -20,17 +20,17 @@ df <- rbind(df_2026, df_2028)
 # Load the ggplot2 library
 library(ggplot2)
 
-
 # Define the colors with transparency for the categories
 category_colors <- c("PS4" = "olivedrab2", "PS3" = "deepskyblue", "PS2.5" = "red")
 category_colors_transparent <- adjustcolor(category_colors, alpha.f = 0.7)
 
 # Adjust the dodge width and bar width
-dodge_width <- 0.7  # Adjust for separation between groups
-bar_width <- 0.7    # Adjust for the width of the bars
+dodge_width <- 0.7
+bar_width <- 0.7
 
-# Adjust the y-axis limits to make the bars appear shorter
-y_axis_limit <- max(df$Yield) * 1.5  # Adjust the multiplier as needed
+# Adjust the y-axis limits to make the bars appear shorter and to include negative values for arrows
+y_axis_limit <- max(df$Yield) * 1.5
+y_axis_lower_limit <- -1  # Include space for the arrows below the x-axis
 
 # Create the bar plot with adjusted bar width and separation
 p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
@@ -42,64 +42,39 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
             color = "white", size = 4) +
   labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
        y = "Yield (YLD_BE [bu/ac])",
-       fill = " ") +
-  scale_y_continuous(breaks = seq(0, y_axis_limit, by = 4), limits = c(0, y_axis_limit)) +
+       fill = "") +
+  scale_y_continuous(breaks = seq(0, y_axis_limit, by = 4), limits = c(y_axis_lower_limit, y_axis_limit)) +
   theme_minimal() +
   theme(
     legend.position = "bottom",
     axis.text.x = element_text(size = 12),
-    plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"),
+    plot.margin = margin(t = 1, b = 2, l = 1, r = 1, unit = "lines"),  # Increased bottom margin
     panel.grid.major.x = element_blank(),
     panel.grid.minor.x = element_blank(),
     panel.background = element_rect(fill = "#00000080", colour = NA),
     plot.background = element_rect(fill = "#00000080", colour = NA),
     plot.title = element_text(colour = "white", size = 15, hjust = 0.5),
-    axis.title.y = element_text(colour = "white", size = 12)
+    axis.title.y = element_text(colour = "white", size = 12),
+    plot.clip = "off"  # Turn off clipping
   )
 
-label_positions <- data.frame(
-  RM = rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), 2),
-  ypos = rep(-Inf, 12)
-)
-
-# Define arrow positions
+# Define arrow positions with new y-axis limits considered
 arrow_positions <- data.frame(
   RM = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'),
-  ystart = rep(0, 6),  # Start of arrow (adjust if needed)
-  yend = rep(0.7, 6)  # End of arrow (adjust as needed)
-)
-
-p <- p + geom_text(
-  data = label_positions,
-  aes(x = RM, y = ypos, label = "2026                2028"),
-  inherit.aes = FALSE,
-  vjust = -0.5,
-  size = 3.5,
-  angle = 0,
-  color = "White",
-  position = position_dodge(width = -0.5)
-)
-
-arrow_length <- unit(0.1, "lines")  # Adjust the size of the arrowhead
-
-arrow_positions <- data.frame(
-  RM = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'),
-  xstart = rep(-0.45, 6),  # Adjust this value to align with the left side of the text
-  xend = rep(0.15, 6),     # Adjust this value to align with the right side of the text
-  y = rep(0, 6)           # Position the arrow below the bars and above the "2026 2028" text
+  y = rep(y_axis_lower_limit + 0.5, 6)  # Position arrows 0.5 units above the lower limit
 )
 
 # Add arrows using the arrow_positions dataframe
 p <- p + geom_segment(
   data = arrow_positions,  
-  aes(x = as.numeric(as.factor(RM)) + xstart, 
-      xend = as.numeric(as.factor(RM)) + xend, 
+  aes(x = as.numeric(as.factor(RM)), 
+      xend = as.numeric(as.factor(RM)), 
       y = y, 
-      yend = y), 
-  arrow = arrow(type = "closed", length = unit(0.09, "inches")),  
+      yend = y + 0.5),  # Length of arrow
+  arrow = arrow(type = "closed", length = unit(0.1, "inches")),  
   inherit.aes = FALSE,
-  color = "green",
-  position = position_dodge(width = dodge_width)
+  color = "white"
 )
+
 # Execute the plot
 print(p)
