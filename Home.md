@@ -1,7 +1,3 @@
-# Load the ggplot2 library
-library(ggplot2)
-
-# Create dataframes for the years 2026 and 2028
 df_2026 <- data.frame(
   RM = factor(rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), each = 3),
               levels = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM')),
@@ -18,31 +14,29 @@ df_2028 <- data.frame(
   Category = rep(c('PS4', 'PS3', 'PS2.5'), 6)
 )
 
-# Add spacer levels for separation
-spacer_levels <- c('Spacer1', 'Spacer2', 'Spacer3', 'Spacer4', 'Spacer5')
-all_levels <- c('95 RM', spacer_levels[1], '100 RM', spacer_levels[2], '105 RM', spacer_levels[3], 
-                '110 RM', spacer_levels[4], '115 RM', spacer_levels[5], '120 RM')
-
-# Update RM factor levels to include spacers
-df_2026$RM <- factor(df_2026$RM, levels = all_levels)
-df_2028$RM <- factor(df_2028$RM, levels = all_levels)
-
 # Combine the dataframes
 df <- rbind(df_2026, df_2028)
 
-# Add spacer rows with 0 yield
-spacer_rows <- expand.grid(RM = spacer_levels, Year = unique(df$Year), Yield = 0, Category = unique(df$Category))
-df <- rbind(df, spacer_rows)
+# Load the ggplot2 library
+library(ggplot2)
+
+# Assuming 'df' is your data frame with the variables 'RM', 'Yield', and 'Category'
+# df <- data.frame(...)  # Your data frame creation code here
 
 # Define the colors with transparency for the categories
 category_colors <- c("PS4" = "olivedrab2", "PS3" = "deepskyblue", "PS2.5" = "red")
 category_colors_transparent <- adjustcolor(category_colors, alpha.f = 0.7)
 
-# Create the bar plot with white borders
-dodge_width <- 0.7 # Adjust the dodge width as needed
+# Adjust the dodge width and bar width
+dodge_width <- 0.7  # Adjust for separation between groups
+bar_width <- 0.7    # Adjust for the width of the bars
 
+# Adjust the y-axis limits to make the bars appear shorter
+y_axis_limit <- max(df$Yield) * 1.5  # Adjust the multiplier as needed
+
+# Create the bar plot with adjusted bar width and separation
 p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
-  geom_bar(stat = "identity", position = position_dodge(width = dodge_width), colour = "white", alpha = 0.7) +
+  geom_bar(stat = "identity", position = position_dodge(width = dodge_width), colour = "white", alpha = 0.7, width = bar_width) +
   scale_fill_manual(values = category_colors_transparent) +
   geom_text(aes(label = sprintf("%.1f", Yield)), 
             position = position_dodge(width = dodge_width),
@@ -51,7 +45,7 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
   labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
        y = "Yield (YLD_BE [bu/ac])",
        fill = "Category") +
-  scale_y_continuous(breaks = seq(0, 12, by = 2)) +
+  scale_y_continuous(breaks = seq(0, y_axis_limit, by = 4), limits = c(0, y_axis_limit)) +
   theme_minimal() +
   theme(
     legend.position = "bottom",
@@ -64,6 +58,25 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
     plot.title = element_text(colour = "white", size = 15, hjust = 0.5),
     axis.title.y = element_text(colour = "white", size = 12)
   )
+
+# Define arrow positions
+arrow_positions <- data.frame(
+  RM = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'),
+  ystart = rep(0, 6),  # Start of arrow (adjust if needed)
+  yend = rep(0.7, 6)  # End of arrow (adjust as needed)
+)
+
+arrow_length <- unit(0.2, "lines")  # Adjust the size of the arrowhead
+
+# Add arrows using the arrow_positions dataframe
+p <- p + geom_segment(
+  data = arrow_positions,  
+  aes(x = RM, xend = RM, y = ystart, yend = yend), 
+  arrow = arrow(type = "closed", length = arrow_length),  
+  inherit.aes = FALSE,
+  color = "white",
+  position = position_dodge(width = dodge_width)
+)
 
 # Execute the plot
 print(p)
