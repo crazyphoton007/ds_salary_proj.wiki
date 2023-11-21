@@ -1,17 +1,17 @@
 # ... [previous code] ...
 
-# Define the start and end points for the arrows
-arrow_data <- data.frame(
-  RM_start = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'),
-  RM_end = c('100 RM', '105 RM', '110 RM', '115 RM', '120 RM', '95 RM'),  # Adjust end points as needed
-  ypos = rep(-Inf, 6)
+# Define the positions for the arrows
+arrow_positions <- data.frame(
+  RM = c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'),
+  ystart = rep(-0.5, 6),  # Adjust these values based on where you want the arrow to start
+  yend = rep(0.5, 6)      # Adjust these values based on where you want the arrow to end
 )
 
 # Add arrows to the plot
 p <- p + geom_segment(
-  data = arrow_data,
-  aes(x = RM_start, xend = RM_end, y = ypos, yend = ypos),  # Map the positions from arrow_data
-  arrow = arrow(type = "closed", length = unit(0.15, "inches")),  # Customize the arrow appearance
+  data = arrow_positions,
+  aes(x = RM, xend = RM, y = ystart, yend = yend),  # Use the positions from arrow_positions
+  arrow = arrow(type = "closed", length = unit(0.2, "inches")),  # Customize the arrow appearance
   inherit.aes = FALSE,
   color = "white",
   position = position_dodge(width = dodge_width)
