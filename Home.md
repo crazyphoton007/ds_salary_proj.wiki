@@ -7,18 +7,24 @@ library(ggplot2)
 category_colors <- c("PS4" = "olivedrab2", "PS3" = "deepskyblue", "PS2.5" = "red")
 category_colors_transparent <- adjustcolor(category_colors, alpha.f = 0.7)
 
-# Create the bar plot with white borders and y-axis adjustments
+# Adjust the width in position_dodge to increase separation between groups
+dodge_width <- 0.7  # Decrease this value to increase separation
+
+# Adjust the y-axis limits to make the bars appear shorter
+y_axis_limit <- max(df$Yield) * 1.5  # Adjust the multiplier as needed
+
+# Create the bar plot with adjusted separation and bar height
 p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
-  geom_bar(stat = "identity", position = position_dodge(width = 0.95), colour = "white", alpha = 0.7) +
+  geom_bar(stat = "identity", position = position_dodge(width = dodge_width), colour = "white", alpha = 0.7) +
   scale_fill_manual(values = category_colors_transparent) +
   geom_text(aes(label = sprintf("%.1f", Yield)), 
-            position = position_dodge(width = 0.95),
+            position = position_dodge(width = dodge_width),
             vjust = 1.5, 
             color = "white", size = 4) +
   labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
        y = "Yield (YLD_BE [bu/ac])",
        fill = "Category") +
-  scale_y_continuous(breaks = seq(0, 12, by = 2)) + # Set y-axis breaks
+  scale_y_continuous(breaks = seq(0, y_axis_limit, by = 2), limits = c(0, y_axis_limit)) + # Adjust y-axis scale
   theme_minimal() +
   theme(
     legend.position = "bottom",
@@ -32,8 +38,7 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
     axis.title.y = element_text(colour = "white", size = 12)
   )
 
-# Add labels for each RM group
-dodge_width <- 0.95
+# Add labels for each RM group with adjusted dodge width
 label_positions <- data.frame(
   RM = rep(c('95 RM', '100 RM', '105 RM', '110 RM', '115 RM', '120 RM'), 2),
   ypos = rep(-Inf, 12)
