@@ -1,36 +1,86 @@
-# ... [The beginning of your code remains the same as before.]
+rm_yield_barplot(data = df_yield_checks_before, rm_group = c("RM115", "RM110", "RM105", "RM100"), 
+           label_shift = yield_y_label_shift,
+           ylim = yield_y_range,
+           facet_ncol = 2)
 
-# Define the y-axis limits to include space below zero
-y_axis_limit <- max(df$Yield) * 1.5
-y_axis_lower_limit <- -1  # Adjust this as needed to ensure space for arrows
 
-# Create the bar plot with adjusted bar width and separation
-p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
-  geom_bar(stat = "identity", position = position_dodge(width = dodge_width), colour = "white", alpha = 0.7, width = bar_width) +
-  scale_fill_manual(values = category_colors_transparent) +
-  geom_text(aes(label = sprintf("%.1f", Yield)), 
-            position = position_dodge(width = dodge_width),
-            vjust = 1.5, 
-            color = "white", size = 4) +
-  labs(title = "95 RM to 120 RM Pipeline Performance Advantage vs. Elite Internal Checks",
-       y = "Yield (YLD_BE [bu/ac])",
-       fill = "") +
-  scale_y_continuous(breaks = seq(0, y_axis_limit, by = 4), limits = c(y_axis_lower_limit, y_axis_limit)) +
-  theme_minimal() +
-  theme(
-    legend.position = "bottom",
-    axis.text.x = element_text(size = 12),
-    plot.margin = margin(t = 1, b = 2, l = 1, r = 1, unit = "lines"),  # Increased bottom margin
-    panel.grid.major.x = element_blank(),
-    panel.grid.minor.x = element_blank(),
-    panel.background = element_rect(fill = "#00000080", colour = NA),
-    plot.background = element_rect(fill = "#00000080", colour = NA),
-    plot.title = element_text(colour = "white", size = 15, hjust = 0.5),
-    axis.title.y = element_text(colour = "white", size = 12)
-  ) +
-  coord_cartesian(clip = 'off')  # Turn off clipping for the plot
+# plot function for yield advantage
+rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
+  data <- data %>% 
+    filter(MARKET %in% rm_group) %>% 
+    mutate(MARKET = factor(MARKET, levels = rm_group))
+  
+  data <- data.table(data)[!is.na(yield_delta_mean)]
+  data[, STAGE := as.character(STAGE)]
+  data <- data %>%
+    mutate(
+      STAGE = factor(STAGE, levels = c("PS3", "PS4"))
+    )
+  
+  if (nrow(data) == 0) {
+    print(paste("No data available for", paste(rm_group, collapse = ", ")))
+  } else {
+    ggplot(data = data,
+           aes(STAGE, yield_delta_mean, label = round(yield_delta_mean, 1), fill = CROP_TRAIT_TYPE_C)) + 
+      geom_bar(stat = "identity", position = "dodge") +
+      geom_text(aes(x = STAGE, y = if_else(yield_delta_mean >= 0, yield_delta_mean + label_shift, yield_delta_mean - label_shift)),
+                position = position_dodge(width = 1), size = 3, color = "black") +
+      coord_cartesian(ylim = ylim) +
+      # scale_fill_manual(name = "",
+      #                   values=c("Short" = "#149A40", "Tall "= "#81CFEB")) + 
+      scale_fill_manual(name="", 
+                        labels=c("Short"="Short Checks","Tall"="Tall Checks"),
+                        values=c("Short" = "#009900","Tall"= "#99FF66"))+
+      ylab("YLD Delta")+
+      facet_wrap(~ MARKET, ncol = facet_ncol, drop = F) +
+      labs(y = "",
+           x = "") + 
+      theme(
+        legend.position = ("bottom")
+      )
+  }
+  
+}
 
-# ... [Rest of your code for adding text labels and arrows]
 
-# Execute the plot
-print(p)
+
+
+original 
+
+# plot function for yield advantage
+rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
+  data <- data %>% 
+    filter(MARKET %in% rm_group) %>% 
+    mutate(MARKET = factor(MARKET, levels = rm_group))
+  
+  data <- data.table(data)[!is.na(yield_delta_mean)]
+  data[, STAGE := as.character(STAGE)]
+  data <- data %>%
+    mutate(
+      STAGE = factor(STAGE, levels = c("PS3", "PS4"))
+    )
+  
+  if (nrow(data) == 0) {
+    print(paste("No data available for", paste(rm_group, collapse = ", ")))
+  } else {
+    ggplot(data = data,
+           aes(STAGE, yield_delta_mean, label = round(yield_delta_mean, 1), fill = CROP_TRAIT_TYPE_C)) + 
+      geom_bar(stat = "identity", position = "dodge") +
+      geom_text(aes(x = STAGE, y = if_else(yield_delta_mean >= 0, yield_delta_mean + label_shift, yield_delta_mean - label_shift)),
+                position = position_dodge(width = 1), size = 3, color = "black") +
+      coord_cartesian(ylim = ylim) +
+      # scale_fill_manual(name = "",
+      #                   values=c("Short" = "#149A40", "Tall "= "#81CFEB")) + 
+      scale_fill_manual(name="", 
+                        labels=c("Short"="Short Checks","Tall"="Tall Checks"),
+                        values=c("Short" = "#009900","Tall"= "#99FF66"))+
+      ylab("YLD Delta")+
+      facet_wrap(~ MARKET, ncol = facet_ncol, drop = F) +
+      labs(y = "",
+           x = "") + 
+      theme(
+        legend.position = ("bottom")
+      )
+  }
+  
+}
