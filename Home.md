@@ -20,8 +20,8 @@ p <- ggplot(df, aes(x = RM, y = Yield, fill = Category)) +
     plot.margin = margin(t = 1, b = 1, l = 1, r = 1, unit = "lines"),
     panel.grid.major.x = element_blank(),
     panel.grid.minor.x = element_blank(),
-    panel.background = element_rect(fill = "#0000004C", colour = NA), # 70% transparent panel background
-    plot.background = element_rect(fill = "#0000004C", colour = NA)   # 70% transparent plot background
+    panel.background = element_rect(fill = "#00000080", colour = NA), # Semi-transparent panel background
+    plot.background = element_rect(fill = "#00000080", colour = NA)   # Semi-transparent plot background
   )
 
 # Add labels for each RM group
