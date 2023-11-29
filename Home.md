@@ -1,7 +1,5 @@
-dfS <- as.data.table(dfS)
- 
- 
-dfS.usa <- dfS[Product_Country_Flag == 'USA']
-dfS.usa[, Prod_RM_Group := gsub("'", "", Prod_RM_Group)]
-dfS.usa[, Prod_RM_Group := factor(Prod_RM_Group, levels = c("00","0","1","2","3","4","5","6","7+"))]
-dfS.usa[, CM_Trait_H := factor(CM_Trait_H, levels = c("ENLIST E3","XF","RR2X","RR2Y2"))]
+dfS.all <- dfS.usa[Brand_Abbrev_C %in% c('PIO','SYN')]
+dfS.all[,c('win_rate_sls') :=sum(Win_Lose)/length(Win_Lose)*100,by = c('Product_Stage_H','CM_Trait_H') ]
+dfS.all <- unique(dfS.all[,list(win_rate_sls,Product_Stage_H,CM_Trait_H)])
+gnad_plot <- generate_breeding_win_rate_by_protection(dfS.all) + ggtitle("Overall Soybean Win Rates vs All Competitors across All Traits Package")
+print(gnad_plot)
