@@ -1,7 +1,5 @@
-ubuntu@run-656605fb3045161551c50802-crpbr:/mnt$ git clone https://github.com/bayer-int/CFP_4.16.git
-Cloning into 'CFP_4.16'...
-Username for 'https://github.com': bayer-int
-Password for 'https://bayer-int@github.com':
-remote: The 'bayer-int' organization has enabled or enforced SAML SSO.
-remote: To access this repository, visit https://github.com/orgs/bayer-int/sso?authorization_request=BBGQCLNMZDP5XZCUSFRAXWTFMYMM3A5PN5ZGOYLONF5GC5DJN5XF62LEZYCTNONWVVRXEZLEMVXHI2LBNRPWSZGOJMWHKNFPMNZGKZDFNZ2GSYLML52HS4DFVNHWC5LUNBAWGY3FONZQ and try your request again.
-fatal: unable to access 'https://github.com/bayer-int/CFP_4.16.git/': The requested URL returned error: 403
+I'm proud of the impact I've had on our corn and soybean breeding projects. I faced a big challenge early on: merging different codes to create custom reports. It was tough and needed a lot of research, but I managed to pull it off. This improved my R skills tremendously, especially in handling complex functions and managing large datasets. Starting my career with a focus on statistical models, and with this role I've now grown to tackle diverse, complicated data challenges. Seeing the real difference my work makes is truly rewarding.
+
+
+
+In this role, I've experienced rapid growth; learning much in a short time, it has profoundly shaped who I am. It's a lesson in effort: with just a bit more, anything becomes 'figureoutable' — showing me the real value of hard work and determination. This journey? It's not just improved my skills, it's made me a stronger, better person.
