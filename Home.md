@@ -16,7 +16,7 @@ generate_breeding_locations_by_productRM_table <- function(dataframe, title = NU
   } else {
     # Generating the table with specified styles
     number_of_columns <- ncol(genadvPS)
-    my_header <- setNames(rep("", number_of_columns), title)
+    my_header <- list(c(title = number_of_columns))
 
     kable(genadvPS, row.names = FALSE) %>%
       kable_styling(bootstrap_options = c("striped", "hover", "condensed", "center", full_width = F, font_size = 0.5)) %>%
