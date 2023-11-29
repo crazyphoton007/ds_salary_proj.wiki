@@ -1,32 +1,22 @@
-generate_breeding_locations_by_productRM_table <- function(dataframe, title = NULL) {
-  # Sort dataframe by 'Prod_RM_Group' and remove the second column
-  genadvPS <- dataframe[order(dataframe$Prod_RM_Group), -2, with = FALSE]
+Error in `$<-.data.frame`(`*tmp*`, "header", value = character(0)) :
+replacement has 0 rows, data has 1
 
-  # Replace NA values in columns 2 to 4 with a blank space
-  genadvPS[, 2:4][is.na(genadvPS[, 2:4])] <- " "
+ stop(sprintf(ngettext(N, "replacement has %d row, data has %d", "replacement has %d rows, data has %d"), N, nrows), domain = NA)
+`$<-.data.frame`(`*tmp*`, "header", value = character(0))
+`$<-`(`*tmp*`, "header", value = character(0))
+htmlTable_add_header_above(kable_input, header, bold, italic,
+monospace, underline, strikeout, align, color, background,
+font_size, angle, escape, line, line_sep, extra_css, include_empty)
+add_header_above(., header = header_title, bold = T, background = "myblue3")
+column_spec(., 1, width = "5em", border_left = TRUE)
+column_spec(., 2, width = "4em")
+column_spec(., 2:3, width = "8em")
+column_spec(., 4, width = "8em", border_right = TRUE)
+row_spec(., 0, bold = T)
+kable(genadvPS, row.names = FALSE) %>% kable_styling(bootstrap_options = c("striped",
+"hover", "condensed", "center", full_width = F, font_size = 0.5)) %>%
+add_header_above(header = header_title, bold = T, background = "myblue3") %>%
+column_spec(1, width = "5em", border_left = TRUE) %>% column_spec(2, ...
 
-  # Rename specific columns
-  old_names_to_change <- c("Prod_RM_Group", "num_locations", "unique_comparisons", "num_comparisons")
-  new_names <- c("RM Group", "Locations", "Unique Comparisons", "Individual Comparisons")
-  setnames(genadvPS, old = old_names_to_change, new = new_names)
+generate_breeding_locations_by_productRM_table(df.gad, title = "All Traits vs All Competitors' across Traits")
 
-  # Checking if the dataframe is empty
-  if (nrow(genadvPS) == 0) {
-    cat("No data available by Product RM")
-  } else {
-    # Generating the table with specified styles
-    number_of_columns <- ncol(genadvPS)
-
-    # Creating a header that spans all columns
-    header_title <- matrix(title, nrow = 1, ncol = number_of_columns)
-
-    kable(genadvPS, row.names = FALSE) %>%
-      kable_styling(bootstrap_options = c("striped", "hover", "condensed", "center", full_width = F, font_size = 0.5)) %>%
-      add_header_above(header = header_title, bold = T, background = "myblue3") %>%
-      column_spec(1, width = "5em", border_left = TRUE) %>%
-      column_spec(2, width = "4em") %>%
-      column_spec(2:3, width = "8em") %>%
-      column_spec(4, width = "8em", border_right = TRUE) %>%
-      row_spec(0, bold = T)
-  }
-}
