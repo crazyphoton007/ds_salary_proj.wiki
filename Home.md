@@ -1,6 +1,1 @@
-
-I'm really proud of how I've made a difference in our corn and soybean breeding projects. When I started, I faced a big challenge: to merge different pieces of code and create on-demand reports for our users. It was a project that needed extensive research and wasn't easy, but I managed to get it done. This experience significantly improved my R skills, and complex R functions and their applications, especially in calling different parameters. I began my career focusing on statistical models for predicting outcomes, but now, with this role I can handle various large, complicated datasets.
-
-
-
-In a relatively short time frame, I've learned an immense amount, not just about data analysis and crop breeding, but also about myself. This experience has made me a better person, teaching me that with the right mindset and extra effort, almost everything is 'figureoutable.' I've come to understand that challenges in data analysis, no matter how daunting, can be overcome with persistence and creative problem-solving. This has not only enhanced my technical skills but has also instilled a deeper sense of confidence in my abilities to tackle complex problems.
+aa
