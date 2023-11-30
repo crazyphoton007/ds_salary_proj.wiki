@@ -1,26 +1,22 @@
-generate_breeding_locations_by_productRM_table <- function(dataframe, title = NULL) {
-  # Selecting only the required columns
-  genadvPS <- dataframe[, .(Prod_RM_Group, num_locations, unique_comparisons, num_comparisons)]
-  genadvPS <- genadvPS[order(genadvPS$Prod_RM_Group),]
-  genadvPS[, 2:4][is.na(genadvPS[, 2:4])] <- " "
+dfS.gad1 <- dfS.usa[BRAND_H != 'MSTECH']
 
-  # Renaming the columns
-  setnames(genadvPS, old = c("Prod_RM_Group", "num_locations", "unique_comparisons", "num_comparisons"), 
-           new = c("RM Group", "Locations", "Unique Comparisons", "Individual Comparisons"))
+df.gad.rm <- dfS.gad1[, .(win_rate =sum(Win_Lose)/length(Win_Lose)*100,
+                            Bayer_products = length(unique(Product_H)),
+                            Competitor_products = length(unique(Product_C)),
+                            num_locations = length(unique(FIELD_ID)), 
+                            num_comparisons = length(Yield_H), 
+                            unique_comparisons = length(unique(paste(Product_H,Product_C)))), by=c('Prod_RM_Group','Product_Stage_H')]
+ 
+# add overall average
+df.gad.all <- dfS.gad1[, .(yld_delta = mean(Yield_Diff), 
+                            win_rate =sum(Win_Lose)/length(Win_Lose)*100,
+                            Bayer_products = length(unique(Product_H)),
+                            Competitor_products = length(unique(Product_C)),
+                            num_locations = length(unique(FIELD_ID)), 
+                            num_comparisons = length(Yield_H), 
+                            unique_comparisons = length(unique(paste(Product_H,Product_C)))),   by='Product_Stage_H']
+df.gad.all$Prod_RM_Group <- 'Overall'
+ 
+# df.gad <- rbind(df.gad.rm, df.gad.all)
 
-  if (nrow(genadvPS) == 0) {
-    cat("No data available by Product RM")
-  } else {
-    my_header = c(4)
-    names(my_header) = c(title)
-    kable(genadvPS, row.names = FALSE) %>% 
-      kable_styling(bootstrap_options = c("striped", "hover", "condensed", "center", 
-                                         full_width = F, font_size = 0.5)) %>% 
-      add_header_above(my_header, bold = T, background = "myblue3") %>% 
-      column_spec(1, width = "5em", border_left = TRUE) %>% 
-      column_spec(2, width = "4em") %>%
-      column_spec(2:3, width = "8em") %>%
-      column_spec(4, width = "8em", border_right = TRUE) %>%  
-      row_spec(0, bold = T) 
-  }
-}
+df.gad <- rbindlist(list(df.gad.rm, df.gad.all), fill =TRUE)
