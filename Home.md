@@ -1,9 +1,29 @@
-dfS.gad <- dfS.usa[CM_Trait_Matched_Flag == T & Brand_Abbrev_C == 'PIO']
-dfS.gad[,c('win_rate_sls') :=sum(Win_Lose)/length(Win_Lose)*100,by = c('Product_Stage_H','CM_Trait_H') ]
-dfS.gad <- unique(dfS.gad[,list(win_rate_sls,Product_Stage_H,CM_Trait_H)])
+generate_breeding_locations_by_productRM_table(df.gad, title = "All Traits vs All Competitors' across Traits")
 
-  win_rate_sls Product_Stage_H CM_Trait_H
-1:     38.21656              PR       RR2X
-2:     54.38532              PR         XF
-3:     61.64360              ND         XF
-4:     53.81589              PR  ENLIST E3
+
+generate_breeding_locations_by_productRM_table <- function(dataframe, title = NULL) {
+  # Selecting only the required columns
+  genadvPS <- dataframe[, .(Prod_RM_Group, num_locations, unique_comparisons, num_comparisons)]
+  genadvPS <- genadvPS[order(genadvPS$Prod_RM_Group),]
+  genadvPS[, 2:4][is.na(genadvPS[, 2:4])] <- " "
+
+  # Renaming the columns
+  setnames(genadvPS, old = c("Prod_RM_Group", "num_locations", "unique_comparisons", "num_comparisons"), 
+           new = c("RM Group", "Locations", "Unique Comparisons", "Individual Comparisons"))
+
+  if (nrow(genadvPS) == 0) {
+    cat("No data available by Product RM")
+  } else {
+    my_header = c(4)
+    names(my_header) = c(title)
+    kable(genadvPS, row.names = FALSE) %>% 
+      kable_styling(bootstrap_options = c("striped", "hover", "condensed", "center", 
+                                         full_width = F, font_size = 0.5)) %>% 
+      add_header_above(my_header, bold = T, background = "myblue3") %>% 
+      column_spec(1, width = "5em", border_left = TRUE) %>% 
+      column_spec(2, width = "4em") %>%
+      column_spec(2:3, width = "8em") %>%
+      column_spec(4, width = "8em", border_right = TRUE) %>%  
+      row_spec(0, bold = T) 
+  }
+}
