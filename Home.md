@@ -58,11 +58,8 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
       geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
                 position = position_dodge(width = 0.7), size = 3.5, color = "black", vjust = -0.3) +
       coord_cartesian(ylim = ylim) +
-      # scale_fill_manual(values=c("lightblue", "royalblue3")) +
+      scale_fill_manual(values=c("lightblue", "royalblue3")) +
       
-      scale_fill_manual(name = "",
-                        labels=c("Short"="Short Checks", "Tall"="Tall Checks"),
-                        values=c("Short" = "#00A5CF", "Tall"= "#29BF12")) +
       
       facet_wrap(~ MARKET, ncol = facet_ncol) +
       labs(y = "", x = "") +
@@ -83,6 +80,3 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
       )
   }
 }
-
-
-
