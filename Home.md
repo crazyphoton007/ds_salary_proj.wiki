@@ -3,32 +3,34 @@ library(dplyr)
 library(data.table)
 
 rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
-  # Ensure MARKET and CROP_TRAIT_TYPE_C are factors with specified levels
+  # Prepare the data
   data <- data %>%
     filter(MARKET %in% rm_group) %>%
     mutate(
       MARKET = factor(MARKET, levels = rm_group),
       win_rate = round(win_rate*100,1),
       CROP_TRAIT_TYPE_C = factor(CROP_TRAIT_TYPE_C, levels = c("Short", "Tall"))
-    )
+    ) %>%
+    drop_na(win_rate) %>%
+    mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
   
-  # Convert the data to a data.table and create the STAGE factor with levels
-  data <- data.table(data)[!is.na(win_rate)]
-  data[, STAGE := factor(STAGE, levels = c("PS3", "PS4"))]
-
-  # Explicitly set win_rate to NA for "Short Checks" where they should not be plotted
-  data[MARKET == "RM100" & CROP_TRAIT_TYPE_C == "Short", win_rate := NA]
-  
-  # Now plot the data
-  ggplot(data = data, aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
-    geom_bar(stat = "identity", position = "dodge", width = 0.98, na.rm = TRUE) + # Add na.rm = TRUE to remove NA values
-    geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
-              position = position_dodge(width = 0.7), size = 3.5, color = "black", vjust = -0.3, na.rm = TRUE) + # Add na.rm = TRUE here as well
+  # Plot the data
+  p <- ggplot(data = data, aes(x = STAGE, y = win_rate, fill = CROP_TRAIT_TYPE_C)) +
+    geom_bar(stat = "identity", position = "dodge", width = 0.98) +
+    geom_text(
+      aes(label = win_rate, y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
+      position = position_dodge(width = 0.98),
+      size = 3.5,
+      color = "black",
+      vjust = -0.3
+    ) +
     coord_cartesian(ylim = ylim) +
-    scale_fill_manual(name = "",
-                      labels=c("Short"="Short Checks", "Tall"="Tall Checks"),
-                      values=c("Short" = "#00A5CF", "Tall"= "#29BF12")) +
-    facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free", drop = FALSE) +
+    scale_fill_manual(
+      values = c("Short" = "#00A5CF", "Tall"= "#29BF12"),
+      labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
+      name = NULL
+    ) +
+    facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free_x", drop = TRUE) +
     labs(y = "", x = "") +
     theme_minimal(base_size = 14) +
     theme(
@@ -45,6 +47,13 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
       plot.margin = margin(5, 5, 5, 5),
       legend.position = "bottom"
     )
+  
+  # Print the plot
+  if (nrow(data) == 0) {
+    message("No data available for the specified market group(s).")
+  } else {
+    print(p)
+  }
 }
 
 # Example usage:
