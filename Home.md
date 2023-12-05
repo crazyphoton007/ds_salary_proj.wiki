@@ -15,21 +15,17 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   data <- data %>%
     mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
 
-  # Filter out 'Short Checks' for RM100 if it is missing
-  data <- data %>% 
-    group_by(MARKET, CROP_TRAIT_TYPE_C) %>% 
-    filter(!(MARKET == "RM100" & CROP_TRAIT_TYPE_C == "Short" & all(is.na(win_rate))))
-
   # If after filtering there is no data left, exit the function
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
     return()
   }
-
-  # Continue with the plotting
-  p <- ggplot(data = data,
-         aes(x = STAGE, y = win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
-    geom_bar(stat = "identity", position = "dodge", width = 0.98) +
+  
+  # Plotting, adjust width for RM100 tall checks
+  p <- ggplot(data = data, aes(x = STAGE, y = win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
+    geom_bar(stat = "identity", position = "dodge", 
+             aes(width = ifelse(MARKET == "RM100" & CROP_TRAIT_TYPE_C == "Tall", 0.98 * 2, 0.98)),
+             data = data %>% filter(!(MARKET == "RM100" & CROP_TRAIT_TYPE_C == "Short"))) +
     geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
               position = position_dodge(width = 0.7), size = 3.5, color = "black", vjust = -0.3) +
     coord_cartesian(ylim = ylim) +
