@@ -1,3 +1,10 @@
+
+rm_winrate_protection_barplot(data = df_winrate_checks_protection_before, rm_group = c("RM115", "RM110", "RM105", "RM100"), 
+           label_shift = win_y_label_shift,
+           
+           ylim = win_y_range,
+           facet_ncol = 2)
+
 rm_winrate_protection_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
    data <- data %>% 
     filter(MARKET %in% rm_group) %>% 
