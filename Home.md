@@ -4,10 +4,12 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
     mutate(
       MARKET = factor(MARKET, levels = rm_group),
       STAGE = factor(STAGE, levels = c("PS3", "PS4")),
-      win_rate = round(win_rate * 100, 1),
-      # Add an identifier to check if the bar should be full width
-      full_width = ifelse(MARKET == "RM100" & CROP_TRAIT_TYPE_C == "Tall", TRUE, FALSE)
-    )
+      win_rate = round(win_rate * 100, 1)
+    ) %>%
+    group_by(MARKET) %>%
+    # Determine if each market has both 'Short' and 'Tall' checks
+    mutate(both_checks = all(c("Short", "Tall") %in% unique(CROP_TRAIT_TYPE_C))) %>%
+    ungroup()
 
   data <- data.table(data)[!is.na(win_rate)]
 
@@ -15,10 +17,9 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
     p <- ggplot(data = data, aes(x = STAGE, y = win_rate, fill = CROP_TRAIT_TYPE_C)) +
-      geom_col(aes(width = ifelse(full_width, 0.98, 0.49)), 
-               position = position_dodge(width = 0.98)) +
+      geom_col(position = position_dodge(width = ifelse(data$both_checks, 0.98, 0)), width = 0.98) +
       geom_text(aes(label = win_rate, y = win_rate + label_shift), 
-                position = position_dodge(width = 0.98), size = 3.5, color = "black", vjust = -0.3) +
+                position = position_dodge(width = ifelse(data$both_checks, 0.98, 0)), size = 3.5, color = "black", vjust = -0.3) +
       facet_wrap(~ MARKET, ncol = facet_ncol) +
       scale_fill_manual(name = "",
                         labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
