@@ -1,62 +1,40 @@
-library(knitr)
-library(kableExtra)
+```{r}
 
-# Check if there are no rows
----
-title: "2023 Short Corn Breeding P3-P4 Pipeline Performance Summary"
-author: "NA Breeding Data and Insights"
-date: "`r format(Sys.time(), '%B, %d %Y')`"
-header-includes:
-- \usepackage{longtable}
-- \usepackage{makecell}   
-- \usepackage{trimspaces}  
-- \usepackage{environ} 
-- \usepackage{threeparttablex}
-- \usepackage{threeparttable}
-- \usepackage{varwidth}
-- \usepackage{tabu}
-- \usepackage{pdflscape}
-- \usepackage{colortbl}
-- \usepackage{wrapfig}
-- \usepackage{multirow}
-- \usepackage{float}
-- \usepackage{xcolor}
-- \usepackage{titling}
-- \usepackage{array}
-- \pretitle{\begin{center}\LARGE\includegraphics[width=4cm]{bayer_logo.png}\\[\bigskipamount]}
-- \posttitle{\end{center}}
-- \usepackage{fancyhdr}
-- \pagestyle{fancy}
-- \rhead{\includegraphics[width = .05\textwidth]{bayer_logo.png}}
-- \fancyhead[CO,CE]{\textcolor{red}{Bayer Crop Science Confidential}}
-output:
-  pdf_document:
-    toc: true
-    toc_depth: 5
-always_allow_html: yes
-mainfont: Arial
-fontsize: 10pt 
-geometry: margin=0.7in
 
-params:
-  data_input: "`r params$data_input`"
----
- 
- 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE)
-knitr::opts_chunk$set(message = FALSE)
-knitr::opts_chunk$set(warning = FALSE)
-knitr::opts_chunk$set(comment = NA)
-```
- 
-```{r load_package}
+if (nrow(df.ordered) == 0) {
+  print(paste("No product information of checks available for", paste(c("RM100", "RM105", "RM110", "RM115"), collapse = ", ")))
+} else {
+  # Generate the table
+  kable_output <- df.ordered %>%
+    kable(
+      caption = "List of Products as Checks",
+      booktabs = TRUE, 
+      align = 'c',
+      format = "html"  # Assuming output is HTML, change to "latex" if needed
+    ) %>%
+    kable_styling(
+      bootstrap_options = c("striped", "hover", "condensed"),  # Additional options for styling
+      position = "center", 
+      full_width = FALSE  # Set to FALSE to make the table width only as wide as needed
+    ) %>%
+    column_spec(1, bold = TRUE, border_right = TRUE)  # Bold first column with a right border
 
-library(data.table)
-library(aws.s3)
-library(tidyverse)
-library(ggplot2)
-library(scales)
-library(knitr)
-library(kableExtra)
+  # Check the total number of columns to add the header correctly
+  num_columns <- ncol(df.ordered)
+  header_groups <- c(" " = 1, "Group A" = 2, "Group B" = 1)  # Adjust the number of columns for each group to match the actual table
+  if (num_columns == sum(header_groups)) {
+    kable_output <- kable_output %>%
+      add_header_above(header_groups)
+  }
+
+  # Apply column specification and row collapse
+  kable_output %>%
+    column_spec(2, width = "2cm") %>%  # Set specific width if needed
+    collapse_rows(columns = 1:num_columns, valign = "top")  # Adjust to the actual number of columns
+}
+
+
+
+
+
 ```
