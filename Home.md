@@ -9,15 +9,15 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   data <- data %>%
     mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
 
-  # Adding a column for bar widths, narrower for RM100
-  data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.98)
+  
+  data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.99)
 
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
     ggplot(data = data,
            aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
-      geom_bar(stat = "identity", position = position_dodge(width = 0.7), aes(width = bar_width)) + # Using bar_width here
+      geom_bar(stat = "identity", position = "dodge", aes(width = bar_width)) + # Using bar_width here
       geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
                 position = position_dodge(width = 0.7), size = 3.5, color = "black", vjust = -0.3) +
       coord_cartesian(ylim = ylim) +
