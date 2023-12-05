@@ -1,53 +1,10 @@
-library(ggplot2)
-library(dplyr)
-library(tidyr)
-library(data.table)
-
-rm_yield_protection_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
-  # Create all combinations of factors to ensure a consistent bar width
-  complete_data <- expand.grid(
-    STAGE = unique(data$STAGE),
-    CROP_TRAIT_TYPE_C = unique(data$CROP_TRAIT_TYPE_C),
-    MARKET = rm_group,  # Use rm_group for markets
-    PROTECTION = unique(data$PROTECTION),
-    stringsAsFactors = FALSE
-  )
-  
-  # Join with original data to fill in missing combinations
-  data <- left_join(complete_data, data, by = c("STAGE", "CROP_TRAIT_TYPE_C", "MARKET", "PROTECTION"))
-  
-  # Replace NA yield_delta_mean with 0 for plotting purposes
-  data$yield_delta_mean[is.na(data$yield_delta_mean)] <- 0
-  
-  # Set the market levels and ensure STAGE is a factor with the desired levels
-  data <- data.table(data)
-  data[, `:=`(
-    STAGE = factor(STAGE, levels = c("PS3", "PS4")),
-    MARKET = factor(MARKET, levels = rm_group)
-  )]
-  
-  # Check if the data frame is empty after filtering
-  if (nrow(data) == 0) {
-    print(paste("No data available for", paste(rm_group, collapse = ", ")))
-    return()
-  }
-  
-  # Plotting the data
-  ggplot(data, aes(x = STAGE, y = yield_delta_mean, fill = CROP_TRAIT_TYPE_C)) +
-    geom_bar(stat = "identity", position = position_dodge(width = 0.75), width = 0.7) +
-    geom_text(aes(label = ifelse(yield_delta_mean == 0, "", round(yield_delta_mean, 1))), 
-              position = position_dodge(width = 0.75), size = 3, vjust = -0.25) +
-    coord_cartesian(ylim = ylim) +
-    facet_grid(MARKET ~ PROTECTION, scales = "free_x", space = "free_x") +
-    theme_minimal() +
-    scale_fill_manual(values = c("Tall" = "#99FF66", "Short" = "#149A40")) +
-    theme(
-      strip.background = element_rect(fill = "lightgrey", colour = "black", size = 1),
-      panel.background = element_rect(fill = "lightgrey"),
-      panel.spacing = unit(1, "lines"),
-      panel.grid.major = element_blank(),
-      panel.grid.minor = element_blank(),
-      axis.text.x = element_text(angle = 45, hjust = 1)
-    )
+if (nrow(df.ordered) == 0) {
+  print(paste("No product information of checks available for", paste(c("RM100", "RM105", "RM110", "RM115"), collapse = ", ")))
+} else {
+  kable(df.ordered, caption = "List of Products as Checks", booktabs = TRUE, align = 'c') %>%
+  column_spec(1, bold = T) %>% 
+  #column_spec(2, width = "2cm") %>%
+  #  column_spec(4, width = "6cm") %>% 
+  collapse_rows(columns = c(1, 2, 3), latex_hline = "major", valign ="top") %>%
+  kable_styling(bootstrap_options = c("striped"), position = "center", latex_options = "repeat_header")
 }
-                
