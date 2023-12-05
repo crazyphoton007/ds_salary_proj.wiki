@@ -3,6 +3,7 @@ library(dplyr)
 library(data.table)
 
 rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
+  # Filter and mutate data as before
   data <- data %>%
     filter(MARKET %in% rm_group) %>%
     mutate(MARKET = factor(MARKET, levels = rm_group)) %>%
@@ -18,16 +19,15 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
     return()
   }
 
-  # Check for the presence of both "Short" and "Tall" for each market
+  # Exclude specific missing data points instead of skipping the entire plot
   for (market in rm_group) {
     market_data <- data[MARKET == market, ]
-    if (!("Short" %in% market_data$CROP_TRAIT_TYPE_C && "Tall" %in% market_data$CROP_TRAIT_TYPE_C)) {
-      print(paste("Incomplete data for market", market, "- Skipping"))
-      return()
+    if (!("Short" %in% market_data$CROP_TRAIT_TYPE_C) && market == "RM100") {
+      data <- data[!(MARKET == market & CROP_TRAIT_TYPE_C == "Short"), ]
     }
   }
 
-  # Proceed with plotting
+  # Continue with the plotting
   ggplot(data = data,
          aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
     geom_bar(stat = "identity", position = "dodge", width = 0.98) +
