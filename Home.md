@@ -1,8 +1,3 @@
-rm_winrate_barplot(data = df_winrate_checks_before, rm_group = c("RM115", "RM110", "RM105", "RM100"), 
-           label_shift = win_y_label_shift,
-           ylim = win_y_range,
-           facet_ncol = 2)
-
 rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   data <- data %>%
     filter(MARKET %in% rm_group) %>%
@@ -19,18 +14,18 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
-    ggplot(data = data,
-           aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
+    # Create a subset for plotting bars with win_rate > 0
+    plot_data <- data %>% filter(win_rate > 0)
+    
+    ggplot(data = plot_data, aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
       geom_bar(stat = "identity", position = "dodge", width = 0.98) +
-      geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
+      geom_text(data = plot_data %>% filter(win_rate + label_shift <= max(ylim)), 
+                aes(y = win_rate + label_shift),
                 position = position_dodge(width = 0.7), size = 3.5, color = "black", vjust = -0.3) +
       coord_cartesian(ylim = ylim) +
       scale_fill_manual(name = "",
-                        labels=c("Short"="Short Checks", "Tall"="Tall Checks"),
-                        values=c("Short" = "#00A5CF", "Tall"= "#29BF12")) +
-
-
-
+                        labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
+                        values = c("Short" = "#00A5CF", "Tall" = "#29BF12")) +
       facet_wrap(~ MARKET, ncol = facet_ncol) +
       labs(y = "", x = "") +
       theme_minimal(base_size = 14) +
