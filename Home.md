@@ -1,36 +1,44 @@
+library(ggplot2)
+library(dplyr)
+library(data.table)
+
 rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
-  # Prepare data
   data <- data %>%
     filter(MARKET %in% rm_group) %>%
-    mutate(
-      MARKET = factor(MARKET, levels = rm_group),
-      STAGE = factor(STAGE, levels = c("PS3", "PS4")),
-      win_rate = round(win_rate * 100, 1)
-    )
+    mutate(MARKET = factor(MARKET, levels = rm_group)) %>%
+    mutate(win_rate = round(win_rate*100, 1))
 
-  # Determine if we have both types of checks for each market
-  check_presence <- data %>%
-    group_by(MARKET) %>%
-    summarise(both_checks = all(c("Short", "Tall") %in% CROP_TRAIT_TYPE_C)) %>%
-    ungroup()
+  data <- data.table(data)[!is.na(win_rate)]
+  data[, STAGE := as.character(STAGE)]
+  data <- data %>%
+    mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
 
-  # Merge back with the original data to have a both_checks column for all rows
-  data <- merge(data, check_presence, by = "MARKET")
+  if (nrow(data) == 0) {
+    print(paste("No data available for", paste(rm_group, collapse = ", ")))
+    return()
+  }
 
-  # Plot
-  ggplot(data, aes(x = STAGE, y = win_rate, fill = CROP_TRAIT_TYPE_C)) +
-    geom_col(position = position_dodge(width = ifelse(data$both_checks, 0.9, 0)), width = 0.7) +
-    geom_text(aes(label = win_rate, y = win_rate + label_shift), 
-              position = position_dodge(width = ifelse(data$both_checks, 0.9, 0)), 
-              size = 3.5, 
-              color = "black", 
-              vjust = -0.3) +
-    facet_wrap(~ MARKET, ncol = facet_ncol) +
+  # Check for the presence of both "Short" and "Tall" for each market
+  for (market in rm_group) {
+    market_data <- data[MARKET == market, ]
+    if (!("Short" %in% market_data$CROP_TRAIT_TYPE_C && "Tall" %in% market_data$CROP_TRAIT_TYPE_C)) {
+      print(paste("Incomplete data for market", market, "- Skipping"))
+      return()
+    }
+  }
+
+  # Proceed with plotting
+  ggplot(data = data,
+         aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
+    geom_bar(stat = "identity", position = "dodge", width = 0.98) +
+    geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
+              position = position_dodge(width = 0.7), size = 3.5, color = "black", vjust = -0.3) +
+    coord_cartesian(ylim = ylim) +
     scale_fill_manual(name = "",
                       labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
                       values = c("Short" = "#00A5CF", "Tall" = "#29BF12")) +
-    coord_cartesian(ylim = ylim) +
-    labs(x = "", y = "") +
+    facet_wrap(~MARKET, ncol = facet_ncol) +
+    labs(y = "", x = "") +
     theme_minimal(base_size = 14) +
     theme(
       strip.background = element_rect(fill = "white"),
@@ -41,13 +49,9 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
       panel.grid.major.x = element_blank(),
       axis.text.x = element_text(color = "black"),
       axis.text.y = element_text(color = "black"),
-      axis.ticks.x = element_blank(),
+      axis.ticks.x = element_line(color = "black"),
       axis.title = element_blank(),
-      legend.position = "bottom",
-      plot.margin = margin(5, 5, 5, 5)
+      plot.margin = margin(5, 5, 5, 5),
+      legend.position = "bottom"
     )
 }
-
-
-*********
-
