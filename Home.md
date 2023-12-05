@@ -1,37 +1,53 @@
-# plot yield delta function for yield product stage & protection
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(data.table)
+
 rm_yield_protection_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
-  data <- data %>% 
-    filter(MARKET %in% rm_group) %>% 
-    mutate(MARKET = factor(MARKET, levels = rm_group))
+  # Create all combinations of factors to ensure a consistent bar width
+  complete_data <- expand.grid(
+    STAGE = unique(data$STAGE),
+    CROP_TRAIT_TYPE_C = unique(data$CROP_TRAIT_TYPE_C),
+    MARKET = rm_group,  # Use rm_group for markets
+    PROTECTION = unique(data$PROTECTION),
+    stringsAsFactors = FALSE
+  )
   
-  data <- data.table(data)[!is.na(yield_delta_mean)]
-  data[, STAGE := as.character(STAGE)]
-  data <- data %>%
-    mutate(
-      STAGE = factor(STAGE, levels = c("PS3", "PS4"))
-    )
- 
+  # Join with original data to fill in missing combinations
+  data <- left_join(complete_data, data, by = c("STAGE", "CROP_TRAIT_TYPE_C", "MARKET", "PROTECTION"))
+  
+  # Replace NA yield_delta_mean with 0 for plotting purposes
+  data$yield_delta_mean[is.na(data$yield_delta_mean)] <- 0
+  
+  # Set the market levels and ensure STAGE is a factor with the desired levels
+  data <- data.table(data)
+  data[, `:=`(
+    STAGE = factor(STAGE, levels = c("PS3", "PS4")),
+    MARKET = factor(MARKET, levels = rm_group)
+  )]
+  
+  # Check if the data frame is empty after filtering
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
-  } else {
-    ggplot(data, aes(x = STAGE, y = yield_delta_mean, fill = CROP_TRAIT_TYPE_C, group = CROP_TRAIT_TYPE_C)) +
-  # geom_bar(stat="identity", position=position_dodge(width=1), width=1, color="lightgrey") + 
-  # geom_text(aes(label=sprintf("%.1f", yield_delta_mean), group=CROP_TRAIT_TYPE_C), vjust=1.5, position=position_dodge(width=1)) +
-  geom_bar(stat = "identity", position = "dodge") +
-  geom_text(aes(x = STAGE, y = if_else(yield_delta_mean >= 0, yield_delta_mean + label_shift, yield_delta_mean - label_shift), label=round(yield_delta_mean, 1)),
-    position = position_dodge(width = 1), size = 3, color = "black") +
-    coord_cartesian(ylim = ylim) +
-  facet_grid(MARKET ~ PROTECTION) + 
-  theme_minimal() + 
-  #labs(title="Visualization of Yield Delta", y="Yield Delta", x="Stage") +
-  scale_fill_manual(values = c("Tall"="#99FF66", "Short" = "#149A40")) + # "Tall"="green", "Short" ="="orange"
-  theme(strip.background = element_rect(fill = "lightgrey", colour = "black", size = 1), 
-        panel.background = element_rect(fill = "lightgrey"), 
-        panel.spacing = unit(1, "lines"), 
-        panel.grid.major = element_blank(),
-        panel.grid.minor = element_blank() #,
-        #panel.border = element_rect(colour = "black", fill=NA, size=1)
-        )
+    return()
   }
   
+  # Plotting the data
+  ggplot(data, aes(x = STAGE, y = yield_delta_mean, fill = CROP_TRAIT_TYPE_C)) +
+    geom_bar(stat = "identity", position = position_dodge(width = 0.75), width = 0.7) +
+    geom_text(aes(label = ifelse(yield_delta_mean == 0, "", round(yield_delta_mean, 1))), 
+              position = position_dodge(width = 0.75), size = 3, vjust = -0.25) +
+    coord_cartesian(ylim = ylim) +
+    facet_grid(MARKET ~ PROTECTION, scales = "free_x", space = "free_x") +
+    theme_minimal() +
+    scale_fill_manual(values = c("Tall" = "#99FF66", "Short" = "#149A40")) +
+    theme(
+      strip.background = element_rect(fill = "lightgrey", colour = "black", size = 1),
+      panel.background = element_rect(fill = "lightgrey"),
+      panel.spacing = unit(1, "lines"),
+      panel.grid.major = element_blank(),
+      panel.grid.minor = element_blank(),
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
 }
+                
