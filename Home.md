@@ -1,14 +1,13 @@
 rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_stage = 'ND2024') {
-  # Create all combinations of factors
+  # Create all combinations of factors without before_after_stage
   complete_data <- expand.grid(
     STAGE = c("PS1", "PS2", "PS2.5", "PS3", "PS4", adv_stage),
     MARKET = rm_group,
-    before_after_stage = unique(data$before_after_stage),
     stringsAsFactors = FALSE
   )
 
-  # Join with original data
-  data <- left_join(complete_data, data, by = c("STAGE", "MARKET", "before_after_stage"))
+  # Join with original data without before_after_stage
+  data <- left_join(complete_data, data, by = c("STAGE", "MARKET"))
 
   # Handle missing values
   data$yield_advantage[is.na(data$yield_advantage)] <- 0
@@ -17,8 +16,7 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
   data <- data.table(data)
   data[, `:=`(
     MARKET = factor(MARKET, levels = rm_group),
-    STAGE = factor(STAGE, levels = c("PS1", "PS2", "PS2.5", "PS3", "PS4", adv_stage)),
-    before_after_stage = factor(before_after_stage)
+    STAGE = factor(STAGE, levels = c("PS1", "PS2", "PS2.5", "PS3", "PS4", adv_stage))
   )]
 
   # Check if the data frame is empty after filtering
@@ -28,15 +26,16 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
   }
 
   # Plotting the data
-  ggplot(data, aes(x = STAGE, y = yield_advantage, fill = before_after_stage)) +
+  ggplot(data, aes(x = STAGE, y = yield_advantage)) +
     geom_bar(stat = "identity", position = position_dodge(width = 0.70), width = 0.9) +
     geom_text(aes(label = ifelse(yield_advantage == 0, "", round(yield_advantage, 1))),
               position = position_dodge(width = 0.75), size = 3, vjust = label_shift) +
     coord_cartesian(ylim = ylim) +
     facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free") +
-    scale_fill_manual(values = c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE" = "#81CFEB")) +
     theme_minimal() +
     theme(
-    legend.position = ("bottom")
-  )
+      legend.position = "bottom",
+      panel.border = element_rect(colour = "black", fill=NA), # Add border around the whole plot
+      strip.background = element_rect(colour = "black", fill = NA) # Add border around the headers
+    )
 }
