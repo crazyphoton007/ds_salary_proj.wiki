@@ -26,13 +26,12 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
   }
 
   # Plotting the data
-  ggplot(data, aes(x = STAGE, y = yield_advantage)) +
+  ggplot(data, aes(x = STAGE, y = yield_advantage, fill = STAGE)) +
     geom_bar(stat = "identity", position = position_dodge(width = 0.70), width = 0.9) +
     geom_text(aes(label = ifelse(yield_advantage == 0, "", round(yield_advantage, 1))),
               position = position_dodge(width = 0.75), size = 3, vjust = label_shift) +
     coord_cartesian(ylim = ylim) +
-    scale_fill_manual(name = "",
-                    values=c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE"= "#81CFEB")) +
+    scale_fill_manual(values = c("PS1" = "#color1", "PS2" = "#color2", "PS2.5" = "#color3", "PS3" = "#color4", "PS4" = "#color5", adv_stage = "#color6")) +
     facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free") +
     labs(y = "",
          x = "") +
