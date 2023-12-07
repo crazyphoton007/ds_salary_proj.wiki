@@ -31,7 +31,11 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
     geom_text(aes(label = ifelse(yield_advantage == 0, "", round(yield_advantage, 1))),
               position = position_dodge(width = 0.75), size = 3, vjust = label_shift) +
     coord_cartesian(ylim = ylim) +
+    scale_fill_manual(name = "",
+                    values=c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE"= "#81CFEB")) +
     facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free") +
+    labs(y = "",
+         x = "") +
     theme_minimal() +
     theme(
       legend.position = "bottom",
