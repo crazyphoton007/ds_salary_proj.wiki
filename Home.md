@@ -1,7 +1,3 @@
-library(ggplot2)
-library(dplyr)
-library(data.table)
-
 rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_stage = 'ND2024') {
   # Create all combinations of factors
   complete_data <- expand.grid(
@@ -31,14 +27,14 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
     return()
   }
   
-  # Plotting the data
+  # Plotting the data with the same theme settings and color as rm_yield_protection_barplot
   ggplot(data, aes(x = STAGE, y = yield_advantage, fill = before_after_stage)) +
     geom_bar(stat = "identity", position = position_dodge(width = 0.70), width = 0.7) +
     geom_text(aes(label = ifelse(yield_advantage == 0, "", round(yield_advantage, 1))),
               position = position_dodge(width = 0.75), size = 3, vjust = label_shift) +
     coord_cartesian(ylim = ylim) +
     facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free") +
-    scale_fill_manual(values = c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE" = "#81CFEB")) +
+    scale_fill_manual(values = c("Tall" = "#29BF12", "Short" = "#00A5CF")) +  # Adjust color names and codes as needed
     theme_minimal() +
     theme(
       strip.background = element_rect(fill = "white", colour = "black", size = 1),
