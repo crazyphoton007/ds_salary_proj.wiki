@@ -38,13 +38,9 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
               position = position_dodge(width = 0.75), size = 3, vjust = label_shift) +
     coord_cartesian(ylim = ylim) +
     facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free") +
-    scale_fill_manual(name = "",
-                      values = c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE" = "#81CFEB")) +
-    labs(y = "",
-         x = "") +
+    scale_fill_manual(values = c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE" = "#81CFEB")) +
     theme_minimal() +
     theme(
-      legend.position = "bottom",
       strip.background = element_rect(fill = "white", colour = "black", size = 1),
       strip.text = element_text(size = 16, face = "bold"),
       panel.background = element_rect(fill = "white"),
@@ -52,6 +48,7 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
       panel.grid.major = element_blank(),
       panel.grid.minor = element_blank(),
       panel.border = element_rect(colour = "black", fill = NA, size = 1),
-      axis.text.x = element_text(angle = 45, hjust = 1)
+      axis.text.x = element_text(angle = 45, hjust = 1),
+      legend.position = "bottom"
     )
 }
