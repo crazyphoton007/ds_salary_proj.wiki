@@ -9,13 +9,6 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
   # Join with original data to fill in missing combinations
   data <- left_join(complete_data, data, by = c("STAGE", "MARKET"))
   
-  # Replace NA yield_advantage with 0 for plotting purposes
-  data$yield_advantage[is.na(data$yield_advantage)] <- 0
-
-  # Remove rows that were only in complete_data (i.e., yield_advantage is 0 and not in the original data)
-  data <- data %>% 
-    filter(!(yield_advantage == 0 & !complete_data$STAGE %in% data$STAGE))
-
   # Filter for the desired MARKET and set factor levels
   data <- data %>%
     filter(MARKET %in% rm_group) %>% 
@@ -23,6 +16,9 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
       MARKET = factor(MARKET, levels = rm_group),
       STAGE = factor(STAGE, levels = c("PS1", "PS2", "PS2.5", "PS3", "PS4", adv_stage))
     )
+
+  # Remove the rows where yield_advantage is NA, which are the placeholders from the join
+  data <- data %>% filter(!is.na(yield_advantage))
 
   # Check if the data frame is empty after filtering
   if (nrow(data) == 0) {
@@ -37,7 +33,12 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
               position = position_dodge(width = 1), size = 3, color = "black") +
     coord_cartesian(ylim = ylim) +
     scale_fill_manual(name = "", values=c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE"= "#81CFEB")) + 
-    facet_wrap(~ MARKET, ncol = facet_ncol, drop = F) +
+    facet_wrap(~ MARKET, ncol = facet_ncol) +
     labs(y = "", x = "") + 
     theme(legend.position = "bottom")
 }
+
+# Example usage:
+# rm_yield_barplot(data = df_yield_common_checks_before_after, 
+#                  rm_group = c("RM120", "RM115", "RM110", "RM105", "RM100", "RM095"),
+#                  label_shift = yield_y
