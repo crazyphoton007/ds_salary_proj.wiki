@@ -1,45 +1,42 @@
-rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_stage = 'ND2024') {
-  data <- data %>% 
-    filter(MARKET %in% rm_group) %>% 
-    mutate(MARKET = factor(MARKET, levels = rm_group)) %>% 
-    mutate(win_rate = round(win_rate*100,1))
+rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_stage = 'ND2024') {
+  # Create all combinations of factors
+  complete_data <- expand.grid(
+    STAGE = c("PS1", "PS2", "PS2.5", "PS3", "PS4", adv_stage),
+    MARKET = rm_group,
+    before_after_stage = unique(data$before_after_stage),
+    stringsAsFactors = FALSE
+  )
 
-  data <- data.table(data)[!is.na(win_rate)]
-  data[, STAGE := ifelse(is.na(STAGE), 'ND2024', as.character(STAGE))]
-  data <- data %>%
-    mutate(
-      STAGE = factor(STAGE, levels = c("PS1", "PS2", "PS2.5", "PS3", "PS4", "ND2024"))
-    )
+  # Join with original data
+  data <- left_join(complete_data, data, by = c("STAGE", "MARKET", "before_after_stage"))
 
+  # Handle missing values
+  data$yield_advantage[is.na(data$yield_advantage)] <- 0
+
+  # Convert to data.table and set factor levels
+  data <- data.table(data)
+  data[, `:=`(
+    MARKET = factor(MARKET, levels = rm_group),
+    STAGE = factor(STAGE, levels = c("PS1", "PS2", "PS2.5", "PS3", "PS4", adv_stage)),
+    before_after_stage = factor(before_after_stage)
+  )]
+
+  # Check if the data frame is empty after filtering
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
-  } else {
-    ggplot(data = data,
-           aes(STAGE, win_rate, label = win_rate, fill = factor(STAGE, levels = c("ADVANCED_STAGE", "PRODUCT_STAGE")))) + 
-      geom_bar(stat = "identity", position = "dodge") +
-      geom_text(aes(x = STAGE, y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift), label=win_rate),
-                position = position_dodge(width = 1), size = 3, color = "black") +
-      coord_cartesian(ylim = ylim) + 
-      scale_fill_manual(name = "",
-                        values=c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE"= "#81CFEB")) + 
-      facet_wrap(~ MARKET, ncol = facet_ncol, drop = F) +
-      labs(y = "",
-           x = "") + 
-      theme(
-        strip.background = element_rect(fill = "white", color = "black"),
-        strip.text = element_text(size = 16, face = "bold"),
-        panel.background = element_rect(fill = "white", color = "black"),
-        panel.border = element_rect(colour = "black", fill=NA, size=1),
-        plot.border = element_rect(colour = "black", fill=NA, size=2),
-        panel.grid.major.y = element_line(color = "grey90", size = 0.2),
-        panel.grid.minor.y = element_blank(),
-        panel.grid.major.x = element_blank(),
-        axis.text.x = element_blank(),
-        axis.text.y = element_text(color = "black"),
-        axis.ticks.x = element_blank(),
-        axis.title = element_blank(),
-        plot.margin = margin(5, 5, 5, 5),
-        legend.position = "bottom"
-      )
+    return()
   }
+
+  # Plotting the data
+  ggplot(data, aes(x = STAGE, y = yield_advantage, fill = before_after_stage)) +
+    geom_bar(stat = "identity", position = position_dodge(width = 0.70), width = 0.9) +
+    geom_text(aes(label = ifelse(yield_advantage == 0, "", round(yield_advantage, 1))),
+              position = position_dodge(width = 0.75), size = 3, vjust = label_shift) +
+    coord_cartesian(ylim = ylim) +
+    facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free") +
+    scale_fill_manual(values = c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE" = "#81CFEB")) +
+    theme_minimal() +
+    theme(
+    legend.position = ("bottom")
+  )
 }
