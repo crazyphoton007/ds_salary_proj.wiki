@@ -1,3 +1,8 @@
+rm_winrate_protection_barplot(data = df_winrate_protection_pioneer_after, rm_group = c("RM090", "RM085", "RM080", "RM075", "RM070"), label_shift = win_y_label_shift, ylim = win_y_range, facet_ncol = 2, before_advancement = F)
+
+
+rm_winrate_protection_barplot(data = df_winrate_protection_pioneer_before, rm_group = c("RM090", "RM085", "RM080", "RM075", "RM070"), label_shift = win_y_label_shift, ylim = win_y_range, facet_ncol = 2)
+
 rm_winrate_protection_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, before_advancement = T) {
   data <- data %>% 
     filter(MARKET %in% rm_group) %>% 
@@ -57,3 +62,9 @@ rm_winrate_protection_barplot <- function(data, rm_group, label_shift, ylim, fac
           axis.text.x = element_text(angle = 90, hjust = 1),
           plot.margin = unit(c(1, 1, 1, 1), "lines")
         )
+    }
+    
+  }
+}
+
+
