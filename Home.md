@@ -1,2 +1,2 @@
- panel.background = element_rect(fill = "black", colour = NA, alpha = 0.5), # Black and partially transparent panel background
-      plot.background = element_rect(fill = "black", colour = NA, alpha = 0.5), # Black and partially transparent plot background
+Error in element_rect(fill = "black", colour = NA, alpha = 0.5) :
+unused argument (alpha = 0.5)
