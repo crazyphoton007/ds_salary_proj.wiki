@@ -2,7 +2,7 @@ library(ggplot2)
 library(dplyr)
 library(data.table)
 
-rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_stage = 'ND2024') {
+rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   # Define the stages you want to display
   desired_levels <- c("PS1", "PS2", "PS2.5", "PS3", "PS4")
   
@@ -19,9 +19,14 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
   # Replace NA yield_advantage with 0 for plotting purposes
   data$yield_advantage[is.na(data$yield_advantage)] <- 0
 
+  # Filter out the rows where yield_advantage is zero and before_after_stage is 'ADVANCED_STAGE'
+  # Assuming that 'before_after_stage' is a column in your dataframe
+  data <- data %>%
+    filter(!(yield_advantage == 0 & before_after_stage == 'ADVANCED_STAGE'))
+
   # Filter for the desired MARKET and set factor levels
   data <- data %>%
-    filter(MARKET %in% rm_group, STAGE %in% desired_levels) %>%
+    filter(MARKET %in% rm_group) %>%
     mutate(
       MARKET = factor(MARKET, levels = rm_group),
       STAGE = factor(STAGE, levels = desired_levels)
@@ -36,18 +41,19 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, adv_
   # Plotting the data
   p <- ggplot(data = data, aes(x = STAGE, y = yield_advantage, label = round(yield_advantage, 1), fill = before_after_stage)) + 
     geom_bar(stat = "identity", position = "dodge") +
-    geom_text(aes(y = if_else(yield_advantage >= 0, yield_advantage + label_shift, yield_advantage - label_shift)),
-              position = position_dodge(width = 1), size = 3, color = "black") +
+    geom_text(aes(y = yield_advantage + label_shift), vjust = -0.3, size = 3, color = "black", position = position_dodge(width = 0.9)) +
     coord_cartesian(ylim = ylim) +
     scale_fill_manual(name = "", values = c("ADVANCED_STAGE" = "#149A40", "PRODUCT_STAGE"= "#81CFEB")) + 
-    facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free") +
+    facet_wrap(~ MARKET, ncol = facet_ncol, scales = "free_y") +
     labs(y = "", x = "") +
-    scale_x_discrete(breaks = desired_levels, expand = c(0, 0)) +
+    scale_x_discrete(breaks = desired_levels) +
     theme_minimal() +
     theme(
       legend.position = "bottom",
-      panel.border = element_rect(colour = "black", fill=NA),
-      strip.background = element_rect(colour = "black", fill = NA)
+      panel.border = element_rect(colour = "black", fill=NA, size = 1),
+      strip.background = element_rect(colour = "black", fill = NA),
+      axis.text.x = element_text(angle = 90, hjust = 1),
+      plot.margin = unit(c(1, 1, 1, 1), "lines")
     )
   
   # Print the plot
