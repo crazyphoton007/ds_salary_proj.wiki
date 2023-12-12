@@ -1,37 +1,18 @@
-from flask import Flask, request, render_template_string
-import csv
-import os
-
-app = Flask(__name__)
-
-@app.route('/')
-def form():
-    # Read the HTML form
-    with open('form.html', 'r') as file:
-        form_html = file.read()
-    return render_template_string(form_html)
-
-@app.route('/submit_form', methods=['POST'])
-def submit_form():
-    if request.method == 'POST':
-        data = request.form.to_dict()
-        write_to_csv(data)
-        return 'Form submitted successfully!'
-    else:
-        return 'Something went wrong. Try again!'
-
-def write_to_csv(data):
-    csv_file_path = 'data.csv'
-    file_exists = os.path.isfile(csv_file_path)
-    
-    with open(csv_file_path, mode='a', newline='') as csv_file:
-        fieldnames = data.keys()
-        writer = csv.DictWriter(csv_file, fieldnames=fieldnames)
-        
-        if not file_exists:
-            writer.writeheader()  # file doesn't exist yet, write a header
-        
-        writer.writerow(data)
-
-if __name__ == '__main__':
-    app.run(debug=True)
+ubuntu@run-6578bf6fdea1172dfb55e026-4wdrk:/mnt$ /opt/conda/bin/python /mnt/app.py
+ * Serving Flask app 'app'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 697-063-513
+/opt/conda/bin/python /mnt/app.py
+^Z
+[1]+  Stopped                 /opt/conda/bin/python /mnt/app.py
+ubuntu@run-6578bf6fdea1172dfb55e026-4wdrk:/mnt$ /opt/conda/bin/python /mnt/app.py
+ * Serving Flask app 'app'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+ubuntu@run-6578bf6fdea1172dfb55e026-4wdrk:/mnt$ 
