@@ -1,10 +1,44 @@
-ubuntu@run-6578bf6fdea1172dfb55e026-4wdrk:/mnt$ kill -9 5000
-bash: kill: (5000) - No such process
-ubuntu@run-6578bf6fdea1172dfb55e026-4wdrk:/mnt$ /opt/conda/bin/python /mnt/app.py
- * Serving Flask app 'app'
- * Debug mode: on
-Address already in use
-Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
-ubuntu@run-6578bf6fdea1172dfb55e026-4wdrk:/mnt$ lsof -i :5000
-bash: lsof: command not found
-ubuntu@run-6578bf6fdea1172dfb55e026-4wdrk:/mnt$ 
+EXTRACTIONS ONLY: In event of sample split, this sheet represents set ____ of ____ of Special Study #____
+
+Special Study Documentation Form
+Trait Purity Special Studies only
+
+Special Study #:
+Number of Plates:
+
+Sample ID Range:
+
+Goal of Study:
+________________________________________________________________________________
+
+SAMPLE MANAGEMENT PERSONNEL ONLY ABOVE THIS LINE
+
+In the event of sample split ONLY, new Sample ID Range:
+User (Dropped):
+Date (Dropped):
+User (Transferred):
+Date (Transferred):
+
+In the event of sample separation ONLY, new Sample ID Range:
+
+Standard Operating Procedure utilized:
+Standard Lot #:
+
+Extraction Buffer:
+Lot #:
+
+Dilution Buffer:
+Lot #:
+
+Liquid transfer machine identification number:
+________________________________________________________________________________
+
+Any changes to procedure:
+________________________________________________________________________________
+________________________________________________________________________________
+________________________________________________________________________________
+
+Date of Drop Off:
+Drop Off Location:
+
+Version 1.0
