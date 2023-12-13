@@ -1,17 +1,10 @@
-#!/usr/bin/env bash
-
-# Examples
-# Choose 1 to uncomment and insert your actual app file name.
-
-## Flask example
-# export LC_ALL=C.UTF-8
-# export LANG=C.UTF-8
-# export FLASK_APP=app-flask.py
-# export FLASK_DEBUG=1
-# python -m flask run --host=0.0.0.0 --port=8888
-
-## Dash Example
-#python app-dash.py
-
-## R/Shiny Example
-#R -e 'shiny::runApp("./", port=8888, host="0.0.0.0")'
+ * Serving Flask app "app.py"
+ * Environment: production
+   WARNING: This is a development server. Do not use it in a production deployment.
+   Use a production WSGI server instead.
+ * Debug mode: off
+Usage: python -m flask run [OPTIONS]
+Try 'python -m flask run --help' for help.
+ 
+Error: Could not import "app".
+Failed with exit code: 2
