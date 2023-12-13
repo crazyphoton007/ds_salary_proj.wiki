@@ -1,23 +1,39 @@
-ubuntu@run-65793753dea1172dfb55fc0a-jq2t8:/mnt$ sudo apt-key del 23E7166788B63E1E
-OK
-ubuntu@run-65793753dea1172dfb55fc0a-jq2t8:/mnt$ curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
-OK
-ubuntu@run-65793753dea1172dfb55fc0a-jq2t8:/mnt$ sudo apt-get update 
-Get:1 https://dl.yarnpkg.com/debian stable InRelease [17.1 kB]
-Hit:2 https://deb.nodesource.com/node_18.x focal InRelease                                                                                                                                                                                                                                
-Hit:3 https://cloud.r-project.org/bin/linux/ubuntu focal-cran40/ InRelease                                                                                                                                                                                                                
-Err:1 https://dl.yarnpkg.com/debian stable InRelease                                                                                                                                                                                                                                      
-  The following signatures were invalid: EXPKEYSIG 23E7166788B63E1E Yarn Packaging <yarn@dan.cx>
-Hit:4 http://ppa.launchpad.net/cran/libgit2/ubuntu focal InRelease                                                                                                                                                                                            
-Hit:5 http://archive.ubuntu.com/ubuntu focal InRelease                                                                                 
-Hit:6 http://security.ubuntu.com/ubuntu focal-security InRelease                                                 
-Hit:7 http://apt.postgresql.org/pub/repos/apt focal-pgdg InRelease                                               
-Hit:8 http://ppa.launchpad.net/deadsnakes/ppa/ubuntu focal InRelease                                             
-Hit:9 http://archive.ubuntu.com/ubuntu focal-updates InRelease                             
-Hit:10 http://archive.ubuntu.com/ubuntu focal-backports InRelease    
-Hit:11 https://packagecloud.io/github/git-lfs/ubuntu focal InRelease
-Fetched 17.1 kB in 1s (20.2 kB/s)
-Reading package lists... Done
-W: An error occurred during the signature verification. The repository is not updated and the previous index files will be used. GPG error: https://dl.yarnpkg.com/debian stable InRelease: The following signatures were invalid: EXPKEYSIG 23E7166788B63E1E Yarn Packaging <yarn@dan.cx>
-W: Failed to fetch https://dl.yarnpkg.com/debian/dists/stable/InRelease  The following signatures were invalid: EXPKEYSIG 23E7166788B63E1E Yarn Packaging <yarn@dan.cx>
-W: Some index files failed to download. They have been ignored, or old ones used instead.
+from flask import Flask, request, render_template, redirect, url_for
+import csv
+import os
+
+app = Flask(__name__)
+
+# Define the mandatory fields based on your form's input names
+mandatory_fields = ['represent_set', 'type', 'special_study_no.', 'special_Study', 'No_of_plates', 
+                    'Id_Range', 'Goal_Study', 'new_Id_range', 'user_dropped', 'date_dropped', 
+                    'user_transferred', 'date_transferred', 'seperation_Id', 'operating_procedure_utilized', 
+                    'standard_lot', 'Extraction_Buffer', 'ext_lot', 'Dilution_Buffer', 'dil_lot', 
+                    'machine_identification_number', 'any_Procedure_change', 'date_drop_off', 'drop_off_location']
+
+# Route for handling the form page
+@app.route('/', methods=['GET', 'POST'])
+def form():
+    if request.method == 'POST':
+        # Check if all fields are filled
+        for field in mandatory_fields:
+            if not request.form.get(field):
+                # Handle the error as you see fit
+                return f'Error: {field} is required', 400
+
+        # Save data to CSV
+        if not os.path.exists('data.csv'):
+            with open('data.csv', 'w', newline='') as file:
+                writer = csv.writer(file)
+                writer.writerow(mandatory_fields)
+
+        with open('data.csv', 'a', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow([request.form.get(field) for field in mandatory_fields])
+
+        # Redirect or handle submission success
+        return redirect(url_for('form'))
+    return render_template('form.html')
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)
