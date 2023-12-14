@@ -1,16 +1,11 @@
-Dear Chitvan,
+I'm writing to you again about the Data Analyst job I applied for. I sent you my application on [date of your previous email], and I just wanted to see if there's been any decision made.
 
-My name is Vikas, and I am currently engaged as a contractor at Bayer. I am reaching out to express my interest in the Data Analyst position with a Machine Learning focus. As my contract with Bayer approaches its end, my manager, Zhi Yin, has commended my contributions and encouraged me to apply internally due to the positive impact of my work.
+I wanted to mention that my contract at Bayer is ending soon, on December 22nd. So, I'm really hoping to find out if I could be considered for this new role. It's a bit urgent for me because I'll be out of work after that date.
 
-My professional journey,  a Master's in Data Science and a role as a Machine Learning Engineer at Amazon, has equipped me with a strong foundation in data-driven problem-solving. I've honed these skills through experiences at SGS Tekniks, Amazon, and as a Data Scientist intern at the Teave tech startup.
+I've really enjoyed working at Bayer and I'm excited about the chance to keep doing similar work in this new position. If you need anything more from me for my application, please just let me know.
 
-One of my school projects, which involved reducing data dimensionality in cancer gene detection from over 20,000 features to 500, stands as a testament to my capability to handle complex data sets and extract meaningful insights.
-
-With my contract conclusion at Bayer approaching, I am excited about the opportunity to bring my analytical skills, proficiency in Machine Learning, AI, Statistics, and Database Management to a ML focused Data Analyst position. 
-
-I have attached my resume for your review and would be delighted to discuss how my skills and experiences align with the needs of your team.
-
-Thank you for considering my application. Hoping to hear from you soon. 
+Thank you for looking at my application. I'm looking forward to hearing from you.
 
 Best regards,
+
 Vikas Shukla
