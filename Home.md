@@ -1,19 +1,23 @@
-# Current year
-curr_year_c <- format(Sys.time(), "%Y")
-curr_year <- as.integer(curr_year_c)
+log_file <- paste0('V_GPP_USER_LOG.csv')
+get_latest(log_file,app_dir)
+# put_latest(log_file,app_dir)
 
-# Directories
-top_dir <- here::here()
-repo_dir <- '/repos/v_product_performance_report'
-file_to_search_for_dir <- 'app.R'
 
-# Determine the application directory
-app_dir <- if (file.exists(file.path(top_dir, file_to_search_for_dir))) {
-    top_dir
-} else if (file.exists(file.path(top_dir, 'inst', 'app', file_to_search_for_dir))) {
-    file.path(top_dir, 'inst', 'app')
-} else if (file.exists(file.path(repo_dir, 'inst', 'app', file_to_search_for_dir))) {
-    file.path(repo_dir, 'inst', 'app')
-} else {
-    'NOT_SURE_WHERE_IS_APP_DIR'
-}
+global_allowed_user_file <- 'V_GLOBAL_GPP_ALLOWED_USER.csv'
+get_latest(global_allowed_user_file,app_dir)
+
+
+#gpp_file <- "velocity_product_performance_detail.txt"
+gpp_file <- "velocity_product_performance_detail.csv"
+get_latest(gpp_file,app_dir)
+
+# uom_file <- 'unit_conversion.txt'
+# get_latest(uom_file,app_dir)
+# 
+product_trait_file <- 'GPP_PRODUCT_TRAIT.csv'
+get_latest(product_trait_file,app_dir)
+
+global_allowed_user_df_0 <- read.csv(paste0(app_dir,'/',global_allowed_user_file),na.strings = c(''),stringsAsFactors = F) %>% 
+    dplyr::mutate(USER_ID=tolower(CWID),EMAIL=tolower(EMAIL), USER_ID_V=paste0(USER_ID,'_v')) %>% 
+    dplyr::select(REGION,USER_ID,EMAIL,USER_ID_V)  %>% 
+    dplyr::distinct() # %>%
