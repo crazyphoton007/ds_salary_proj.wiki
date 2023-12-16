@@ -1,23 +1,21 @@
-log_file <- paste0('V_GPP_USER_LOG.csv')
-get_latest(log_file,app_dir)
-# put_latest(log_file,app_dir)
+update_and_get_latest <- function(file_names, app_dir) {
+    for (file_name in file_names) {
+        get_latest(file_name, app_dir)
+    }
+}
 
+# Files to update
+file_names <- c('V_GPP_USER_LOG.csv', 
+                'V_GLOBAL_GPP_ALLOWED_USER.csv',
+                'velocity_product_performance_detail.csv', 
+                'GPP_PRODUCT_TRAIT.csv')
 
-global_allowed_user_file <- 'V_GLOBAL_GPP_ALLOWED_USER.csv'
-get_latest(global_allowed_user_file,app_dir)
+# Update files
+update_and_get_latest(file_names, app_dir)
 
-
-#gpp_file <- "velocity_product_performance_detail.txt"
-gpp_file <- "velocity_product_performance_detail.csv"
-get_latest(gpp_file,app_dir)
-
-# uom_file <- 'unit_conversion.txt'
-# get_latest(uom_file,app_dir)
-# 
-product_trait_file <- 'GPP_PRODUCT_TRAIT.csv'
-get_latest(product_trait_file,app_dir)
-
-global_allowed_user_df_0 <- read.csv(paste0(app_dir,'/',global_allowed_user_file),na.strings = c(''),stringsAsFactors = F) %>% 
-    dplyr::mutate(USER_ID=tolower(CWID),EMAIL=tolower(EMAIL), USER_ID_V=paste0(USER_ID,'_v')) %>% 
-    dplyr::select(REGION,USER_ID,EMAIL,USER_ID_V)  %>% 
-    dplyr::distinct() # %>%
+# Read and process global_allowed_user_file
+global_allowed_user_file <- file.path(app_dir, 'V_GLOBAL_GPP_ALLOWED_USER.csv')
+global_allowed_user_df_0 <- read.csv(global_allowed_user_file, na.strings = c(''), stringsAsFactors = FALSE) %>%
+    dplyr::mutate(USER_ID = tolower(CWID), EMAIL = tolower(EMAIL), USER_ID_V = paste0(USER_ID, '_v')) %>%
+    dplyr::select(REGION, USER_ID, EMAIL, USER_ID_V) %>%
+    dplyr::distinct()
