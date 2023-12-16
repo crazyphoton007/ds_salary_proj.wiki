@@ -1,34 +1,51 @@
-library(data.table)
-library(dplyr)
+ui <- fluidPage(title="Prod_Perf",
+                
+                tags$style(type="text/css",
+                           ".shiny-output-error { visibility: hidden; }",
+                           ".shiny-output-error:before { visibility: hidden; }"
+                ),
+                
+                
+                tabsetPanel(id='inTabSet',
+                            tabPanel("Select_Data",
+                                     textOutput("user"),
+                                     DT::dataTableOutput("x"),
+                                     actionButton('submit_selectedData', 'Show selected data')
+                            ),
+                            tabPanel("Output_Data",
+                                     DT::dataTableOutput('y'),
+                                     # reactableOutput("y1"),
+                                     #verbatimTextOutput("selected"),
+                                     # reactableOutput("table1")
+                                     #tableOutput("y2"),
+                                     
+                                     # textInput("sort_columns","Columns to sort by","GROWER,LOCID,STATE,COUNTY,PRODUCT,RM,REP,MST_BE,TWT_BE,desc(YLD_BE)"),
+                                     # textInput("sort_columns","Columns to sort by","desc(YLD_BE),MST_BE,TWT_BE,PRODUCT,RM"),
+                                     selectizeInput("st_columns","Columns to sort by",c("desc(FIELD_NAME)","desc(PRODUCT)","desc(RM)",
+                                                                                        "desc(YLD)","desc(LYLD)",
+                                                                                        "desc(MST)","desc(TWT)",
+                                                                                        "FIELD_NAME","PRODUCT","RM",
+                                                                                        "LYLD",
+                                                                                        "MST","TWT","YLD"),multiple=TRUE),
+                                     #textInput("min_rep","Minimum rep","1"),
+                                     # textOutput("ss_column"),
+                                     # downloadButton("download_pdf", "Download PDF"),
+                                     uiOutput("downloadData") #,
+                                     # downloadButton("download_csv", "Download CSV")
+                            ),
+                            # tabPanel("Explore_Product",
+                            #          DT::dataTableOutput('z') #,
+                            #          # downloadButton("download_pdf", "Generate PDF")
+                            # )
+                            tabPanel("Usage_Log",
+                                     DT::dataTableOutput("usage_log")
+                            ),
+                            tabPanel("Help", 
+                                     # mainPanel((""),
+                                     includeHTML("helpFile.html")
+                                     # ) 
+                                     
+                            )
+                )
+)
 
-# Read the gpp_file into a data.table
-gpp_file_path <- file.path(app_dir, gpp_file)
-in_df_0 <- fread(gpp_file_path, na.strings = c('')) %>%
-    .[!(product %chin% c('NO-DATA'))] %>%
-    .[, `:=`(rm = ifelse(is.na(rm), NA, rm),
-             region = ifelse(is.na(region), 'NA', region),
-             num_value = v_trait)] %>%
-    .[, planting_year := as.character(planting_year)]
-
-# Standardize column names to uppercase
-unify_column_name(in_df_0, 'u')
-
-# Merge with product_trait_df
-# Ensure product_trait_df is read and available in the environment
-in_df <- merge(in_df_0, product_trait_df, by = c('REGION', 'CROP', 'PRODUCT'), all.x = TRUE)
-
-# Define choice columns
-choice_column_v <- c('CROP', 'PLANTING_YEAR', 'SEASON', 'STAGE', 'REGION', 'TRAIT', 'V_TRAIT', 'COUNTRY', 'STATE', 'COUNTY', 'OWNERS', 'HOMESITE_NAME', 'FIELD_NAME', 'RM', 'BRAND_NAME', 'PRODUCT')
-
-# Subset the data
-choice_df <- in_df_0[, ..choice_column_v]
-setkey(choice_df)
-choice_df <- unique(choice_df)
-
-# Default values
-default_crop <- 'Corn'
-default_region <- 'NA'
-default_country <- "United States of America"
-
-# Node name processing
-nodename <- gsub("-", "_", Sys.info()[['nodename']])
