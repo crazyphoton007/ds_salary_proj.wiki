@@ -1,29 +1,39 @@
-get_latest(log_file,app_dir)
-
-get_latest <- function (fileName,app_dir) {
-    
-    targetBucket<-'bay-breeding-np-nadit-635590664227'
+get_latest <- function(fileName, app_dir) {
+    # Constants for S3 bucket and path
+    targetBucket <- 'bay-breeding-np-nadit-635590664227'
     targetPath <- '/applications/R_SHINY/product_performance'
-    
-    
-    savedObject <- paste0(app_dir,'/',fileName)
-    targetObject <- paste0(targetPath,'/',fileName)
-    h<-head_object(targetObject, bucket = targetBucket)
-    
-    
+
+    # Construct file paths
+    savedObject <- file.path(app_dir, fileName)
+    targetObject <- file.path(targetPath, fileName)
+
+    # Error handling for S3 object retrieval
+    tryCatch({
+        h <- head_object(targetObject, bucket = targetBucket)
+    }, error = function(e) {
+        stop("Failed to retrieve object head from S3: ", e$message)
+    })
+
+    # Extract last modified timestamp
     last_modified <- unlist(list(attributes(h)[["last-modified"]]))
-    
-    timestampfile <-paste0(app_dir,'/',fileName,"_last_modified_",".txt")
-    
-    if(file.exists(timestampfile)) {
-        old_last_modified<-readLines(timestampfile)
+
+    # Construct path for the timestamp file
+    timestampfile <- file.path(app_dir, paste0(fileName, "_last_modified_", ".txt"))
+
+    # Read last modified time from the local file
+    old_last_modified <- if (file.exists(timestampfile)) {
+        readLines(timestampfile)
     } else {
-        old_last_modified<-''
+        ''
     }
-    
-    if (! identical(last_modified,old_last_modified) ) {
-       
-        downloadedFile<-save_object(targetObject, bucket = targetBucket, file = savedObject)
-        write(last_modified,file=timestampfile,ncolumns=1,append=FALSE,sep="")
+
+    # Update local file if the timestamp differs
+    if (!identical(last_modified, old_last_modified)) {
+        tryCatch({
+            save_object(targetObject, bucket = targetBucket, file = savedObject)
+            write(last_modified, file = timestampfile, ncolumns = 1, append = FALSE, sep = "")
+        }, error = function(e) {
+            stop("Failed to update local file from S3: ", e$message)
+        })
     }
 }
