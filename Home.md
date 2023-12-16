@@ -1,43 +1,47 @@
-ui <- fluidPage(
-    title = "Prod_Perf",
-
-    # Style to hide shiny output errors
-    tags$style(type = "text/css",
-               ".shiny-output-error { visibility: hidden; }",
-               ".shiny-output-error:before { visibility: hidden; }"
-    ),
-
-    # Tabset Panel
-    tabsetPanel(id = 'inTabSet',
-
-        # Tab for Data Selection
-        tabPanel("Select_Data",
-                 textOutput("user"),
-                 DT::dataTableOutput("x"),
-                 actionButton('submit_selectedData', 'Show selected data')
-        ),
-
-        # Tab for Displaying Output Data
-        tabPanel("Output_Data",
-                 DT::dataTableOutput('y'),
-                 selectizeInput("st_columns", "Columns to sort by",
-                                choices = c("desc(FIELD_NAME)", "desc(PRODUCT)", "desc(RM)",
-                                            "desc(YLD)", "desc(LYLD)",
-                                            "desc(MST)", "desc(TWT)",
-                                            "FIELD_NAME", "PRODUCT", "RM",
-                                            "LYLD",
-                                            "MST", "TWT", "YLD"), multiple = TRUE),
-                 uiOutput("downloadData")
-        ),
-
-        # Tab for Usage Log
-        tabPanel("Usage_Log",
-                 DT::dataTableOutput("usage_log")
-        ),
-
-        # Help Tab
-        tabPanel("Help", 
-                 includeHTML("helpFile.html")
-        )
-    )
-)
+server <- function(input, output, session) {
+    
+    # Monsanto server
+    userMonsanto<-reactive({
+        user1<-ifelse(is.null(session$user),'nobody',tolower(session$user))
+        print(paste('HERE1',user1))
+        user1
+    })
+    
+    # Amazon AWS environment
+    userAmazon<-reactive({
+        query <- parseQueryString(session$clientData$url_search)
+        user2 <- ifelse(is.null(query$user),'nobody',tolower(query$user))
+        print(paste('HERE2',user2))
+        user2
+        
+    })
+    
+    curUser <- reactive ({
+        if(userMonsanto() == 'nobody') {
+            if(userAmazon() == 'nobody') {
+                uid = 'nobody'
+            } else {
+                uid = userAmazon()
+            }
+        } else {
+            uid = userMonsanto()
+        }
+        print(paste('HERE:',uid))
+        uid
+    })
+    
+    # show the rows of the column REGION, could be expanded to include other columns for finer control if needed
+    allowedToView_df <- reactive({
+        thisUser <- curUser()
+        # thisUser <- 'nobody'
+        # thisUser <- 'xxli4_v'
+        viewUser<- global_allowed_user_df %>%
+            dplyr::filter( (EMAIL==thisUser) | (USER_ID==thisUser) | (USER_ID_V==thisUser) ) %>% 
+            # dplyr::filter( (USER_ID=='nobody') | (USER_ID_V=='nobody_v') ) %>% 
+            dplyr::select(-c(USER_ID,USER_ID_V,EMAIL)) 
+        
+        # viewUser <- as.data.frame(unclass(viewUser)) 
+        
+        # viewUser[sapply(viewUser, is.character)] <- lapply(viewUser[sapply(viewUser, is.character)], as.factor)
+        return(viewUser)
+    })
