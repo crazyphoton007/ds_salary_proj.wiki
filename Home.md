@@ -1,34 +1,28 @@
-server <- function(input, output, session) {
-    
-    # Monsanto server
-    userMonsanto<-reactive({
-        user1<-ifelse(is.null(session$user),'nobody',tolower(session$user))
-        print(paste('HERE1',user1))
-        user1
-    })
-    
-    # Amazon AWS environment
-    userAmazon<-reactive({
-        query <- parseQueryString(session$clientData$url_search)
-        user2 <- ifelse(is.null(query$user),'nobody',tolower(query$user))
-        print(paste('HERE2',user2))
-        user2
-        
-    })
-    
-    curUser <- reactive ({
-        if(userMonsanto() == 'nobody') {
-            if(userAmazon() == 'nobody') {
-                uid = 'nobody'
-            } else {
-                uid = userAmazon()
-            }
-        } else {
-            uid = userMonsanto()
-        }
-        print(paste('HERE:',uid))
-        uid
-    })
+# Function to get user from session or query
+getUser <- function(source, key) {
+    user <- ifelse(is.null(source[[key]]), 'nobody', tolower(source[[key]]))
+    print(paste('HERE:', user))
+    user
+}
+
+# Monsanto server
+userMonsanto <- reactive({
+    getUser(session, 'user')
+})
+
+# Amazon AWS environment
+userAmazon <- reactive({
+    query <- parseQueryString(session$clientData$url_search)
+    getUser(query, 'user')
+})
+
+# Determine the current user
+curUser <- reactive({
+    user <- ifelse(userMonsanto() != 'nobody', userMonsanto(), userAmazon())
+    print(paste('HERE:', user))
+    user
+})
+
     
     # show the rows of the column REGION, could be expanded to include other columns for finer control if needed
     allowedToView_df <- reactive({
