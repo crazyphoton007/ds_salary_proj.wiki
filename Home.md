@@ -1,6 +1,7 @@
-git filter-branch --force --index-filter \
-'git rm --cached --ignore-unmatch velocity_product_performance_detail.csv' \
---prune-empty --tag-name-filter cat -- --all
+## Data Files
 
+The dataset for our project is too large to be hosted directly in this repository. It can be accessed and downloaded from the following Amazon S3 link:
 
-git push origin main --force
+[Download Dataset](s3://your-bucket-name/path/to/velocity_product_performance_detail.csv)
+
+Note: Replace `your-bucket-name` and `path/to/velocity_product_performance_detail.csv` with the actual bucket name and file path in your S3.
