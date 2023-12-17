@@ -1,3 +1,7 @@
+library(shiny)
+library(shinythemes)
+library(DT)
+
 ui <- fluidPage(
   theme = shinytheme("spacelab"), # Apply a Bootstrap theme
   
@@ -33,6 +37,11 @@ ui <- fluidPage(
   ),
   
   title = "Prod_Perf",
+
+  # Logo
+  div(style = "text-align: center; padding-bottom: 20px;",
+      tags$img(src = "bayer.png", height = "100px")
+  ),
   
   # Style to hide shiny output errors
   tags$style(type = "text/css",
@@ -66,3 +75,9 @@ ui <- fluidPage(
               )
   )
 )
+
+server <- function(input, output) {
+  # Server logic here
+}
+
+shinyApp(ui = ui, server = server)
