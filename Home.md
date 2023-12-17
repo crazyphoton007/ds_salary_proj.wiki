@@ -1,53 +1,34 @@
-# Function to get user from session or query
-getUser <- function(source, key) {
-    user <- ifelse(is.null(source[[key]]), 'nobody', tolower(source[[key]]))
-    print(paste('HERE:', user))
-    user
-}
+# Filter the allowed views for the current user
+allowedToView_df <- reactive({
+    thisUser <- curUser()
+    
+    viewUser <- global_allowed_user_df %>%
+        dplyr::filter(EMAIL == thisUser | USER_ID == thisUser | USER_ID_V == thisUser) %>%
+        dplyr::select(-c(USER_ID, USER_ID_V, EMAIL))
 
-# Monsanto server
-userMonsanto <- reactive({
-    getUser(session, 'user')
+    return(viewUser)
 })
 
-# Amazon AWS environment
-userAmazon <- reactive({
-    query <- parseQueryString(session$clientData$url_search)
-    getUser(query, 'user')
+# Log and display current user information
+output$user <- renderText({
+    # Log current user activity
+    logEntry <- data.frame(
+        USER = curUser(),
+        NODE = nodename,
+        DATE_TIME = format(Sys.time(), "%Y%m%d%H%M%S"),
+        DOWNLOAD = NA
+    )
+    logFilePath <- paste0(app_dir, '/', log_file)
+    fwrite(logEntry, logFilePath, append = TRUE)
+    
+    # Update and retrieve the latest log information
+    get_latest(log_file, app_dir)
+    put_latest(log_file, app_dir)
+    
+    # Display welcome message
+    paste0("welcome ", curUser())
 })
 
-# Determine the current user
-curUser <- reactive({
-    user <- ifelse(userMonsanto() != 'nobody', userMonsanto(), userAmazon())
-    print(paste('HERE:', user))
-    user
-})
-
-    
-    # show the rows of the column REGION, could be expanded to include other columns for finer control if needed
-    allowedToView_df <- reactive({
-        thisUser <- curUser()
-        # thisUser <- 'nobody'
-        # thisUser <- 'xxli4_v'
-        viewUser<- global_allowed_user_df %>%
-            dplyr::filter( (EMAIL==thisUser) | (USER_ID==thisUser) | (USER_ID_V==thisUser) ) %>% 
-            # dplyr::filter( (USER_ID=='nobody') | (USER_ID_V=='nobody_v') ) %>% 
-            dplyr::select(-c(USER_ID,USER_ID_V,EMAIL)) 
-
-        return(viewUser)
-    })
-    
-    
-    
-    output$user <- renderText({
-        # fwrite(data.frame(USER='nobody',TIME=format(Sys.time(), "%Y%m%d%H%M%S")), paste0(app_dir,'/',log_file),append=T)
-        get_latest(log_file,app_dir)
-        fwrite(data.frame(USER=curUser(),NODE=nodename,DATE_TIME=format(Sys.time(), "%Y%m%d%H%M%S"),DOWNLOAD=NA), paste0(app_dir,'/',log_file),append=T)
-        put_latest(log_file,app_dir)
-        
-        paste0("welcome ",curUser())
-
-    })
     
     
     # may add a filtering step to filter data to keep only rows of with grower codes matching the users prog_code
