@@ -1,45 +1,101 @@
-# Create a final choice dataframe based on user permissions
-final_choice_df <- reactive({
-    user_df <- allowedToView_df()
+ st_column <- reactive({
 
-    f_choice_df_0 <- merge(choice_df, user_df, by = 'REGION')[, ..choice_column_v]
-    setkey(f_choice_df_0)
-    f_choice_df <- unique(f_choice_df_0)
+        input$st_columns %>% 
+            str_replace_all(",", ";") %>% 
+            rlang::parse_exprs()
+    })
 
-    f_choice_df
-})
+    
+    z_data_0 <- reactive ({
+        
+        
+        y <- y_data()[,SEASON:=as.character(SEASON)]  
+        setkey(y)
+        # key(y)
+        setkey(in_df)
+        
+        selected_crop <- y$CROP[1]
+        
+ 
+        df0 <- merge(y,in_df)[,#c('HOMESITE_NAME','FIELD_NAME','STATE','COUNTY','TRAIT','PRODUCT','RM','V_TRAIT','BRAND_NAME', 'POPULATION_PRESCRIBED')
+                              c('HOMESITE_NAME','FIELD_NAME','STATE','COUNTY', 'TRAIT','PRODUCT','RM', 'V_TRAIT','BRAND_NAME')
+                               ][,
+                                 `:=`(ENTRY_MEAN1=round(mean(V_TRAIT,na.rm=TRUE),2), IDX=1:.N),
 
-# Render a datatable based on the final choice dataframe
-output$x <- renderDT({
-    if (1 == 1) {  # This condition seems to be a placeholder. Consider revising it for actual use.
-        ff_choice_df <- final_choice_df()
-        ff_choice_df[, SEASON := factor(SEASON, levels = sort(unique(SEASON), decreasing = TRUE))]
+                                by=c('HOMESITE_NAME','FIELD_NAME','STATE','COUNTY','TRAIT','PRODUCT','BRAND_NAME')
+                                    ][IDX==1,][order(HOMESITE_NAME,FIELD_NAME,STATE,COUNTY, RM,PRODUCT,BRAND_NAME,-TRAIT)]
 
-        DT::datatable(
-            ff_choice_df,
-            filter = list(position = 'top', clear = FALSE),
-            options = list(
-                pageLength = 5,
-                searchCols = list(
-                    NULL,
-                    list(search = default_crop),
-                    list(search = curr_year_c),
-                    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
-                )
-            )
+        
+        df1<-data.table::dcast.data.table(df0,
+
+                                          HOMESITE_NAME+FIELD_NAME+STATE+COUNTY+PRODUCT+RM+BRAND_NAME ~ TRAIT,
+                                          value.var=list('V_TRAIT') 
         )
-    }
-}, server = TRUE)
-
-# Reactive event for button press to update data
-y_data <- eventReactive(input$submit_selectedData, {
-    this_choice_df <- final_choice_df()
-
-    if (!is.null(input$x_rows_selected)) {
-        this_choice_df[input$x_rows_selected, ]
-    } else if (!is.null(input$x_rows_all)) {
-        this_choice_df[input$x_rows_all, ]
-    } else {
-        return(NULL)
-    }
-})
+        
+        
+        df<-df1
+        
+        if (selected_crop %in% c('Corn','Soybeans')) {
+            
+            # if MST_BE, TWT_BE, and YLD_BE are always required even if there is no data
+            if (! ('GYLD_BE' %in% names(df))) {
+              df <- df[,GYLD_BE:=NA]
+            }
+            if (! ('MST_BE' %in% names(df))) {
+                # df <- df %>% dplyr::mutate(MST_BE=NA)
+                df <- df[,MST_BE:=NA]
+            }
+            if (! ('TWT_BE' %in% names(df))) {
+                # df <- df %>% dplyr::mutate(TWT_BE=NA)
+                df <- df[,TWT_BE:=NA]
+            }
+        }
+        
+        if (selected_crop %in% c('Cotton')) {
+            
+            # if MST_BE, TWT_BE, and YLD_BE are always required even if there is no data
+            if (! ('LP' %in% names(df))) {
+                df <- df[,LP:=NA]
+            }
+            if (! ('LYLD_BE' %in% names(df))) {
+              df <- df[,LYLD_BE:=NA]
+            }
+            if (! ('SDCYLD_BE' %in% names(df))) {
+                df <- df[,SDCYLD_BE:=NA]
+            }
+        }
+        
+        
+        if (selected_crop %in% c('Wheat')) {
+          
+          # if MST_BE, TWT_BE, and YLD_BE are always required even if there is no data
+          if (! ('GYLD_BE' %in% names(df))) {
+            df <- df[,GYLD_BE:=NA]
+          }
+          if (! ('MST_BE' %in% names(df)) &  ('MST' %in% names(df))) {
+            df <- df[,MST_BE:=MST]
+          }
+          if (! ('TWT_BE' %in% names(df))) {
+            df <- df[,TWT_BE:=NA]
+          }
+          
+        }
+        
+        if (selected_crop %in% c('OSR-Canola')) {
+          
+          # if MST_BE, TWT_BE, and YLD_BE are always required even if there is no data
+          if (! ('GYLD_BE' %in% names(df))) {
+            df <- df[,GYLD_BE:=NA]
+          }
+          if (! ('MST_BE' %in% names(df))) {
+            df <- df[,MST_BE:=NA]
+          }
+          if (! ('TWT_BE' %in% names(df))) {
+            df <- df[,TWT_BE:=NA]
+          }
+          
+        }
+        
+        
+        df
+    })
