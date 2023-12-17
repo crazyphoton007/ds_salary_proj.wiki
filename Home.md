@@ -2,75 +2,55 @@ library(shiny)
 library(shinythemes)
 library(DT)
 
-# Define UI
 ui <- fluidPage(
-  theme = shinytheme("cerulean"), # Apply a Bootstrap theme
+  theme = shinytheme("flatly"),  # Apply a Bootstrap theme
 
-  # Custom Styles for Grey and Dark Grey Backgrounds
-  tags$head(
-    tags$style(HTML("
-      body {
-        background-color: #f2f2f2; /* Light grey background */
-      }
-      .tab-content {
-        background-color: #d9d9d9; /* Slightly darker grey for tab content area */
-      }
-      .panel {
-        background-color: #a6a6a6; /* Medium grey for panels */
-        color: #333; /* Dark text for better contrast */
-      }
-      .panel-heading {
-        background-color: #808080; /* Dark grey for panel headings */
-        color: white; /* White text for better contrast */
-      }
-      .navbar {
-        background-color: #4d4d4d; /* Dark grey for navigation bar */
-      }
-      .navbar-default .navbar-nav>.active>a {
-        background-color: #5c5c5c; /* Slightly lighter grey for active tab */
-        color: white;
-      }
-      .btn-primary {
-        background-color: #5c5c5c; /* Match buttons to active tab color */
-        border-color: #4d4d4d;
-      }
-    "))
-  ),
+  titlePanel("My Shiny App"),  # Title of the app
 
-  title = "Prod_Perf",
+  sidebarLayout(
+    sidebarPanel(
+      # Insert the logo image above the search bar
+      tags$img(src = "bayer.png", height = "100px", style = "display: block; margin-left: auto; margin-right: auto; margin-bottom: 20px;"),
 
-  # Style to hide shiny output errors
-  tags$style(type = "text/css",
-             ".shiny-output-error { visibility: hidden; }",
-             ".shiny-output-error:before { visibility: hidden; }"
-  ),
-  
-  # Tabset Panel
-  tabsetPanel(id = 'inTabSet',
-    tabPanel("Select_Data",
-             textOutput("user"),
-             DT::dataTableOutput("x"),
-             actionButton('submit_selectedData', 'Show selected data', class = "btn-primary")
+      # Search bar (selectize input) and other inputs
+      selectizeInput("st_columns", "Columns to sort by",
+                     choices = c("desc(FIELD_NAME)", "desc(PRODUCT)", "desc(RM)",
+                                 "desc(YLD)", "desc(LYLD)",
+                                 "desc(MST)", "desc(TWT)",
+                                 "FIELD_NAME", "PRODUCT", "RM",
+                                 "LYLD",
+                                 "MST", "TWT", "YLD"), 
+                     multiple = TRUE),
+      
+      # Additional sidebar content can be added here
     ),
-    tabPanel("Output_Data",
-             DT::dataTableOutput('y'),
-             selectizeInput("st_columns", "Columns to sort by",
-                            choices = c("desc(FIELD_NAME)", "desc(PRODUCT)", "desc(RM)",
-                                        "desc(YLD)", "desc(LYLD)",
-                                        "desc(MST)", "desc(TWT)",
-                                        "FIELD_NAME", "PRODUCT", "RM",
-                                        "LYLD",
-                                        "MST", "TWT", "YLD"), multiple = TRUE),
-             uiOutput("downloadData")
-    ),
-    tabPanel("Usage_Log",
-             DT::dataTableOutput("usage_log")
-    ),
-    tabPanel("Help", 
-             includeHTML("helpFile.html")
+    
+    mainPanel(
+      # Main panel content goes here
+      tabsetPanel(id = 'inTabSet',
+        tabPanel("Select_Data",
+                 textOutput("user"),
+                 DT::dataTableOutput("x"),
+                 actionButton('submit_selectedData', 'Show selected data')
+        ),
+        tabPanel("Output_Data",
+                 DT::dataTableOutput('y')
+                 # Add more content if needed
+        ),
+        tabPanel("Usage_Log",
+                 DT::dataTableOutput("usage_log")
+                 # Add more content if needed
+        ),
+        tabPanel("Help", 
+                 includeHTML("helpFile.html")
+        )
+      )
     )
   )
 )
 
-# Run the app
-shinyApp(ui = ui, server = function(input, output) {})
+server <- function(input, output) {
+  # Server logic for the app
+}
+
+shinyApp(ui = ui, server = server)
