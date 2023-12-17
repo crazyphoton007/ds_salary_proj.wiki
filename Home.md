@@ -4,31 +4,35 @@ library(DT)
 
 # Define UI
 ui <- fluidPage(
-  theme = shinytheme("cerulean"), # Apply the Cerulean Bootstrap theme
+  theme = shinytheme("cerulean"), # Apply a Bootstrap theme
 
-  # Custom Styles
+  # Custom Styles for Grey and Dark Grey Backgrounds
   tags$head(
     tags$style(HTML("
+      body {
+        background-color: #f2f2f2; /* Light grey background */
+      }
       .tab-content {
-        background-color: #f7f7f7;
-      }
-      .navbar {
-        background-color: #0044cc;
-      }
-      .navbar-default .navbar-nav>.active>a {
-        background-color: #007bff;
-        color: white;
+        background-color: #d9d9d9; /* Slightly darker grey for tab content area */
       }
       .panel {
-        border-color: #007bff;
+        background-color: #a6a6a6; /* Medium grey for panels */
+        color: #333; /* Dark text for better contrast */
       }
       .panel-heading {
-        background-color: #007bff;
+        background-color: #808080; /* Dark grey for panel headings */
+        color: white; /* White text for better contrast */
+      }
+      .navbar {
+        background-color: #4d4d4d; /* Dark grey for navigation bar */
+      }
+      .navbar-default .navbar-nav>.active>a {
+        background-color: #5c5c5c; /* Slightly lighter grey for active tab */
         color: white;
       }
       .btn-primary {
-        background-color: #007bff;
-        border-color: #007bff;
+        background-color: #5c5c5c; /* Match buttons to active tab color */
+        border-color: #4d4d4d;
       }
     "))
   ),
