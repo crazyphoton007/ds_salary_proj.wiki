@@ -1,96 +1,49 @@
-library(shiny)
-library(shinythemes)
-library(DT)
+ubuntu@run-657d44d7de9fd03353e03a77-9dt8r:/mnt/cfp_green_nexus$ git commit -m " added"
+[main 24a04ae]  added
+ 10 files changed, 639442 insertions(+)
+ create mode 100644 GPP_PRODUCT_TRAIT.csv
+ create mode 100644 V_GLOBAL_GPP_ALLOWED_USER.csv
+ create mode 100644 V_GPP_USER_LOG.csv
+ create mode 100644 app.R
+ create mode 100644 create_manifest.R
+ create mode 100644 helpFile.html
+ create mode 100644 manifest.json
+ create mode 100644 report1.Rmd
+ create mode 100644 velocity_product_performance_detail.csv
+ create mode 100644 www/bayer.png
+ubuntu@run-657d44d7de9fd03353e03a77-9dt8r:/mnt/cfp_green_nexus$ git push origin main
+Username for 'https://github.com': bayer-int
+Password for 'https://bayer-int@github.com':
+Counting objects: 13, done.
+Delta compression using up to 8 threads.
+Compressing objects: 100% (12/12), done.
+Writing objects: 100% (13/13), 6.31 MiB | 2.52 MiB/s, done.
+Total 13 (delta 0), reused 0 (delta 0)
+remote: error: Trace: 766e9b500a3b49115894e5fb31531c536be93df1ea6ec0ec72860f96ee4c3cc9
+remote: error: See https://gh.io/lfs for more information.
+remote: error: File velocity_product_performance_detail.csv is 200.68 MB; this exceeds GitHub's file size limit of 100.00 MB
+remote: error: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.
+To https://github.com/bayer-int/cfp_green_nexus.git
+ ! [remote rejected] main -> main (pre-receive hook declined)
+error: failed to push some refs to 'https://github.com/bayer-int/cfp_green_nexus.git'
+ubuntu@run-657d44d7de9fd03353e03a77-9dt8r:/mnt/cfp_green_nexus$ git status
+On branch main
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
 
-ui <- fluidPage(
-  theme = shinytheme("spacelab"), # Apply a Bootstrap theme
-  
-  # Custom Styles for Grey and Dark Grey Backgrounds
-  tags$head(
-    tags$style(HTML("
-      body {
-        background-color: #f2f2f2; /* Light grey background */
-        font-size: 110%; /* Increase font size */
-      }
-      .tab-content {
-        background-color: #d9d9d9; /* Slightly darker grey for tab content area */
-      }
-      .panel {
-        background-color: #a6a6a6; /* Medium grey for panels */
-        color: #333; /* Dark text for better contrast */
-      }
-      .panel-heading {
-        background-color: #808080; /* Dark grey for panel headings */
-        color: white; /* White text for better contrast */
-      }
-      .navbar {
-        background-color: #4d4d4d; /* Dark grey for navigation bar */
-      }
-      .navbar-default .navbar-nav>.active>a {
-        background-color: #5c5c5c; /* Slightly lighter grey for active tab */
-        color: white;
-      }
-      .btn-primary {
-        background-color: #5c5c5c; /* Match buttons to active tab color */
-        border-color: #4d4d4d;
-      }
-      .custom-logo {
-        margin-top: 20px; /* Adds space above the logo */
-      }
-      .search-icon {
-        margin-right: 5px;
-      }
-    "))
-  ),
-  
-  title = "Prod_Perf",
-
-  # Logo with added top margin
-  div(style = "text-align: center;",
-      tags$img(src = "bayer.png", height = "100px", class = "custom-logo")
-  ),
-  
-  # Style to hide shiny output errors
-  tags$style(type = "text/css",
-             ".shiny-output-error { visibility: hidden; }",
-             ".shiny-output-error:before { visibility: hidden; }"
-  ),
-  
-  # Tabset Panel with Search Icon
-  tabsetPanel(id = 'inTabSet',
-    tabPanel("Select_Data",
-      div(style = "display: flex; align-items: center;",
-          span(class = "fa fa-search search-icon"),
-          textOutput("user")
-      ),
-      DT::dataTableOutput("x"),
-      actionButton('submit_selectedData', 'Show selected data', class = "btn-primary")
-    ),
-    tabPanel("Output_Data",
-      div(style = "display: flex; align-items: center;",
-          span(class = "fa fa-search search-icon"),
-          selectizeInput("st_columns", "Columns to sort by",
-                         choices = c("desc(FIELD_NAME)", "desc(PRODUCT)", "desc(RM)",
-                                     "desc(YLD)", "desc(LYLD)",
-                                     "desc(MST)", "desc(TWT)",
-                                     "FIELD_NAME", "PRODUCT", "RM",
-                                     "LYLD",
-                                     "MST", "TWT", "YLD"), multiple = TRUE)
-      ),
-      DT::dataTableOutput('y'),
-      uiOutput("downloadData")
-    ),
-    tabPanel("Usage_Log",
-      DT::dataTableOutput("usage_log")
-    ),
-    tabPanel("Help", 
-      includeHTML("helpFile.html")
-    )
-  )
-)
-
-server <- function(input, output) {
-  # Server logic here
-}
-
-shinyApp(ui = ui, server = server)
+nothing to commit, working tree clean
+ubuntu@run-657d44d7de9fd03353e03a77-9dt8r:/mnt/cfp_green_nexus$ git push origin main
+Username for 'https://github.com': bayer-int
+Password for 'https://bayer-int@github.com':
+Counting objects: 13, done.
+Delta compression using up to 8 threads.
+Compressing objects: 100% (12/12), done.
+Writing objects: 100% (13/13), 6.31 MiB | 2.72 MiB/s, done.
+Total 13 (delta 0), reused 0 (delta 0)
+remote: error: Trace: 9c59433b54c5c9008740df2f9dc93e259fadedd3fd5341242895957b56fab530
+remote: error: See https://gh.io/lfs for more information.
+remote: error: File velocity_product_performance_detail.csv is 200.68 MB; this exceeds GitHub's file size limit of 100.00 MB
+remote: error: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.
+To https://github.com/bayer-int/cfp_green_nexus.git
+ ! [remote rejected] main -> main (pre-receive hook declined)
+error: failed to push some refs to 'https://github.com/bayer-int/cfp_green_nexus.git'
