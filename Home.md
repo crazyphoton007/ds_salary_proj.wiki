@@ -1,7 +1,7 @@
 rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, stages = c("PS1", "PS2", "PS2.5", "PS3", "PS4")) {
-  # Define the stages you want to display
-  desired_levels <- c("PS1", "PS2", "PS2.5", "PS3", "PS4")
-  
+  # Define the desired stages
+  desired_levels <- stages
+
   # Create all combinations of factors
   complete_data <- expand.grid(
     STAGE = desired_levels,
@@ -9,30 +9,33 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, st
     stringsAsFactors = FALSE
   )
 
-  # Join with the main data
+  # Join with your data
   data <- left_join(complete_data, data, by = c("STAGE", "MARKET"))
 
-  # Replace NA win rates with 0 and round
+  # Replace NA values in win_rate with 0
   data$win_rate[is.na(data$win_rate)] <- 0
+
+  # Convert win_rate to percentage and round
   data$win_rate <- round(data$win_rate * 100, 1)
 
-  # Filter data to include only desired stages and market groups, and exclude NAs in STAGE
+  # Filter and mutate data
   data <- data %>%
-    filter(MARKET %in% rm_group, STAGE %in% desired_levels, !is.na(STAGE)) %>%
+    filter(MARKET %in% rm_group, STAGE %in% desired_levels) %>%
     mutate(
       MARKET = factor(MARKET, levels = rm_group),
-      STAGE = factor(STAGE, levels = stages)
+      STAGE = factor(STAGE, levels = desired_levels)
     )
 
-  # Check if data is empty after filtering
+  # Check if data frame is empty
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
     return()
   }
 
-  # Plotting code
+  # Plotting
   p <- ggplot(data, aes(x = STAGE, y = win_rate, fill = before_after_stage)) +
     geom_bar(stat = "identity", position = "dodge", alpha = 0.7) +
+    # Updated label handling to account for NA values
     geom_text(aes(label = ifelse(win_rate == 0, "", win_rate)),
               position = position_dodge(width = 1), size = 4, color = "white", vjust = label_shift - 0.5) +
     coord_cartesian(ylim = ylim) +
@@ -55,6 +58,5 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, st
       plot.margin = unit(c(1, 1, 1, 1), "lines")
     )
 
-  # Print the plot
   print(p)
 }
