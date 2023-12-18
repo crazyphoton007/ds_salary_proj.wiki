@@ -1,6 +1,18 @@
-<Error>
-<Code>AccessDenied</Code>
-<Message>Access Denied</Message>
-<RequestId>38NQY68TVVYN8NKX</RequestId>
-<HostId>EbfvVSiWBPRV6/WS6WmXXJXbZZVP4cLyS5KB1F/+kclWSLhMLe6LmTxWMbbyL+Uxvkim8nC2Bd49CVTXbb2MYA==</HostId>
-</Error>
+{
+    "Version": "2012-10-17",
+    "Id": "BucketFullAccessPolicy",
+    "Statement": [
+        {
+            "Sid": "S3FullAccess",
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": "arn:aws:iam::635590664227:role/bay-breeding-np-nadit-role"
+            },
+            "Action": "s3:*",
+            "Resource": [
+                "arn:aws:s3:::bay-breeding-np-nadit-635590664227",
+                "arn:aws:s3:::bay-breeding-np-nadit-635590664227/*"
+            ]
+        }
+    ]
+}
