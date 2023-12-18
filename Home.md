@@ -1,33 +1,7 @@
-rm_winrate_barplot(data = df_winrate_common_checks_before_after, rm_group = c("RM120", "RM115", "RM110", "RM105", "RM100", "RM095"), 
-           label_shift = win_y_label_shift,
-           ylim = win_y_range,
-           facet_ncol = 2)
+I am Vikas, and we had a discussion about two weeks ago regarding the Associate Manager Business Analytics role. I am writing to inquire if there have been any updates or developments regarding this position.
 
-rm_winrate_barplot(data = df_winrate_common_checks_before_after, rm_group = c("RM090", "RM085", "RM080", "RM075", "RM070"), 
-           label_shift = win_y_label_shift,
-           ylim = win_y_range,
-           facet_ncol = 2)
+As I mentioned during our conversation, my current contract with Bayer is coming to an end on December 22. I am very interested in the opportunity to join your team and believe that my skills and experience would be a valuable addition.
 
-rm_winrate_barplot(data = df_winrate_pioneer_before_after, rm_group = c("RM120", "RM115", "RM110", "RM105", "RM100", "RM095"), 
-           label_shift = win_y_label_shift,
-           ylim = win_y_range,
-           facet_ncol = 2,
-           stages = c("PS3", "PS4"))
+I would greatly appreciate it if you could review my application and consider me for the interview process. Your consideration in this matter is highly appreciated, and I am looking forward to the possibility of contributing to your organization.
 
-rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, stages = c("PS1", "PS2", "PS2.5", "PS3", "PS4")) {
-  # ... [existing setup code] ...
-
-  # Calculate bar width dynamically
-  calculate_bar_width <- function(group_data) {
-    unique_stages <- length(unique(group_data$STAGE))
-    max_stages <- length(stages)
-    return(min(1, max_stages / unique_stages * 0.7))
-  }
-
-  # Plotting
-  p <- ggplot(data, aes(x = STAGE, y = win_rate, fill = before_after_stage)) +
-    geom_bar(stat = "identity", position = "dodge", aes(width = calculate_bar_width(data)), alpha = 0.7) +
-    # ... [rest of your ggplot code] ...
-
-  print(p)
-}
+Thank you for your time and attention. I am eager to hear back from you.
