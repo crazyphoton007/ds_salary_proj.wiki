@@ -1,18 +1,15 @@
-curl -s https://packagecloud.io/install/repositories/github/git-lfs/script.deb.sh | sudo bash
 
+curr_year_c <- format(Sys.time(),"%Y")
+curr_year <- as.integer(curr_year_c)
 
-git lfs track "*.csv"
+top_dir <- here::here()
 
-git add .
-git commit -m "Add large files using Git LFS"
+repo_dir <- '/repos/v_product_performance_report'
+file_to_search_for_dir <- 'app.R'
 
-
-git filter-branch --force --index-filter \
-"git rm --cached --ignore-unmatch velocity_product_performance_detail.csv" \
---prune-empty --tag-name-filter cat -- --all
-
-git push origin main --force
-
-
-git reflog expire --expire=now --all
-git gc --prune=now
+app_dir <- ifelse(file.exists(paste0(top_dir,'/',file_to_search_for_dir)),top_dir,
+                  ifelse(file.exists(paste0(top_dir,'/inst/app/',file_to_search_for_dir)),paste0(top_dir,'/inst/app'),
+                         ifelse(file.exists(paste0(repo_dir,'/inst/app/',file_to_search_for_dir)),paste0(repo_dir,'/inst/app'),
+                                'NOT_SURE_WHERE_IS_APP_DIR')
+                  )
+)
