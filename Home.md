@@ -9,37 +9,41 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   data <- data %>%
     mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
 
-  
   data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.99)
 
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
-    ggplot(data = data,
-           aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
-      geom_bar(stat = "identity", position = "dodge", aes(width = bar_width)) + # Using bar_width here
+    ggplot(data = data, aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
+      geom_bar(stat = "identity", position = "dodge", alpha = 0.7, aes(width = bar_width)) + # Adjusted bar aesthetics
       geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
-                position = position_dodge(width = 0.7), size = 3.5, color = "black", vjust = -0.3) +
+                position = position_dodge(width = 0.7), size = 5, color = "white", vjust = label_shift - (-1.8)) + # Adjusted text placement
       coord_cartesian(ylim = ylim) +
-      scale_fill_manual(name = "",
-                        labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
-                        values = c("Short" = "#00A5CF", "Tall" = "#29BF12")) +
+      scale_fill_manual(
+        values = c("Short" = "#149A40", "Tall" = "#81CFEB"),  # Adjusted color scheme
+        labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
+        name = NULL
+      ) +
       facet_wrap(~ MARKET, ncol = facet_ncol) +
-      labs(y = "", x = "") +
-      theme_minimal(base_size = 14) +
+      theme_minimal() +
       theme(
-        strip.background = element_rect(fill = "white"),
-        strip.text = element_text(size = 16, face = "bold"),
-        panel.background = element_rect(fill = "white"),
-        panel.grid.major.y = element_line(color = "grey90", size = 0.2),
-        panel.grid.minor.y = element_blank(),
+        legend.position = "bottom",
+        panel.border = element_rect(colour = "black", fill = NA),
+        strip.background = element_rect(colour = "black", fill = NA),
+        panel.background = element_rect(fill = "#00000080", colour = NA),
+        plot.background = element_rect(fill = "#00000080", colour = NA),
+        panel.grid.major.y = element_line(color = "darkgray", size = 0.28),
+        panel.grid.minor.y = element_line(color = "darkgray", size = 0.10),
         panel.grid.major.x = element_blank(),
-        axis.text.x = element_text(color = "black"),
+        panel.grid.minor.x = element_blank(),
+        axis.text.x = element_text(angle = 90, hjust = 1, color = "black"),
         axis.text.y = element_text(color = "black"),
         axis.ticks.x = element_line(color = "black"),
         axis.title = element_blank(),
-        plot.margin = margin(5, 5, 5, 5),
-        legend.position = "bottom"
-      )
+        plot.margin = unit(c(1, 1, 1, 1), "lines")
+      ) +
+      labs(y = "", x = "")
   }
 }
+
+# Note: Ensure that 'label_shift' is defined before using this function
