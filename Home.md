@@ -1,34 +1,30 @@
-rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
-  data <- data %>% 
-    filter(MARKET %in% rm_group) %>% 
-    mutate(MARKET = factor(MARKET, levels = rm_group))
-  
-  data <- data.table(data)[!is.na(yield_delta_mean)]
+
+rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
+  data <- data %>%
+    filter(MARKET %in% rm_group) %>%
+    mutate(MARKET = factor(MARKET, levels = rm_group)) %>%
+    mutate(win_rate = round(win_rate * 100, 1))
+
+  data <- data.table(data)[!is.na(win_rate)]
   data[, STAGE := as.character(STAGE)]
   data <- data %>%
     mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
 
   data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.99)
   
-  # Adjust y-position for labels to be within the bars
-  data <- data %>%
-    mutate(text_position = case_when(
-      yield_delta_mean >= 0 ~ yield_delta_mean + (label_shift * 0.05 * max(ylim)),
-      yield_delta_mean < 0  ~ yield_delta_mean - (label_shift * 0.05 * max(ylim))
-    ))
+  bar_dodge_width <- 0.989
+  text_dodge_width <- bar_dodge_width
 
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
-    ggplot(data = data,
-           aes(STAGE, yield_delta_mean, label = round(yield_delta_mean, 1), fill = CROP_TRAIT_TYPE_C)) +
-      geom_bar(stat = "identity", position = position_dodge(width = 0.989), alpha = 0.7, aes(width = bar_width)) +
-      geom_text(aes(y = text_position),
-                position = position_dodge(width = 0.989), size = 4, color = "white",
-                vjust = ifelse(data$yield_delta_mean >= 0, 0.3, 1.7)) +  # Adjust vertical justification
+    ggplot(data = data, aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
+      geom_bar(stat = "identity", position = position_dodge(width = bar_dodge_width), alpha = 0.7, aes(width = bar_width)) + # Adjusted bar aesthetics
+      geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
+                position = position_dodge(width = text_dodge_width), size = 3, color = "white", vjust = label_shift - (2.5)) + 
       coord_cartesian(ylim = ylim) +
       scale_fill_manual(
-        values = c("Short" = "#149A40", "Tall" = "#81CFEB"),
+        values = c("Short" = "#149A40", "Tall" = "#81CFEB"),  # Adjusted color scheme
         labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
         name = NULL
       ) +
