@@ -18,12 +18,12 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
     ggplot(data = data, aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
-      geom_bar(stat = "identity", position = position_dodge(width = bar_dodge_width), alpha = 0.7, aes(width = bar_width)) + # Adjusted bar aesthetics
+      geom_bar(stat = "identity", position = position_dodge(width = bar_dodge_width), alpha = 0.7, aes(width = bar_width)) +
       geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
                 position = position_dodge(width = text_dodge_width), size = 4, color = "white", vjust = label_shift - (2.5)) + 
       coord_cartesian(ylim = ylim) +
       scale_fill_manual(
-        values = c("Short" = "#149A40", "Tall" = "#81CFEB"),  # Adjusted color scheme
+        values = c("Short" = "#149A40", "Tall" = "#81CFEB"),
         labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
         name = NULL
       ) +
