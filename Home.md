@@ -9,11 +9,11 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
     mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
 
   data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.99)
-  
-  # Calculate y-position for labels using text size logic from rm_winrate_barplot
-  data$text_position <- ifelse(data$yield_delta_mean >= 0, 
-                               data$yield_delta_mean + label_shift, 
-                               data$yield_delta_mean - label_shift)
+
+  # Adjust y-position for labels to ensure they are inside the bars
+  data$text_position <- ifelse(data$yield_delta_mean >= 0,
+                               data$yield_delta_mean + label_shift * min(ylim)/5,  # Adjust label position for positive bars
+                               data$yield_delta_mean - label_shift * min(ylim)/5) # Adjust label position for negative bars
 
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
@@ -21,12 +21,12 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
     ggplot(data = data,
            aes(STAGE, yield_delta_mean, label = round(yield_delta_mean, 1), fill = CROP_TRAIT_TYPE_C)) +
       geom_bar(stat = "identity", position = position_dodge(width = 0.989), alpha = 0.7, aes(width = bar_width)) +
-      geom_text(aes(y = text_position), 
-                position = position_dodge(width = 0.989), size = 4, color = "white", 
-                vjust = label_shift - (2.5)) +
+      geom_text(aes(y = text_position),
+                position = position_dodge(width = 0.989), size = 4, color = "white",
+                vjust = ifelse(data$yield_delta_mean >= 0, 1.5, -0.5)) +  # Adjust vertical justification
       coord_cartesian(ylim = ylim) +
       scale_fill_manual(
-        values = c("Short" = "#149A40", "Tall" = "#81CFEB"), 
+        values = c("Short" = "#149A40", "Tall" = "#81CFEB"),
         labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
         name = NULL
       ) +
