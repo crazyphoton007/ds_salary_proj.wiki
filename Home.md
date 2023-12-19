@@ -1,4 +1,3 @@
-
 rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   data <- data %>% 
     filter(MARKET %in% rm_group) %>% 
@@ -11,9 +10,7 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
 
   data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.99)
   
-  
-
-  # Calculate y-position for labels
+  # Calculate y-position for labels using text size logic from rm_winrate_barplot
   data$text_position <- ifelse(data$yield_delta_mean >= 0, 
                                data$yield_delta_mean + label_shift, 
                                data$yield_delta_mean - label_shift)
@@ -23,31 +20,34 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   } else {
     ggplot(data = data,
            aes(STAGE, yield_delta_mean, label = round(yield_delta_mean, 1), fill = CROP_TRAIT_TYPE_C)) +
-      geom_bar(stat = "identity", position = "dodge", alpha = 0.7, aes(width = bar_width)) +
+      geom_bar(stat = "identity", position = position_dodge(width = 0.989), alpha = 0.7, aes(width = bar_width)) +
       geom_text(aes(y = text_position), 
-                position = position_dodge(width = 1), size = 5, color = "black", 
-                vjust = ifelse(data$yield_delta_mean >= 0, -0.5, 1.5)) +
+                position = position_dodge(width = 0.989), size = 4, color = "white", 
+                vjust = label_shift - (2.5)) +
       coord_cartesian(ylim = ylim) +
-      scale_fill_manual(name="", 
-                        labels=c("Short"="Short Checks","Tall"="Tall Checks"),
-                        values=c("Short" = "#00A5CF", "Tall" = "#29BF12")) +
-      ylab("YLD Delta") +
-      facet_wrap(~ MARKET, ncol = facet_ncol, drop = F) +
-      labs(y = "", x = "") +
-      theme_minimal(base_size = 14) +
+      scale_fill_manual(
+        values = c("Short" = "#149A40", "Tall" = "#81CFEB"), 
+        labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
+        name = NULL
+      ) +
+      facet_wrap(~ MARKET, ncol = facet_ncol) +
+      theme_minimal() +
       theme(
-        strip.background = element_rect(fill = "white"),
-        strip.text = element_text(size = 16, face = "bold"),
-        panel.background = element_rect(fill = "white"),
-        panel.grid.major.y = element_line(color = "grey90", size = 0.2),
-        panel.grid.minor.y = element_blank(),
+        legend.position = "bottom",
+        panel.border = element_rect(colour = "black", fill = NA),
+        strip.background = element_rect(colour = "black", fill = NA),
+        panel.background = element_rect(fill = "#00000080", colour = NA),
+        plot.background = element_rect(fill = "#00000080", colour = NA),
+        panel.grid.major.y = element_line(color = "darkgray", size = 0.28),
+        panel.grid.minor.y = element_line(color = "darkgray", size = 0.10),
         panel.grid.major.x = element_blank(),
-        axis.text.x = element_text(color = "black"),
+        panel.grid.minor.x = element_blank(),
+        axis.text.x = element_text(angle = 90, hjust = 1, color = "black"),
         axis.text.y = element_text(color = "black"),
         axis.ticks.x = element_line(color = "black"),
         axis.title = element_blank(),
-        plot.margin = margin(5, 5, 5, 5),
-        legend.position = "bottom"
-      )
+        plot.margin = unit(c(1, 1, 1, 1), "lines")
+      ) +
+      labs(y = "", x = "")
   }
 }
