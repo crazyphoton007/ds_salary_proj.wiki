@@ -1,6 +1,6 @@
 
-rm_winrate_protection_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
-  # Ensure all factor combinations are present in the dataset
+rm_yield_protection_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
+  # Create all combinations of factors to ensure a consistent bar width
   complete_data <- expand.grid(
     STAGE = unique(data$STAGE),
     CROP_TRAIT_TYPE_C = unique(data$CROP_TRAIT_TYPE_C),
@@ -9,14 +9,13 @@ rm_winrate_protection_barplot <- function(data, rm_group, label_shift, ylim, fac
     stringsAsFactors = FALSE
   )
   
-  # Join with original data to fill in missing combinations with NA
+  # Join with original data to fill in missing combinations
   data <- left_join(complete_data, data, by = c("STAGE", "CROP_TRAIT_TYPE_C", "MARKET", "PROTECTION"))
   
-  # Replace NA win_rate with 0 for plotting purposes
-  data$win_rate[is.na(data$win_rate)] <- 0
-  data$win_rate <- round(data$win_rate * 100, 1)
+  # Replace NA yield_delta_mean with 0 for plotting purposes
+  data$yield_delta_mean[is.na(data$yield_delta_mean)] <- 0
   
-  # Convert to a data table and set factor levels
+  # Set the market levels and ensure STAGE is a factor with the desired levels
   data <- data.table(data)
   data[, `:=`(
     STAGE = factor(STAGE, levels = c("PS3", "PS4")),
@@ -30,12 +29,12 @@ rm_winrate_protection_barplot <- function(data, rm_group, label_shift, ylim, fac
   }
   
   # Plotting the data
-  ggplot(data, aes(x = STAGE, y = win_rate, fill = CROP_TRAIT_TYPE_C)) +
+  ggplot(data, aes(x = STAGE, y = yield_delta_mean, fill = CROP_TRAIT_TYPE_C)) +
     geom_bar(stat = "identity", position = position_dodge(width = 0.70), width = 0.7) +
-    geom_text(aes(label = ifelse(win_rate == 0, "", win_rate)), 
+    geom_text(aes(label = ifelse(yield_delta_mean == 0, "", round(yield_delta_mean, 1))), 
               position = position_dodge(width = 0.75), size = 3, vjust = -0.25) +
-    facet_grid(MARKET ~ PROTECTION, scales = "free_x", space = "free_x") +
     coord_cartesian(ylim = ylim) +
+    facet_grid(MARKET ~ PROTECTION, scales = "free_x", space = "free_x") +
     theme_minimal() +
     scale_fill_manual(values = c("Tall" = "#29BF12", "Short" = "#00A5CF")) +
     theme(
@@ -45,7 +44,6 @@ rm_winrate_protection_barplot <- function(data, rm_group, label_shift, ylim, fac
       panel.spacing = unit(1, "lines"),
       panel.grid.major = element_blank(),
       panel.grid.minor = element_blank(),
-      panel.border = element_rect(colour = "black", fill = NA, size = 1),
       axis.text.x = element_text(angle = 45, hjust = 1)
     )
 }
