@@ -10,15 +10,20 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
 
   data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.99)
 
+  # Calculate y-position for labels
+  data$text_position <- ifelse(data$yield_delta_mean >= 0, 
+                               data$yield_delta_mean + label_shift, 
+                               data$yield_delta_mean - label_shift)
+
   if (nrow(data) == 0) {
     print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
     ggplot(data = data,
            aes(STAGE, yield_delta_mean, label = round(yield_delta_mean, 1), fill = CROP_TRAIT_TYPE_C)) +
       geom_bar(stat = "identity", position = "dodge", alpha = 0.7, aes(width = bar_width)) +
-      geom_text(aes(y = if_else(yield_delta_mean >= 0, yield_delta_mean + label_shift, yield_delta_mean - label_shift)),
+      geom_text(aes(y = text_position), 
                 position = position_dodge(width = 1), size = 5, color = "black", 
-                vjust = ifelse(yield_delta_mean >= 0, -0.5, 1.5)) +
+                vjust = ifelse(data$yield_delta_mean >= 0, -0.5, 1.5)) +
       coord_cartesian(ylim = ylim) +
       scale_fill_manual(name="", 
                         labels=c("Short"="Short Checks","Tall"="Tall Checks"),
