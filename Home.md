@@ -15,35 +15,33 @@ rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   } else {
     ggplot(data = data,
            aes(STAGE, yield_delta_mean, label = round(yield_delta_mean, 1), fill = CROP_TRAIT_TYPE_C)) +
-      geom_bar(stat = "identity", position = "dodge", alpha = 0.7, aes(width = bar_width)) + # Adjusted bar aesthetics
+      geom_bar(stat = "identity", position = "dodge", alpha = 0.7, aes(width = bar_width)) +
       geom_text(aes(y = if_else(yield_delta_mean >= 0, yield_delta_mean + label_shift, yield_delta_mean - label_shift)),
-                position = position_dodge(width = 1), size = 5, color = "white", vjust = label_shift - (-1.8)) + # Adjusted text placement
+                position = position_dodge(width = 1), size = 5, color = "black", 
+                vjust = ifelse(yield_delta_mean >= 0, -0.5, 1.5)) +
       coord_cartesian(ylim = ylim) +
-      scale_fill_manual(
-        values = c("Short" = "#149A40", "Tall" = "#81CFEB"),  # Adjusted color scheme
-        labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
-        name = NULL
-      ) +
+      scale_fill_manual(name="", 
+                        labels=c("Short"="Short Checks","Tall"="Tall Checks"),
+                        values=c("Short" = "#00A5CF", "Tall" = "#29BF12")) +
       ylab("YLD Delta") +
       facet_wrap(~ MARKET, ncol = facet_ncol, drop = F) +
-      theme_minimal() +
+      labs(y = "", x = "") +
+      theme_minimal(base_size = 14) +
       theme(
-        legend.position = "bottom",
-        panel.border = element_rect(colour = "black", fill = NA),
-        strip.background = element_rect(colour = "black", fill = NA),
-        panel.background = element_rect(fill = "#00000080", colour = NA),
-        plot.background = element_rect(fill = "#00000080", colour = NA),
-        panel.grid.major.y = element_line(color = "darkgray", size = 0.28),
-        panel.grid.minor.y = element_line(color = "darkgray", size = 0.10),
+        strip.background = element_rect(fill = "white"),
+        strip.text = element_text(size = 16, face = "bold"),
+        panel.background = element_rect(fill = "white"),
+        panel.grid.major.y = element_line(color = "grey90", size = 0.2),
+        panel.grid.minor.y = element_blank(),
         panel.grid.major.x = element_blank(),
-        panel.grid.minor.x = element_blank(),
-        axis.text.x = element_text(angle = 90, hjust = 1, color = "black"),
+        axis.text.x = element_text(color = "black"),
         axis.text.y = element_text(color = "black"),
         axis.ticks.x = element_line(color = "black"),
         axis.title = element_blank(),
-        plot.margin = unit(c(1, 1, 1, 1), "lines")
+        plot.margin = margin(5, 5, 5, 5),
+        legend.position = "bottom"
       )
   }
 }
 
-# Note: Ensure that 'label_shift' and other necessary variables are defined before using this function
+# Ensure that 'label_shift' and other necessary variables are defined before using this function
