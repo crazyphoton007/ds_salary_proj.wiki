@@ -1,4 +1,4 @@
-rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
+rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol, data_input) {
   data <- data %>%
     filter(MARKET %in% rm_group) %>%
     mutate(MARKET = factor(MARKET, levels = rm_group)) %>%
@@ -9,8 +9,14 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   data <- data %>%
     mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
 
-  # Set a uniform bar width for all MARKET values
-  bar_width = 0.99
+  # Adjust bar width based on data_input
+  if (data_input == "blue") {
+    bar_width = 0.99  # Uniform width for "blue"
+  } else if (data_input == "blup") {
+    bar_width = ifelse(data$MARKET == "RM100", 0.5, 0.99)  # Adjusted for "blup"
+  } else {
+    bar_width = 0.99  # Default width
+  }
 
   bar_dodge_width <- 0.989
   text_dodge_width <- bar_dodge_width
