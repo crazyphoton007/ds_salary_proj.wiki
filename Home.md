@@ -1,30 +1,3 @@
-if(params$data_input == "blup") {
- df_yield_to_use = df_yield
-}
-
-df_yield_to_use.unique <- df_yield_to_use[TRAIT_CODE == "GYLD_BE", list(MARKET, PRODUCT_STAGE_H, ADV_STATUS, PEDIGREE_NON_RIB_H, PEDIGREE_NON_RIB_C, CROP_TRAIT_TYPE_C, YIELD_ADVANTAGE, TRAIT_VALUE_DIFF)]
-setkey(df_yield_to_use.unique, NULL)
-df_yield_to_use.unique <- unique(df_yield_to_use.unique)
-
-df_winrate_checks_before <- df_yield_to_use.unique[ , .(win_rate = mean(YIELD_ADVANTAGE)), by = c('MARKET', 'PRODUCT_STAGE_H', 'CROP_TRAIT_TYPE_C')]
-df_winrate_checks_after <- df_yield_to_use.unique[ADV_STATUS %in% c('PS3', 'PS4'), .(win_rate = mean(YIELD_ADVANTAGE)), by = c('MARKET', 'ADV_STATUS', 'CROP_TRAIT_TYPE_C')]
-setnames(df_winrate_checks_before, 'PRODUCT_STAGE_H', 'STAGE')
-setnames(df_winrate_checks_after, 'ADV_STATUS', 'STAGE')
- 
- 
-df_yield_checks_before <- df_yield_to_use.unique[ , .(yield_delta_mean = mean(TRAIT_VALUE_DIFF)), by = c('MARKET', 'PRODUCT_STAGE_H', 'CROP_TRAIT_TYPE_C')]
-df_yield_checks_after <- df_yield_to_use.unique[ADV_STATUS %in% c('PS2', 'PS2.5', 'PS3', 'PS4'), .(yield_delta_mean = mean(TRAIT_VALUE_DIFF)), by = c('MARKET', 'ADV_STATUS', 'CROP_TRAIT_TYPE_C')]
-setnames(df_yield_checks_before, 'PRODUCT_STAGE_H', 'STAGE')
-setnames(df_yield_checks_after, 'ADV_STATUS', 'STAGE')
-
-
-
-rm_winrate_barplot(data = df_winrate_checks_before, rm_group = c("RM115", "RM110", "RM105", "RM100"), 
-           label_shift = win_y_label_shift,
-           ylim = win_y_range,
-           facet_ncol = 2)
-
-
 rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   data <- data %>%
     filter(MARKET %in% rm_group) %>%
@@ -36,8 +9,9 @@ rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
   data <- data %>%
     mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
 
-  data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.99)
-  
+  # Set a uniform bar width for all MARKET values
+  bar_width = 0.99
+
   bar_dodge_width <- 0.989
   text_dodge_width <- bar_dodge_width
 
