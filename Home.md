@@ -1,18 +1,5 @@
-{
-    "Version": "2012-10-17",
-    "Id": "BucketFullAccessPolicy",
-    "Statement": [
-        {
-            "Sid": "S3FullAccess",
-            "Effect": "Allow",
-            "Principal": {
-                "AWS": "arn:aws:iam::635590664227:role/bay-breeding-np-nadit-role"
-            },
-            "Action": "s3:*",
-            "Resource": [
-                "arn:aws:s3:::bay-breeding-np-nadit-635590664227",
-                "arn:aws:s3:::bay-breeding-np-nadit-635590664227/*"
-            ]
-        }
-    ]
-}
+print(paste("app_dir:", app_dir))
+print(paste("savedObject:", savedObject))
+print(paste("timestampfile:", timestampfile))
+print(paste("targetBucket:", targetBucket))
+print(paste("targetObject:", targetObject))
