@@ -1,592 +1,396 @@
+---
+title: "2023 Short Corn Breeding P3-P4 Pipeline Performance Summary"
+author: "NA Breeding Data and Insights"
+date: "`r format(Sys.time(), '%B, %d %Y')`"
+header-includes:
+- \usepackage{longtable}
+- \usepackage{placeins}
+- \usepackage{makecell}   
+- \usepackage{trimspaces}  
+- \usepackage{environ} 
+- \usepackage{threeparttablex}
+- \usepackage{threeparttable}
+- \usepackage{varwidth}
+- \usepackage{tabu}
+- \usepackage{pdflscape}
+- \usepackage{colortbl}
+- \usepackage{wrapfig}
+- \usepackage{multirow}
+- \usepackage{float}
+- \usepackage{xcolor}
+- \usepackage{titling}
+- \usepackage{array}
+- \pretitle{\begin{center}\LARGE\includegraphics[width=4cm]{bayer_logo.png}\\[\bigskipamount]}
+- \posttitle{\end{center}}
+- \usepackage{fancyhdr}
+- \pagestyle{fancy}
+- \rhead{\includegraphics[width = .05\textwidth]{bayer_logo.png}}
+- \fancyhead[CO,CE]{\textcolor{red}{Bayer Crop Science Confidential}}
+output:
+  pdf_document:
 
-library(ellipsis)
-library(rsconnect)
-library(httr)
-options(rlib_downstream_check = FALSE)
-rsconnect::writeManifest()
+    toc: true
+    toc_depth: 5
+always_allow_html: yes
+mainfont: Arial
+fontsize: 10pt 
+geometry: margin=0.7in
 
-library(here)
-library(tidyverse) 
-library(rlang)
-library(stringr)
-library(dplyr)
-library(tidyr)
-library(data.table)
+params:
+  data_input: "`r params$data_input`"
+---
+ 
+ 
+\definecolor{table1}{HTML}{D9DFE1}
+\definecolor{table2}{HTML}{C5DDEC}
+\definecolor{table3}{HTML}{81CFEB}
+\definecolor{table4}{HTML}{3E6AE1}
+\definecolor{table5}{HTML}{3100F5}
+\definecolor{myblue3}{HTML}{DAE5F9}
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+knitr::opts_chunk$set(message = FALSE)
+knitr::opts_chunk$set(warning = FALSE)
+knitr::opts_chunk$set(comment = "")
 
-library(reactable)
+
+library(knitr)
+library(devtools)
+library(tidyverse)
+library(data.table) 
+library(ggplot2)
+library(xtable)
+library(gridExtra)
+library(kableExtra)
+library(ggpubr)
 library(aws.s3)
+options(scipen=999) 
+```
+ 
+ 
+```{r self_defined_function}
 
-library(shiny)
-library(DT)
-library(shinythemes)
 
+rm_winrate_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
+  data <- data %>%
+    filter(MARKET %in% rm_group) %>%
+    mutate(MARKET = factor(MARKET, levels = rm_group)) %>%
+    mutate(win_rate = round(win_rate * 100, 1))
 
+  data <- data.table(data)[!is.na(win_rate)]
+  data[, STAGE := as.character(STAGE)]
+  data <- data %>%
+    mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
 
-unify_column_name <- function(df, case_option = 'lower', replacement_char = '_') {
+  data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.99)
   
-  if (!is.data.frame(df)) {
-    stop("The first argument must be a data frame.")
-  }
-  
-  if (!case_option %in% c('lower', 'upper')) {
-    stop("The case_option argument must be either 'lower' or 'upper'.")
-  }
-  
-  processed_names <- names(df)
-  processed_names <- if (case_option == 'lower') {
-    tolower(processed_names)
+  bar_dodge_width <- 0.989
+  text_dodge_width <- bar_dodge_width
+
+  if (nrow(data) == 0) {
+    print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
-    toupper(processed_names)
+    ggplot(data = data, aes(STAGE, win_rate, label = win_rate, fill = CROP_TRAIT_TYPE_C)) +
+      geom_bar(stat = "identity", position = position_dodge(width = bar_dodge_width), alpha = 0.7, aes(width = bar_width)) + 
+      geom_text(aes(y = if_else(win_rate >= 0, win_rate + label_shift, win_rate - label_shift)),
+                position = position_dodge(width = text_dodge_width), size = 3, color = "white", vjust = label_shift - (0.4)) + 
+      coord_cartesian(ylim = ylim) +
+      scale_fill_manual(
+        values = c("Short" = "#149A40", "Tall" = "#81CFEB"),  
+        labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
+        name = NULL
+      ) +
+      facet_wrap(~ MARKET, ncol = facet_ncol) +
+      theme_minimal() +
+      theme(
+        legend.position = "bottom",
+        panel.border = element_rect(colour = "black", fill = NA),
+        strip.background = element_rect(colour = "black", fill = NA),
+        panel.background = element_rect(fill = "#00000080", colour = NA),
+        plot.background = element_rect(fill = "#00000080", colour = NA),
+        panel.grid.major.y = element_line(color = "darkgray", size = 0.28),
+        panel.grid.minor.y = element_line(color = "darkgray", size = 0.10),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.text.x = element_text(angle = 90, hjust = 1, color = "black"),
+        axis.text.y = element_text(color = "black"),
+        axis.ticks.x = element_line(color = "black"),
+        axis.title = element_blank(),
+        plot.margin = unit(c(1, 1, 1, 1), "lines")
+      ) +
+      labs(y = "", x = "")
   }
-  processed_names <- gsub("[^[:alnum:]]+", replacement_char, processed_names)
-  
-  setnames(df, names(df), processed_names)
-  
-  return(df)
 }
 
 
-get_latest <- function(fileName, app_dir) {
+rm_yield_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
+  data <- data %>% 
+    filter(MARKET %in% rm_group) %>% 
+    mutate(MARKET = factor(MARKET, levels = rm_group))
   
-  targetBucket <- 'bay-breeding-np-nadit-635590664227'
-  targetPath <- '/applications/R_SHINY/product_performance'
+  data <- data.table(data)[!is.na(yield_delta_mean)]
+  data[, STAGE := as.character(STAGE)]
+  data <- data %>%
+    mutate(STAGE = factor(STAGE, levels = c("PS3", "PS4")))
+
+  data$bar_width <- ifelse(data$MARKET == "RM100", 0.5, 0.99)
   
-  savedObject <- file.path(app_dir, fileName)
-  targetObject <- file.path(targetPath, fileName)
   
-  tryCatch({
-    h <- head_object(targetObject, bucket = targetBucket)
-  }, error = function(e) {
-    stop("Failed to retrieve object head from S3: ", e$message)
-  })
-  
-  last_modified <- unlist(list(attributes(h)[["last-modified"]]))
-  
-  timestampfile <- file.path(app_dir, paste0(fileName, "_last_modified_", ".txt"))
-  
-  old_last_modified <- if (file.exists(timestampfile)) {
-    readLines(timestampfile)
+  data <- data %>%
+    mutate(text_position = case_when(
+      yield_delta_mean >= 0 ~ yield_delta_mean + (label_shift * -0.08 * max(ylim)),
+      yield_delta_mean < 0  ~ yield_delta_mean - (label_shift * 0.02 * max(ylim))
+    ))
+
+  if (nrow(data) == 0) {
+    print(paste("No data available for", paste(rm_group, collapse = ", ")))
   } else {
-    ''
-  }
-  
-  if (!identical(last_modified, old_last_modified)) {
-    tryCatch({
-      save_object(targetObject, bucket = targetBucket, file = savedObject)
-      write(last_modified, file = timestampfile, ncolumns = 1, append = FALSE, sep = "")
-    }, error = function(e) {
-      stop("Failed to update local file from S3: ", e$message)
-    })
-  }
-}
-
-
-put_latest <- function(fileName, app_dir) {
-  targetBucket <- 'bay-breeding-np-nadit-635590664227'
-  targetPath <- '/applications/R_SHINY/product_performance'
-  
-  savedObject <- file.path(app_dir, fileName)
-  targetObject <- file.path(targetPath, fileName)
-  
-  last_modified <- as.character(file.info(savedObject)$ctime)
-  
-  timestampfile <- file.path(app_dir, paste0(fileName, "_last_modified_", ".txt"))
-  
-  old_last_modified <- if (file.exists(timestampfile)) {
-    readLines(timestampfile)
-  } else {
-    ''
-  }
-  
-  if (!identical(last_modified, old_last_modified)) {
-    retryCount <- 0
-    uploadStatus <- FALSE
-    
-    while (retryCount < 5 && !uploadStatus) {
-      tryCatch({
-        uploadStatus <- put_object(file = savedObject,
-                                   object = targetObject,
-                                   bucket = targetBucket,
-                                   headers = list(`x-amz-server-side-encryption` = 'AES256'))
-        if (uploadStatus) {
-          write(last_modified, file = timestampfile, ncolumns = 1, append = FALSE, sep = "")
-        }
-      }, error = function(e) {
-        message("Upload attempt ", retryCount + 1, " failed: ", e$message)
-      })
-      
-      retryCount <- retryCount + 1
-    }
-    
-    if (!uploadStatus) {
-      stop("Failed to upload after 5 attempts.")
-    }
+    ggplot(data = data,
+           aes(STAGE, yield_delta_mean, label = round(yield_delta_mean, 1), fill = CROP_TRAIT_TYPE_C)) +
+      geom_bar(stat = "identity", position = position_dodge(width = 0.989), alpha = 0.7, aes(width = bar_width)) +
+      geom_text(aes(y = text_position),
+                position = position_dodge(width = 0.989), size = 3, color = "white",
+                vjust = ifelse(data$yield_delta_mean >= 0, -1.5, -2)) + 
+      coord_cartesian(ylim = ylim) +
+      scale_fill_manual(
+        values = c("Short" = "#149A40", "Tall" = "#81CFEB"),
+        labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
+        name = NULL
+      ) +
+      facet_wrap(~ MARKET, ncol = facet_ncol) +
+      theme_minimal() +
+      theme(
+        legend.position = "bottom",
+        panel.border = element_rect(colour = "black", fill = NA),
+        strip.background = element_rect(colour = "black", fill = NA),
+        panel.background = element_rect(fill = "#00000080", colour = NA),
+        plot.background = element_rect(fill = "#00000080", colour = NA),
+        panel.grid.major.y = element_line(color = "darkgray", size = 0.28),
+        panel.grid.minor.y = element_line(color = "darkgray", size = 0.10),
+        panel.grid.major.x = element_blank(),
+        panel.grid.minor.x = element_blank(),
+        axis.text.x = element_text(angle = 90, hjust = 1, color = "black"),
+        axis.text.y = element_text(color = "black"),
+        axis.ticks.x = element_line(color = "black"),
+        axis.title = element_blank(),
+        plot.margin = unit(c(1, 1, 1, 1), "lines")
+      ) +
+      labs(y = "", x = "")
   }
 }
 
 
 
+rm_winrate_protection_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
 
-curr_year_c <- format(Sys.time(), "%Y")
-curr_year <- as.integer(curr_year_c)
-
-# Directories
-top_dir <- here::here()
-repo_dir <- '/repos/v_product_performance_report'
-file_to_search_for_dir <- 'app.R'
-
-# Determine the application directory
-app_dir <- if (file.exists(file.path(top_dir, file_to_search_for_dir))) {
-  top_dir
-} else if (file.exists(file.path(top_dir, 'inst', 'app', file_to_search_for_dir))) {
-  file.path(top_dir, 'inst', 'app')
-} else if (file.exists(file.path(repo_dir, 'inst', 'app', file_to_search_for_dir))) {
-  file.path(repo_dir, 'inst', 'app')
-} else {
-  'NOT_SURE_WHERE_IS_APP_DIR'
-}
-
-
-
-# Define file names
-log_file <- 'V_GPP_USER_LOG.csv'
-global_allowed_user_file <- 'V_GLOBAL_GPP_ALLOWED_USER.csv'
-gpp_file <- 'velocity_product_performance_detail.csv'
-product_trait_file <- 'GPP_PRODUCT_TRAIT.csv'
-
-# Function to update the latest versions of files
-get_latest(log_file, app_dir)
-get_latest(global_allowed_user_file, app_dir)
-get_latest(gpp_file, app_dir)
-get_latest(product_trait_file, app_dir)
-
-# Read and process the global_allowed_user_file
-global_allowed_user_file_path <- paste0(app_dir, '/', global_allowed_user_file)
-global_allowed_user_df_0 <- read.csv(global_allowed_user_file_path, na.strings = c(''), stringsAsFactors = FALSE) %>%
-  dplyr::mutate(USER_ID = tolower(CWID), EMAIL = tolower(EMAIL), USER_ID_V = paste0(USER_ID, '_v')) %>%
-  dplyr::select(REGION, USER_ID, EMAIL, USER_ID_V) %>%
-  dplyr::distinct()
-
-# Further processing of global_allowed_user_df_0
-global_allowed_user_df <- rbind(global_allowed_user_df_0,
-                                global_allowed_user_df_0 %>%
-                                  dplyr::mutate(USER_ID = 'nobody', EMAIL = 'nobody@bayer.com', USER_ID_V = 'nobody_v') %>%
-                                  dplyr::distinct() %>%
-                                  dplyr::filter(REGION %in% c('NA', 'LA', 'EU', 'AP', 'AF'))
-) %>%
-  dplyr::distinct()
-
-product_trait_file_path <- paste0(app_dir, '/', product_trait_file)
-if (file.exists(product_trait_file_path)) {
-  product_trait_df <- read.csv(product_trait_file_path, na.strings = c(''), stringsAsFactors = FALSE)
-  # Further processing can be done here if necessary
-} else {
-  warning("Product trait file not found: ", product_trait_file_path)
-}
-
-
-
-
-gpp_file_path <- file.path(app_dir, gpp_file)
-in_df_0 <- fread(gpp_file_path, na.strings = c('')) %>%
-  .[!(product %chin% c('NO-DATA'))] %>%
-  .[, `:=`(rm = ifelse(is.na(rm), NA, rm),
-           region = ifelse(is.na(region), 'NA', region),
-           num_value = v_trait)] %>%
-  .[, planting_year := as.character(planting_year)]
-
-
-unify_column_name(in_df_0, 'upper')
-
-
-in_df <- merge(in_df_0, product_trait_df, by = c('REGION', 'CROP', 'PRODUCT'), all.x = TRUE)
-
-
-choice_column_v <- c('CROP', 'PLANTING_YEAR', 'SEASON', 'STAGE', 'REGION', 'TRAIT', 'V_TRAIT', 'COUNTRY', 'STATE', 'COUNTY', 'OWNERS', 'HOMESITE_NAME', 'FIELD_NAME', 'RM', 'BRAND_NAME', 'PRODUCT')
-
-
-choice_df <- in_df_0[, ..choice_column_v]
-setkey(choice_df)
-choice_df <- unique(choice_df)
-
-
-default_crop <- 'Corn'
-default_region <- 'NA'
-default_country <- "United States of America"
-
-nodename <- gsub("-", "_", Sys.info()[['nodename']])
-
-
-
-ui <- fluidPage(
-  theme = shinytheme("yeti"), 
-  
-  
-  tags$head(
-    tags$style(HTML("
-      body {
-        background-color: #f2f2f2;
-        font-size: 120%
-      }
-      .tab-content {
-        background-color: #d9d9d9;
-        font-size: 120%
-      }
-      .panel {
-        background-color: white; 
-        color: #333; 
-        font-size: 120%
-      }
-      .panel-heading {
-        background-color: #808080;
-        color: white; 
-        font-size: 120%
-      }
-      .navbar {
-        background-color: #4d4d4d; 
-        font-size: 120%
-      }
-      .navbar-default .navbar-nav>.active>a {
-        background-color: #5c5c5c; 
-        color: white;
-        font-size: 120%
-      }
-      .btn-primary {
-        background-color: #5c5c5c;
-        border-color: #4d4d4d;
-        font-size: 120%
-      }
-      
-      .custom-logo {
-      margin-top: 20px;
-      }
-    "))
-  ),
-  
-  title = "Prod_Perf",
-  
-  
-  div(style = "text-align: center;",
-      tags$img(src = "bayer.png", height = "100px", class = "custom-logo")
-  ),
-  
-  # Style to hide shiny output errors
-  tags$style(type = "text/css",
-             ".shiny-output-error { visibility: hidden; }",
-             ".shiny-output-error:before { visibility: hidden; }"
-  ),
-  
-  # Tabset Panel
-  tabsetPanel(id = 'inTabSet',
-              tabPanel("Select_Data",
-                       textOutput("user"),
-                       DT::dataTableOutput("x"),
-                       actionButton('submit_selectedData', 'Show selected data', class = "btn-primary")
-              ),
-              tabPanel("Output_Data",
-                       DT::dataTableOutput('y'),
-                       selectizeInput("st_columns", "Columns to sort by",
-                                      choices = c("desc(FIELD_NAME)", "desc(PRODUCT)", "desc(RM)",
-                                                  "desc(YLD)", "desc(LYLD)",
-                                                  "desc(MST)", "desc(TWT)",
-                                                  "FIELD_NAME", "PRODUCT", "RM",
-                                                  "LYLD",
-                                                  "MST", "TWT", "YLD"), multiple = TRUE),
-                       uiOutput("downloadData")
-              ),
-              tabPanel("Usage_Log",
-                       DT::dataTableOutput("usage_log")
-              ),
-              tabPanel("Help", 
-                       includeHTML("helpFile.html")
-              )
+  complete_data <- expand.grid(
+    STAGE = unique(data$STAGE),
+    CROP_TRAIT_TYPE_C = unique(data$CROP_TRAIT_TYPE_C),
+    MARKET = rm_group,  # Use rm_group for markets
+    PROTECTION = unique(data$PROTECTION),
+    stringsAsFactors = FALSE
   )
-)
+  
+  data <- left_join(complete_data, data, by = c("STAGE", "CROP_TRAIT_TYPE_C", "MARKET", "PROTECTION"))
+  
 
-server <- function(input, output) {
-  # Server logic here
+  data$win_rate[is.na(data$win_rate)] <- 0
+  data$win_rate <- round(data$win_rate * 100, 1)
+  
+
+  data <- data.table(data)
+  data[, `:=`(
+    STAGE = factor(STAGE, levels = c("PS3", "PS4")),
+    MARKET = factor(MARKET, levels = rm_group)
+  )]
+  
+
+  if (nrow(data) == 0) {
+    print(paste("No data available for", paste(rm_group, collapse = ", ")))
+    return()
+  }
+  
+
+  ggplot(data, aes(x = STAGE, y = win_rate, fill = CROP_TRAIT_TYPE_C)) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.989), width = 0.7, alpha = 0.7) +
+  geom_text(aes(label = ifelse(win_rate == 0, "", as.character(win_rate)), y = win_rate),
+            position = position_dodge(width = 0.989),
+            size = 3, vjust = 1.2, color = "white", hjust = 0.5) +
+    facet_grid(MARKET ~ PROTECTION, scales = "free_x", space = "free_x") +
+    coord_cartesian(ylim = ylim) +
+    scale_fill_manual(
+      values = c("Short" = "#149A40", "Tall" = "#81CFEB"),  # Adjusted color scheme
+      labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
+      name = NULL
+    ) +
+    theme_minimal() +
+    theme(
+      legend.position = "bottom",
+      panel.border = element_rect(colour = "black", fill = NA),
+      strip.background = element_rect(colour = "black", fill = NA),
+      panel.background = element_rect(fill = "#00000080", colour = NA),
+      plot.background = element_rect(fill = "#00000080", colour = NA),
+      panel.grid.major.y = element_line(color = "darkgray", size = 0.28),
+      panel.grid.minor.y = element_line(color = "darkgray", size = 0.10),
+      panel.grid.major.x = element_blank(),
+      panel.grid.minor.x = element_blank(),
+      axis.text.x = element_text(angle = 90, hjust = 1, color = "black"),
+      axis.text.y = element_text(color = "black"),
+      axis.ticks.x = element_line(color = "black"),
+      axis.title = element_blank(),
+      plot.margin = unit(c(1, 1, 1, 1), "lines")
+    )
 }
 
 
-
-server <- function(input, output, session) {
+rm_yield_protection_barplot <- function(data, rm_group, label_shift, ylim, facet_ncol) {
+  # Create all combinations of factors to ensure a consistent bar width
+  complete_data <- expand.grid(
+    STAGE = unique(data$STAGE),
+    CROP_TRAIT_TYPE_C = unique(data$CROP_TRAIT_TYPE_C),
+    MARKET = rm_group,  # Use rm_group for markets
+    PROTECTION = unique(data$PROTECTION),
+    stringsAsFactors = FALSE
+  )
   
-  # Function to get user from session or query
-  getUser <- function(source, key) {
-    user <- ifelse(is.null(source[[key]]), 'nobody', tolower(source[[key]]))
-    print(paste('HERE:', user))
-    user
+
+  data <- left_join(complete_data, data, by = c("STAGE", "CROP_TRAIT_TYPE_C", "MARKET", "PROTECTION"))
+  
+  data$yield_delta_mean[is.na(data$yield_delta_mean)] <- 0
+  
+ 
+  data <- data.table(data)
+  data[, `:=`(
+    STAGE = factor(STAGE, levels = c("PS3", "PS4")),
+    MARKET = factor(MARKET, levels = rm_group)
+  )]
+  
+  # Check if the data frame is empty after filtering
+  if (nrow(data) == 0) {
+    print(paste("No data available for", paste(rm_group, collapse = ", ")))
+    return()
   }
   
-  # Monsanto server
-  userMonsanto <- reactive({
-    getUser(session, 'user')
-  })
-  
-  # Amazon AWS environment
-  userAmazon <- reactive({
-    query <- parseQueryString(session$clientData$url_search)
-    getUser(query, 'user')
-  })
-  
-  # Determine the current user
-  curUser <- reactive({
-    user <- ifelse(userMonsanto() != 'nobody', userMonsanto(), userAmazon())
-    print(paste('HERE:', user))
-    user
-  })
-  
-  
-  allowedToView_df <- reactive({
-    thisUser <- curUser()
-    
-    viewUser <- global_allowed_user_df %>%
-      dplyr::filter(EMAIL == thisUser | USER_ID == thisUser | USER_ID_V == thisUser) %>%
-      dplyr::select(-c(USER_ID, USER_ID_V, EMAIL))
-    
-    return(viewUser)
-  })
-  
-  # Log and display current user information
-  output$user <- renderText({
-    # Log current user activity
-    logEntry <- data.frame(
-      USER = curUser(),
-      NODE = nodename,
-      DATE_TIME = format(Sys.time(), "%Y%m%d%H%M%S"),
-      DOWNLOAD = NA
+
+  ggplot(data, aes(x = STAGE, y = yield_delta_mean, fill = CROP_TRAIT_TYPE_C)) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.989), width = 0.7, alpha = 0.7) +
+  geom_text(aes(label = ifelse(yield_delta_mean == 0, "", as.character(round(yield_delta_mean, 1))), y = yield_delta_mean),
+            position = position_dodge(width = 0.989), # Match with geom_bar width
+            size = 3, vjust = 0.4, color = "white", hjust = 0.5) +
+    coord_cartesian(ylim = ylim) +
+    scale_fill_manual(
+      values = c("Short" = "#149A40", "Tall" = "#81CFEB"),  # Adjusted color scheme
+      labels = c("Short" = "Short Checks", "Tall" = "Tall Checks"),
+      name = NULL
+    ) +
+    facet_grid(MARKET ~ PROTECTION, scales = "free_x", space = "free_x") +
+    theme_minimal() +
+    theme(
+      legend.position = "bottom",
+      panel.border = element_rect(colour = "black", fill = NA),
+      strip.background = element_rect(colour = "black", fill = NA),
+      panel.background = element_rect(fill = "#00000080", colour = NA),
+      plot.background = element_rect(fill = "#00000080", colour = NA),
+      panel.grid.major.y = element_line(color = "darkgray", size = 0.28),
+      panel.grid.minor.y = element_line(color = "darkgray", size = 0.10),
+      panel.grid.major.x = element_blank(),
+      panel.grid.minor.x = element_blank(),
+      axis.text.x = element_text(angle = 90, hjust = 1, color = "black"),
+      axis.text.y = element_text(color = "black"),
+      axis.ticks.x = element_line(color = "black"),
+      axis.title = element_blank(),
+      plot.margin = unit(c(1, 1, 1, 1), "lines")
     )
-    
-    
-    logFilePath <- paste0(app_dir, '/', log_file)
-    fwrite(logEntry, logFilePath, append = TRUE)
-    
-    # Update and retrieve the latest log information
-    get_latest(log_file, app_dir)
-    put_latest(log_file, app_dir)
-    
-    # Display welcome message
-    paste0("welcome ", curUser())
-  })
-  
-  
-  final_choice_df <- reactive({
-    user_df <- allowedToView_df()
-    
-    f_choice_df_0 <- merge(choice_df, user_df, by = 'REGION')[, ..choice_column_v]
-    setkey(f_choice_df_0)
-    f_choice_df <- unique(f_choice_df_0)
-    
-    f_choice_df
-  })
-  
-  output$x <- renderDT({
-    if (1 == 1) {  # This condition seems to be a placeholder. Consider revising it for actual use.
-      ff_choice_df <- final_choice_df()
-      ff_choice_df[, SEASON := factor(SEASON, levels = sort(unique(SEASON), decreasing = TRUE))]
-      
-      DT::datatable(
-        ff_choice_df,
-        filter = list(position = 'top', clear = FALSE),
-        options = list(
-          pageLength = 5,
-          searchCols = list(
-            NULL,
-            list(search = default_crop),
-            list(search = curr_year_c),
-            NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
-          )
-        )
-      )
-    }
-  }, server = TRUE)
-  
-  # Reactive event for button press to update data
-  y_data <- eventReactive(input$submit_selectedData, {
-    this_choice_df <- final_choice_df()
-    
-    if (!is.null(input$x_rows_selected)) {
-      this_choice_df[input$x_rows_selected, ]
-    } else if (!is.null(input$x_rows_all)) {
-      this_choice_df[input$x_rows_all, ]
-    } else {
-      return(NULL)
-    }
-  })
-  
-  
-  st_column <- reactive({
-    input$st_columns %>% 
-      str_replace_all(",", ";") %>% 
-      rlang::parse_exprs()
-  })
-  
-  # Reactive expression to process and reshape data
-  z_data_0 <- reactive({
-    y <- y_data()[, SEASON := as.character(SEASON)]
-    setkey(y)
-    setkey(in_df)
-    
-    selected_crop <- y$CROP[1]
-    
-    # Merge and process data
-    df0 <- merge(y, in_df)[, .(HOMESITE_NAME, FIELD_NAME, STATE, COUNTY, TRAIT, PRODUCT, RM, V_TRAIT, BRAND_NAME)][,
-                                                                                                                   .(ENTRY_MEAN1 = round(mean(V_TRAIT, na.rm = TRUE), 2), IDX = 1:.N),
-                                                                                                                   by = .(HOMESITE_NAME, FIELD_NAME, STATE, COUNTY, TRAIT, PRODUCT, BRAND_NAME)
-    ][IDX == 1][order(HOMESITE_NAME, FIELD_NAME, STATE, COUNTY, RM, PRODUCT, BRAND_NAME, -TRAIT)]
-    
-    df <- dcast(df0, HOMESITE_NAME + FIELD_NAME + STATE + COUNTY + PRODUCT + RM + BRAND_NAME ~ TRAIT, value.var = 'V_TRAIT')
-    
-    requiredColumns <- switch(selected_crop,
-                              'Corn' = c('GYLD_BE', 'MST_BE', 'TWT_BE'),
-                              'Soybeans' = c('GYLD_BE', 'MST_BE', 'TWT_BE'),
-                              'Cotton' = c('LP', 'LYLD_BE', 'SDCYLD_BE'),
-                              'Wheat' = c('GYLD_BE', 'MST_BE', 'TWT_BE'),
-                              'OSR-Canola' = c('GYLD_BE', 'MST_BE', 'TWT_BE')
-    )
-    
-    for (col in requiredColumns) {
-      if (!col %in% names(df) || (col == 'MST_BE' && selected_crop == 'Wheat' && 'MST' %in% names(df))) {
-        df[, (col) := ifelse(col == 'MST_BE' && selected_crop == 'Wheat', MST, NA)]
-      }
-    }
-    
-    df
-  })
-  
-  
-  st_column <- reactive({
-    input$st_columns %>% 
-      str_replace_all(",", ";") %>% 
-      rlang::parse_exprs()
-  })
-  
-  
-  z_data <- reactive({
-    v_column <- st_column()
-    zdf0 <- z_data_0()
-    
-    # Processing based on crop type
-    if ('Cotton' %in% unique(zdf0$CROP)) {
-      zdf <- zdf0 %>%
-        dplyr::mutate(LYLD = LYLD_BE, YLD = SDCYLD_BE) %>%
-        dplyr::select(HOMESITE_NAME, FIELD_NAME, STATE, COUNTY, PRODUCT, RM, BRAND_NAME, LP, LYLD, YLD) %>%
-        dplyr::arrange(!!!v_column)
-    } else if ('Wheat' %in% unique(zdf0$CROP)) {
-      zdf <- zdf0 %>%
-        dplyr::mutate(TWT = TWT_BE, MST = MST_BE, YLD = GYLD_BE) %>%
-        dplyr::select(HOMESITE_NAME, FIELD_NAME, STATE, COUNTY, PRODUCT, RM, BRAND_NAME, TWT, MST, YLD) %>%
-        dplyr::arrange(!!!v_column)
-    }
-    
-    zdf
-  })
-  
-  
-  is_there_only_one_grower <- reactive({
-    nrow(z_data() %>% dplyr::distinct(HOMESITE_NAME)) == 1
-  })
-  
-  is_there_only_one_brand <- reactive({
-    nrow(z_data() %>% dplyr::distinct(BRAND_NAME)) == 1
-  })
-  
-  
-  output$downloadData <- renderUI({
-    req(input$submit_selectedData, is_there_only_one_grower(), is_there_only_one_brand())
-    downloadButton("download_pdf", "Download PDF")
-  })
-  
-  output$y <- DT::renderDataTable({
-    req(y_data())
-    DT::datatable(z_data())
-  })
-  
-  output$y1 <- renderReactable({
-    req(y_data())
-    reactable(z_data(), selection = "multiple", selectionId = "selected", striped = TRUE, onClick = "select")
-  })
-  
-  selectedData <- reactive({
-    z <- z_data()
-    z[input$selected, ]
-  })
-  
-  output$y2 <- renderTable({
-    selectedData()
-  })
-  
-  
-  output$usage_log <- renderDataTable({
-    get_latest(log_file, app_dir)
-    log_df <- fread(paste0(app_dir, '/', log_file), colClasses = 'character', na.strings = c('', NA, 'NA'))
-    
-    sum_df <- inner_join(
-      log_df %>% dplyr::filter(is.na(DOWNLOAD)) %>%
-        dplyr::group_by(USER) %>%
-        dplyr::arrange(USER, desc(DATE_TIME)) %>%
-        dplyr::mutate(TOTAL_LOGIN = n(), LAST_LOGIN = DATE_TIME, RN = row_number()) %>%
-        dplyr::filter(RN == 1) %>%
-        dplyr::select(-c(DATE_TIME, NODE, DOWNLOAD, RN)),
-      
-      log_df %>% dplyr::filter(!is.na(DOWNLOAD)) %>%
-        dplyr::group_by(USER) %>%
-        dplyr::arrange(USER, desc(DATE_TIME)) %>%
-        dplyr::mutate(TOTAL_DOWNLOAD = n(), LAST_DOWNLOAD = DATE_TIME, RN = row_number()) %>%
-        dplyr::filter(RN == 1) %>%
-        dplyr::select(-c(DATE_TIME, NODE, DOWNLOAD, RN))
+}
+
+
+generate_check_product_list_table <- function(data, MARKET) {
+  data <- data %>% 
+    filter(
+      #IS_COMMON == T,
+      MARKET %in% MARKET
+    ) 
+  data <- as.data.table(data)
+  data[, NUM_HEAD := length(unique(PEDIGREE_NAME_NON_RIB_H)), by = "MARKET"]
+  data <- data %>% 
+    select(c(MARKET, NUM_HEAD,PEDIGREE_NAME_NON_RIB_C, PRODUCT_NAME_C, CROP_TRAIT_TYPE_C)) %>%
+    mutate(
+      MARKET = factor(MARKET, levels = MARKET)
     ) %>% 
-      dplyr::filter(!(USER == 'nobody')) %>%
-      dplyr::arrange(USER)
-    
-    sum_df 
-  })
-  
-  observeEvent(input$submit_selectedData, {
-    updateTabsetPanel(session, 'inTabSet', selected = "Output_Data")
-  })
-  
-  # Reactive expression for saving a file
-  saved_file <- reactive({
-    req(z_data())
-    
-    tmp_f <- paste0('selected_data_', format(Sys.time(), "%Y%m%d%H%M%S"), '_', sample(1000:9000, 1))
-    tmp_data_file <- file.path(tempdir(), tmp_f)
-    
-    write.table(z_data(), tmp_data_file, row.names = FALSE, quote = FALSE, sep = "\t")
-    
-    get_latest(log_file, app_dir)
-    fwrite(data.frame(USER = curUser(), NODE = nodename, DATE_TIME = format(Sys.time(), "%Y%m%d%H%M%S"), DOWNLOAD = tmp_f), paste0(app_dir, '/', log_file), append = TRUE)
-    put_latest(log_file, app_dir)
-    
-    tmp_data_file
-  })
-  
-  output$download_pdf <- downloadHandler(
-    filename = function() {
-      grower_count <- z_data() %>% dplyr::select(HOMESITE_NAME) %>% dplyr::distinct() %>% nrow()
-      if (grower_count == 1) {
-        paste("performance_", gsub("^.*selected_", "", saved_file()), ".pdf", sep = "")
-      } else {
-        paste("do_not_distribute_performance_", gsub("^.*selected_", "", saved_file()), ".pdf", sep = "")
-      }
-    },
-    content = function(file) {
-      tempReport <- file.path(tempdir(), "report.Rmd")
-      file.copy("report1.Rmd", tempReport, overwrite = TRUE)
-      
-      tempLogo <- file.path(tempdir(), "bayer_logo.png")
-      file.copy("bayer_logo.png", tempLogo, overwrite = TRUE)
-      
-      # Set up parameters to pass to Rmd document
-      params <- list(n = 1, x = saved_file())
-      rmarkdown::render(tempReport, output_file = file,
-                        params = params,
-                        envir = new.env(parent = globalenv()))
-    }
-  )
+    arrange(MARKET, NUM_HEAD, PEDIGREE_NAME_NON_RIB_C, PRODUCT_NAME_C, CROP_TRAIT_TYPE_C) %>% 
+    distinct() %>% 
+    filter(
+      !is.na(PEDIGREE_NAME_NON_RIB_C)#,
+      #!is.na(PRODUCT_NAME_C)
+    )
+  data
   
 }
-
-
-shinyApp(ui, server)
+ 
+generate_pioneer_product_list_table <- function(data, MARKET) {
+  data <- data %>% 
+    filter(
+      BRAND_C == "PIONEER",
+      MARKET %in% MARKET
+    ) 
+  data <- as.data.table(data)
+  data[, NUM_HEAD := length(unique(BASE_PEDIGREE_H)), by = "MARKET"]
+  data <- data %>% 
+    select(c(MARKET, NUM_HEAD,BASE_PEDIGREE_C, PRODUCT_NAME_C)) %>%
+    mutate(
+    MARKET = factor(MARKET, levels = MARKET)
+  ) %>% 
+    arrange(MARKET, NUM_HEAD, BASE_PEDIGREE_C, PRODUCT_NAME_C) %>% 
+    distinct() %>% 
+    filter(
+      !is.na(BASE_PEDIGREE_C),
+      !is.na(PRODUCT_NAME_C)
+    )
+  data
+  
+}
+```
+ 
+```{r global_yaxis_range}
+yield_y_range <- c(-40, 20)
+win_y_range <- c(0, 85)
+yield_y_label_shift <- 2.5
+win_y_label_shift <- 5
+```
+ 
+\pagebreak
+Blue 
+NA Short Corn P3 - P4 pipeline performance report was created based on 2023 standard breeding yield trial data. The report provides an overview of performance on newly tested and selected germplasm against all approved performance checks (Short and Tall) by Market (RM) and product stage. 
+ 
+**Calculation Methods:**
+ 
+* Data Generated by using a field level (Same Field) Head to Head analysis of the Head and Check products specified. Note: All the Tall and Short checks are provided by the Breeding Lead. 
+* The yield advantage was calculated by a simple average of each individual comparison deviation with that RM and Product Stage and Check Type (Tall & Short)
+    + Average yield advantage comparing with Check products
+* The win and lose were determined by individual comparison deviation between head and Check
+    + Win: If Head - Check > 0
+    + Lose: If Head - Check <= 0
+* The win rate was determined by win and total count ratio with that RM and Product Stage and Check Type group
+    + Average win rate comparing with Check products
+* %Yield data availability was calculated based on plots planted and plots harvested having yield data
+* Average test mean in Yield and Moisture was calculated by a simple average of TEST_MEAN
+* Only standard pipeline category is included
+* Data limited to all products within same set RMs across stages and furture restrict Tall check products +/-2 product RMs 
+* Data limited to similar protection comparison
+ 
+ 
+**Table Column Definitions:**
+ 
+* PRODUCT_STAGE = Experiment Stage defined for the DEFAULT pipelines in digital pipeline
+ 
+* ADVANCED_STAGE = Product stage advanced to
+ 
+* MARKET = Set Relative Maturity
+ 
+* NUM_HEAD = Number of unique head base pedigree name tested
+ 
+* PRODUCT_NAME_H = Name of Head product name tested
+ 
+* PRODUCT_NAME_C = Name of Check product name tested
+ 
+\pagebreak
