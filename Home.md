@@ -1,5 +1,1 @@
-# ... previous code ...
-
-"\n\n\\textbf{\\large Calculation Methods:}",
-
-# ... remaining code ...
+"\n\n\\noindent \\textbf{\\large Calculation Methods:}",
