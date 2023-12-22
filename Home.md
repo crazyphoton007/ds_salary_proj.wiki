@@ -1,4 +1,3 @@
-```{r conditional_text, echo =FALSE}
 # Check the value of 'data_input' parameter and output the corresponding text
 if (params$data_input == "blue") {
   blue_text <- paste(
@@ -24,15 +23,15 @@ if (params$data_input == "blue") {
     "* Data limited to all products within same set RMs across stages and further restrict Tall check products +/-2 product RMs",
     "* Data limited to similar protection comparison",
     "\n\n**Table Column Definitions:**",
-    "\n\n* PRODUCT_STAGE = Experiment Stage defined for the DEFAULT pipelines in digital pipeline\n",
-    "* ADVANCED_STAGE = Product stage advanced to\n",
-    "* MARKET = Set Relative Maturity\n",
-    "* NUM_HEAD = Number of unique head base pedigree name tested\n",
-    "* PRODUCT_NAME_H = Name of Head product name tested\n",
-    "* PRODUCT_NAME_C = Name of Check product name tested\n",
+    "\n\n* PRODUCT_STAGE = Experiment Stage defined for the DEFAULT pipelines in digital pipeline",
+    "* ADVANCED_STAGE = Product stage advanced to",
+    "* MARKET = Set Relative Maturity",
+    "* NUM_HEAD = Number of unique head base pedigree name tested",
+    "* PRODUCT_NAME_H = Name of Head product name tested",
+    "* PRODUCT_NAME_C = Name of Check product name tested",
     sep = " "
   )
-
+  
   wrapped_blue_text <- strwrap(blue_text, width=80)
   cat(wrapped_blue_text, sep="\n")
 } else if (params$data_input == "blup") {
@@ -41,7 +40,7 @@ if (params$data_input == "blue") {
     "based on the", params$year, "standard breeding yield trial data.",
     sep = " "
   )
-
+  
   wrapped_blup_text <- strwrap(blup_text, width=80)
   cat(wrapped_blup_text, sep="\n")
 }
