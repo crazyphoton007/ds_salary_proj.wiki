@@ -1,1 +1,3 @@
-```\noindent \textbf{\large Calculation Methods:}```
+\begin{verbatim}
+\noindent \textbf{\large Calculation Methods:}
+\end{verbatim}
