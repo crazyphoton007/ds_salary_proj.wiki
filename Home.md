@@ -8,10 +8,12 @@ params:
 # ... [Your previous content] ...
 
 ```{r conditional_text, echo=FALSE}
-# Check the value of 'data_input' parameter
+# Check the value of 'data_input' parameter and output the corresponding text
 if (params$data_input == "blue") {
   cat("
-NA Short Corn P3 - P4 pipeline performance report was created based on 2023 standard breeding yield trial data. The report provides an overview of performance on newly tested and selected germplasm against all approved performance checks (Short and Tall) by Market (RM) and product stage. 
+This report, focusing exclusively on 'Blue Data', presents the NA Short Corn P3 - P4 pipeline performance, based on the 2023 standard breeding yield trial data.
+
+NA Short Corn P3 - P4 pipeline performance report was created based on 2023 standard breeding yield trial data. The report provides an overview of performance on newly tested and selected germplasm against all approved performance checks (Short and Tall) by Market (RM) and product stage.
 
 **Calculation Methods:**
 
@@ -26,21 +28,20 @@ NA Short Corn P3 - P4 pipeline performance report was created based on 2023 stan
 * %Yield data availability was calculated based on plots planted and plots harvested having yield data
 * Average test mean in Yield and Moisture was calculated by a simple average of TEST_MEAN
 * Only standard pipeline category is included
-* Data limited to all products within same set RMs across stages and furture restrict Tall check products +/-2 product RMs 
+* Data limited to all products within same set RMs across stages and further restrict Tall check products +/-2 product RMs 
 * Data limited to similar protection comparison
 
 **Table Column Definitions:**
 
 * PRODUCT_STAGE = Experiment Stage defined for the DEFAULT pipelines in digital pipeline
-
 * ADVANCED_STAGE = Product stage advanced to
-
 * MARKET = Set Relative Maturity
-
 * NUM_HEAD = Number of unique head base pedigree name tested
-
 * PRODUCT_NAME_H = Name of Head product name tested
-
 * PRODUCT_NAME_C = Name of Check product name tested
+  ")
+} else if (params$data_input == "blup") {
+  cat("
+This report, focusing exclusively on 'Blup Data', presents the NA Short Corn P3 - P4 pipeline performance, based on the 2023 standard breeding yield trial data.
   ")
 }
