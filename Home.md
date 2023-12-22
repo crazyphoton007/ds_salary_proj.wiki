@@ -1,3 +1,74 @@
+---
+title: "`r params$year` Short Corn Breeding P3-P4 Pipeline Performance Summary"
+author: "NA Breeding Data and Insights"
+date: "`r format(Sys.time(), '%B, %d %Y')`"
+header-includes:
+- \usepackage{longtable}
+- \usepackage{placeins}
+- \usepackage{makecell}   
+- \usepackage{trimspaces}  
+- \usepackage{environ} 
+- \usepackage{threeparttablex}
+- \usepackage{threeparttable}
+- \usepackage{varwidth}
+- \usepackage{tabu}
+- \usepackage{pdflscape}
+- \usepackage{colortbl}
+- \usepackage{wrapfig}
+- \usepackage{multirow}
+- \usepackage{float}
+- \usepackage{xcolor}
+- \usepackage{titling}
+- \usepackage{array}
+- \pretitle{\begin{center}\LARGE\includegraphics[width=4cm]{bayer_logo.png}\\[\bigskipamount]}
+- \posttitle{\end{center}}
+- \usepackage{fancyhdr}
+- \pagestyle{fancy}
+- \rhead{\includegraphics[width = .05\textwidth]{bayer_logo.png}}
+- \fancyhead[CO,CE]{\textcolor{red}{Bayer Crop Science Confidential}}
+output:
+  pdf_document:
+
+    toc: true
+    toc_depth: 5
+always_allow_html: yes
+mainfont: Arial
+fontsize: 10pt 
+geometry: margin=0.7in
+
+params:
+  data_input: "`r params$data_input`"
+  year: "`r params$year`"
+---
+ 
+ 
+\definecolor{table1}{HTML}{D9DFE1}
+\definecolor{table2}{HTML}{C5DDEC}
+\definecolor{table3}{HTML}{81CFEB}
+\definecolor{table4}{HTML}{3E6AE1}
+\definecolor{table5}{HTML}{3100F5}
+\definecolor{myblue3}{HTML}{DAE5F9}
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+knitr::opts_chunk$set(message = FALSE)
+knitr::opts_chunk$set(warning = FALSE)
+knitr::opts_chunk$set(comment = "")
+
+
+library(knitr)
+library(devtools)
+library(tidyverse)
+library(data.table) 
+library(ggplot2)
+library(xtable)
+library(gridExtra)
+library(kableExtra)
+library(ggpubr)
+library(aws.s3)
+options(scipen=999) 
+```
+\pagebreak
+
 ```{r conditional_text, echo=FALSE}
 # Check the value of 'data_input' parameter and output the corresponding text
 if (params$data_input == "blue") {
@@ -42,3 +113,4 @@ This report, focusing exclusively on 'Blup Data', presents the NA Short Corn P3 
 based on the `r params$year` standard breeding yield trial data.\n
   ")
 }
+```
