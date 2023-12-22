@@ -1,19 +1,10 @@
----
-# ... [Your YAML header as before] ...
-
-params:
-  data_input: "`r params$data_input`"
----
-
-# ... [Your previous content] ...
-
 ```{r conditional_text, echo=FALSE}
 # Check the value of 'data_input' parameter and output the corresponding text
 if (params$data_input == "blue") {
   cat("
-This report, focusing exclusively on 'Blue Data', presents the NA Short Corn P3 - P4 pipeline performance, based on the 2023 standard breeding yield trial data.
+This report, focusing exclusively on 'Blue Data', presents the NA Short Corn P3 - P4 pipeline performance, based on the `r params$year` standard breeding yield trial data.
 
-NA Short Corn P3 - P4 pipeline performance report was created based on 2023 standard breeding yield trial data. The report provides an overview of performance on newly tested and selected germplasm against all approved performance checks (Short and Tall) by Market (RM) and product stage.
+NA Short Corn P3 - P4 pipeline performance report was created based on `r params$year` standard breeding yield trial data. The report provides an overview of performance on newly tested and selected germplasm against all approved performance checks (Short and Tall) by Market (RM) and product stage.
 
 **Calculation Methods:**
 
@@ -42,6 +33,8 @@ NA Short Corn P3 - P4 pipeline performance report was created based on 2023 stan
   ")
 } else if (params$data_input == "blup") {
   cat("
-This report, focusing exclusively on 'Blup Data', presents the NA Short Corn P3 - P4 pipeline performance, based on the 2023 standard breeding yield trial data.
+This report, focusing exclusively on 'Blup Data', presents the NA Short Corn P3 - P4 pipeline performance, based on the `r params$year` standard breeding yield trial data.
   ")
 }
+
+```
